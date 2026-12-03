@@ -159,38 +159,81 @@
       font-size: 12px;
     }
 
-    /* Introdução em vídeo */
+    /* Tela de confirmação após cadastro */
 
-    #tela-video {
+    #tela-confirmacao {
       position: fixed;
       inset: 0;
       z-index: 1000;
       display: none;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: #000;
+      padding: 38px 28px;
+      text-align: center;
+      gap: 20px;
+      background:
+        radial-gradient(
+          ellipse at 50% 25%,
+          rgba(111, 14, 27, .28),
+          transparent 60%
+        ),
+        var(--bg);
+      animation: surgir .4s ease forwards;
     }
 
-    #tela-video.ativa {
+    #tela-confirmacao.ativa {
       display: flex;
     }
 
-    #video-intro {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #000;
+    .confirmacao-conteudo {
+      width: min(100%, 440px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
     }
 
-    #status-video {
-      position: absolute;
-      bottom: 25px;
-      left: 20px;
-      right: 20px;
+    .confirmacao-titulo {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(24px, 6.5vw, 32px);
+      font-weight: 800;
       color: var(--gold);
-      font-size: 10px;
-      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 0 18px rgba(198, 160, 95, .2);
+    }
+
+    .confirmacao-texto {
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .confirmacao-status {
+      color: var(--muted);
+      font-size: 11px;
       letter-spacing: 2px;
+      text-transform: uppercase;
+      animation: pulsar 1.8s ease-in-out infinite;
+    }
+
+    @keyframes surgir {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes pulsar {
+      0%, 100% {
+        opacity: .45;
+      }
+      50% {
+        opacity: 1;
+      }
     }
 
     @media (max-height: 750px) {
@@ -255,12 +298,16 @@
 
   </main>
 
-  <!-- Introdução cinematográfica -->
-  <div id="tela-video">
-    <video id="video-intro" playsinline preload="auto">
-      <source src="intro.mp4" type="video/mp4">
-    </video>
-    <p id="status-video">A VILA ESTÁ À SUA ESPERA...</p>
+  <!-- Confirmação de entrada -->
+  <div id="tela-confirmacao" role="status" aria-live="polite">
+    <div class="confirmacao-conteudo">
+      <h2 class="confirmacao-titulo">Nome cadastrado.</h2>
+      <p class="confirmacao-texto">
+        Aguarde o narrador cadastrar o seu nome no jogo.
+      </p>
+      <div class="divisor"></div>
+      <p class="confirmacao-status">Entrando na vila...</p>
+    </div>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
@@ -278,19 +325,18 @@
       appId: "1:177329283782:web:30a6c6cf8732df0f802dc7"
     };
 
-    // 2. DESTINO APÓS O VÍDEO
+    // 2. DESTINO APÓS A CONFIRMAÇÃO
     const PAGINA_DESTINO =
-      "https://jordanodavila.github.io/botc_vfechado/botc_game/werewolf_OF.html";
+      "https://jordanodavila.github.io/botc_vfechado/werewolf_v150_sem_narrador/werewolf_v161_OF.html";
 
-    // 3. TEMPO DA INTRODUÇÃO
-    const DURACAO_VIDEO_MS = 8000;
+    // 3. TEMPO DA MENSAGEM DE CONFIRMAÇÃO
+    const TEMPO_ESPERA_MS = 4000;
 
     const form = document.getElementById("formulario");
     const campoNome = document.getElementById("nome");
     const botao = document.getElementById("botao");
     const mensagem = document.getElementById("mensagem");
-    const telaVideo = document.getElementById("tela-video");
-    const video = document.getElementById("video-intro");
+    const telaConfirmacao = document.getElementById("tela-confirmacao");
 
     let db;
 
@@ -347,25 +393,11 @@
         // });
 
         mensagem.textContent = "";
-        telaVideo.classList.add("ativa");
-        video.currentTime = 0;
-
-        const inicio = Date.now();
-
-        try {
-          await video.play();
-        } catch (erroVideo) {
-          console.warn("Não foi possível reproduzir o vídeo:", erroVideo);
-        }
-
-        const restante = Math.max(
-          0,
-          DURACAO_VIDEO_MS - (Date.now() - inicio)
-        );
+        telaConfirmacao.classList.add("ativa");
 
         setTimeout(() => {
           window.location.assign(PAGINA_DESTINO);
-        }, restante);
+        }, TEMPO_ESPERA_MS);
 
       } catch (erro) {
         console.error("Erro ao registrar jogador:", erro);
