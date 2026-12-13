@@ -1,0 +1,3929 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>One Night Ultimate Werewolf</title>
+  <style>
+    :root {
+      --bg-main: #121212;
+      --bg-card: #1a1a1a;
+      --bg-panel: #1f1f24;
+      --border-subtle: #33353d;
+      --text-main: #e6e6e6;
+      --text-muted: #9aa0a6;
+      --village-color: #81c784;
+      --village-border: #2e7d32;
+      --werewolf-color: #e57373;
+      --werewolf-border: #c62828;
+      --tanner-color: #ffb74d;
+      --tanner-border: #f57c00;
+      --doppel-color: #ce93d8;
+      --doppel-border: #7b1fa2;
+      --accent-gold: #ffd54f;
+      --accent-blue: #64b5f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      margin: 0;
+      padding: 16px 14px 80px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 660px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header & Banners */
+    .header {
+      background: linear-gradient(135deg, #1f285c, #283593);
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: clamp(18px, 4.2vw, 25px);
+      letter-spacing: 0.5px;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: #c5cae9;
+      margin-top: 4px;
+    }
+
+    #connection-banner {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10005;
+      background-color: #c62828;
+      color: #ffffff;
+      text-align: center;
+      padding: 10px 16px;
+      font-weight: bold;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    #toast {
+      visibility: hidden;
+      min-width: 240px;
+      max-width: 90vw;
+      background-color: #263238;
+      color: #fff;
+      text-align: center;
+      border-radius: 8px;
+      padding: 12px 18px;
+      position: fixed;
+      z-index: 10004;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    #toast.show {
+      visibility: visible;
+      animation: fadein 0.35s, fadeout 0.35s 2.65s;
+    }
+
+    @keyframes fadein {
+      from { bottom: 0; opacity: 0; }
+      to { bottom: 24px; opacity: 1; }
+    }
+
+    @keyframes fadeout {
+      from { bottom: 24px; opacity: 1; }
+      to { bottom: 0; opacity: 0; }
+    }
+
+    /* Fader + Lua Animada */
+    #fader {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 10002;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.1s ease-in-out;
+    }
+
+    #fader.active {
+      opacity: 1;
+    }
+
+    .lua-animada {
+      position: fixed;
+      left: 50%;
+      bottom: -20vmin;
+      transform: translateX(-50%);
+      font-size: 13vmin;
+      z-index: 10003;
+      pointer-events: none;
+      transition: bottom 2.8s linear;
+    }
+
+    .lua-subindo {
+      bottom: 112%;
+    }
+
+    /* Turn Flash Overlay */
+    #turn-flash-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.85) 0%, rgba(255, 179, 0, 0.55) 100%);
+      z-index: 10001;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    #turn-flash-overlay.flashing {
+      animation: turnFlashPulse 1.1s ease-in-out 1;
+    }
+
+    @keyframes turnFlashPulse {
+      0%, 100% { opacity: 0; }
+      15% { opacity: 0.75; }
+      35% { opacity: 0; }
+      55% { opacity: 0.7; }
+      80% { opacity: 0; }
+    }
+
+    /* Cards & Boxes */
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin: 0 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .narrative-intro {
+      background: #18181c;
+      color: #e0e0e0;
+      padding: 18px;
+      border: 1px solid #3c3c44;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.8);
+      font-family: 'Georgia', serif;
+      line-height: 1.55;
+      position: relative;
+    }
+
+    /* Inputs & Buttons */
+    input[type="text"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 6px 0 10px;
+      border-radius: 8px;
+      border: 1px solid #444752;
+      background: #23252c;
+      color: #fff;
+      font-size: 15px;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+    }
+
+    #login-name-input {
+      text-transform: uppercase;
+    }
+
+    button {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease, background-color 0.2s ease;
+      color: #fff;
+      background: #37474f;
+    }
+
+    button:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-block {
+      width: 100%;
+      display: block;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #283593, #3949ab);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #2e7d32, #388e3c);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #b71c1c, #d32f2f);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #e65100, #f57c00);
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #6a1b9a, #8e24aa);
+    }
+
+    .btn-ghost {
+      background: #262932;
+      border: 1px solid #454957;
+      color: #cfd8dc;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row > button {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    /* Secret Role Card */
+    #role-card {
+      background: #16161b;
+      border: 2px solid #454754;
+      border-radius: 16px;
+      padding: 22px 16px;
+      text-align: center;
+      margin: 14px 0;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75);
+      transition: all 0.25s ease;
+    }
+
+    #role-card-name {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin: 4px 0 8px;
+    }
+
+    #role-card-team {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.85;
+      margin-bottom: 10px;
+    }
+
+    #role-card-ability {
+      font-size: 14px;
+      color: #c7ccd1;
+      border-top: 1px solid #30323a;
+      padding-top: 12px;
+      margin: 0;
+    }
+
+    #role-card-extra {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #3a3d48;
+      font-size: 13px;
+      color: var(--accent-gold);
+      text-align: left;
+    }
+
+    .team-village {
+      border-color: var(--village-border) !important;
+    }
+    .team-village #role-card-name,
+    .txt-team-village {
+      color: var(--village-color) !important;
+    }
+
+    .team-werewolf {
+      border-color: var(--werewolf-border) !important;
+    }
+    .team-werewolf #role-card-name,
+    .txt-team-werewolf {
+      color: var(--werewolf-color) !important;
+    }
+
+    .team-tanner {
+      border-color: var(--tanner-border) !important;
+    }
+    .team-tanner #role-card-name,
+    .txt-team-tanner {
+      color: var(--tanner-color) !important;
+    }
+
+    .team-doppelganger {
+      border-color: var(--doppel-border) !important;
+    }
+    .team-doppelganger #role-card-name,
+    .txt-team-doppelganger {
+      color: var(--doppel-color) !important;
+    }
+
+    /* Top Status Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #1b1d24;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #2b2e3a;
+      color: #e0e0e0;
+      border: 1px solid #3f4354;
+    }
+
+    .pill-host {
+      background: rgba(255, 213, 79, 0.14);
+      border-color: #d4af37;
+      color: #ffd54f;
+    }
+
+    .pill-ok {
+      background: rgba(46, 125, 50, 0.25);
+      border-color: #4caf50;
+      color: #a5d6a7;
+    }
+
+    .pill-warn {
+      background: rgba(230, 81, 0, 0.25);
+      border-color: #ff9800;
+      color: #ffcc80;
+    }
+
+    /* Lobby Player List & Reorder */
+    .lobby-player-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #22242c;
+      border: 1px solid #343744;
+      border-radius: 8px;
+      margin-bottom: 7px;
+      transition: all 0.15s;
+    }
+
+    .lobby-player-row.reorder-selected {
+      border-color: var(--accent-gold);
+      background: rgba(255, 213, 79, 0.12);
+      transform: scale(1.01);
+    }
+
+    /* Role Catalog Grid in Setup */
+    .role-setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+    }
+
+    .role-setup-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 11px;
+      border-radius: 9px;
+      background: #21232b;
+      border: 1px solid #333642;
+      border-left-width: 4px;
+    }
+
+    .role-setup-item.border-village { border-left-color: #43a047; }
+    .role-setup-item.border-werewolf { border-left-color: #e53935; }
+    .role-setup-item.border-tanner { border-left-color: #fb8c00; }
+    .role-setup-item.border-doppelganger { border-left-color: #9c27b0; }
+
+    .role-setup-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 6px;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #303442;
+      border: 1px solid #484d60;
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    /* Town Square Circle (Reused & Adapted for ONUW Center Cards) */
+    .town-square-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 14px 0 18px;
+      overflow: visible;
+    }
+
+    .town-square-container {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      border: 2px dashed #424654;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle, rgba(40, 53, 147, 0.12) 0%, rgba(18, 18, 18, 0.2) 70%);
+    }
+
+    .player-node {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      background: #242731;
+      color: #eceff1;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+      border: 2px solid #545b6e;
+      z-index: 5;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      text-align: center;
+      padding: 4px;
+      user-select: none;
+    }
+
+    .player-node.clickable {
+      cursor: pointer;
+    }
+
+    .player-node.clickable:hover {
+      transform: scale(1.08);
+      border-color: var(--accent-gold);
+    }
+
+    .player-node-active {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 4px rgba(100, 181, 246, 0.3), 0 0 14px rgba(100, 181, 246, 0.5);
+      z-index: 6;
+    }
+
+    .player-node-selected {
+      border-color: #ffd54f !important;
+      background: #332c15 !important;
+      box-shadow: 0 0 0 4px rgba(255, 213, 79, 0.45), 0 0 18px rgba(255, 213, 79, 0.65) !important;
+      z-index: 7;
+    }
+
+    .player-node-wolf {
+      border-color: #e53935 !important;
+      box-shadow: 0 0 12px rgba(229, 57, 53, 0.6) !important;
+    }
+
+    .player-node-mason {
+      border-color: #43a047 !important;
+      box-shadow: 0 0 12px rgba(67, 160, 71, 0.6) !important;
+    }
+
+    .player-node-dead {
+      background: #3b2020 !important;
+      border-color: #ff1744 !important;
+      opacity: 0.88;
+    }
+
+    .seat-num-badge {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-gold);
+      color: #111;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #222;
+      font-weight: 800;
+    }
+
+    .player-node-name {
+      font-weight: 700;
+      font-size: 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 56px;
+    }
+
+    .player-node-status {
+      font-size: 11px;
+      margin-top: 2px;
+      line-height: 1;
+    }
+
+    /* 3 Center Cards inside Town Square */
+    .center-cards-area {
+      display: flex;
+      gap: 6px;
+      z-index: 4;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-card-slot {
+      width: 44px;
+      height: 62px;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #2a2d3d, #191b24);
+      border: 2px solid #5c637a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #b0bec5;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+      user-select: none;
+      text-align: center;
+      padding: 2px;
+    }
+
+    .center-card-slot.clickable {
+      cursor: pointer;
+    }
+
+    .center-card-slot.clickable:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-gold);
+    }
+
+    .center-card-slot.selected {
+      border-color: var(--accent-gold);
+      background: #383016;
+      color: #ffe082;
+      box-shadow: 0 0 12px rgba(255, 213, 79, 0.55);
+    }
+
+    .center-card-slot.revealed {
+      background: #1c2833;
+      border-color: #64b5f6;
+      color: #fff;
+    }
+
+    /* Night Screen Styles */
+    .night-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #252834;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 12px;
+    }
+
+    .night-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #5c6bc0, #ffd54f);
+      transition: width 0.25s linear;
+    }
+
+    .sleep-box {
+      text-align: center;
+      padding: 24px 16px;
+      background: #14151a;
+      border: 1px solid #2b2e3b;
+      border-radius: 12px;
+    }
+
+    .action-box {
+      background: #1a2130;
+      border: 1px solid #3f51b5;
+      border-left: 5px solid #ffd54f;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .result-callout {
+      background: rgba(255, 213, 79, 0.1);
+      border: 1px solid rgba(255, 213, 79, 0.45);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      color: #ffe082;
+      font-size: 14px;
+    }
+
+    /* Day Timer */
+    .day-timer-display {
+      font-size: clamp(34px, 9vw, 52px);
+      font-weight: 900;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      margin: 6px 0;
+      color: #fff;
+    }
+
+    .day-timer-display.urgent {
+      color: #ff5252;
+      animation: pulseUrgent 1s infinite ease-in-out;
+    }
+
+    @keyframes pulseUrgent {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    /* Voting Grid */
+    .vote-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .vote-card {
+      background: #22242d;
+      border: 2px solid #3c4050;
+      border-radius: 10px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .vote-card:hover {
+      border-color: var(--accent-gold);
+    }
+
+    .vote-card.selected {
+      border-color: #ff5252;
+      background: rgba(211, 47, 47, 0.22);
+      box-shadow: 0 0 14px rgba(244, 67, 54, 0.4);
+    }
+
+    /* Results Screen */
+    .victory-banner {
+      border-radius: 14px;
+      padding: 20px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+      border: 2px solid #444;
+    }
+
+    .victory-village {
+      background: radial-gradient(circle, #2e7d32, #1b5e20);
+      border-color: #81c784;
+    }
+
+    .victory-werewolf {
+      background: radial-gradient(circle, #c62828, #7f0000);
+      border-color: #ef9a9a;
+    }
+
+    .victory-tanner {
+      background: radial-gradient(circle, #ef6c00, #b23c00);
+      border-color: #ffcc80;
+    }
+
+    .victory-mixed {
+      background: radial-gradient(circle, #4a148c, #1a237e);
+      border-color: #ce93d8;
+    }
+
+    .victory-none {
+      background: radial-gradient(circle, #37474f, #1c2429);
+      border-color: #90a4ae;
+    }
+
+    .reveal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-bottom: 1px solid #2b2e38;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .reveal-row:last-child {
+      border-bottom: none;
+    }
+
+    .audit-item {
+      padding: 7px 10px;
+      border-left: 3px solid #5c6bc0;
+      background: #161820;
+      margin-bottom: 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    /* Floating Help Button & Modal */
+    #btn-help-fab {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #283593;
+      color: #fff;
+      font-size: 22px;
+      z-index: 9998;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    #modal-help {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-help-box {
+      background: #1b1d24;
+      color: #e6e6e6;
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      border-radius: 14px;
+      overflow-y: auto;
+      padding: 18px;
+      border: 1px solid #3a3e4d;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .chips-roles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #242733;
+      border: 1px solid #3f4458;
+    }
+
+    .notes-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #282b36;
+      font-size: 13px;
+    }
+
+    .notes-row select {
+      width: auto;
+      min-width: 150px;
+      margin: 0;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="connection-banner" role="alert" aria-live="assertive">⚠️ Desconectado / Tentando reconectar...</div>
+  <div id="fader"></div>
+  <div id="lua-overlay" class="lua-animada">🌕</div>
+  <div id="turn-flash-overlay"></div>
+  <div id="toast"></div>
+
+  <div class="container">
+    <div class="header">
+      <h1>🐺 One Night Ultimate Werewolf</h1>
+      <div class="header-sub" id="header-subtitle">Caixa Base (3–10 jogadores) • Sala Sincronizada</div>
+    </div>
+
+    <!-- Barra de Status do Usuário Logado -->
+    <div id="top-status-bar" class="top-bar hidden">
+      <div>
+        <strong id="topbar-player-name">—</strong>
+        <span id="topbar-badges"></span>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <button type="button" id="btn-toggle-voice-top" class="btn-sm btn-ghost" onclick="toggleVoiceNarration()">🔇 Voz: OFF</button>
+        <button type="button" class="btn-sm btn-ghost" onclick="sairDaSessao()">🚪 Sair</button>
+      </div>
+    </div>
+
+    <!-- TELA 1: LOGIN -->
+    <section id="screen-login">
+      <div class="narrative-intro" id="login-prologue">
+        <div style="font-size:12px; text-transform:uppercase; letter-spacing:2px; color:#9fa8da; text-align:center; margin-bottom:8px;">
+          🕯️ Uma Única Noite na Vila
+        </div>
+        <div style="font-size:15px; font-style:italic; text-align:center;">
+          Lobisomens se infiltraram entre os aldeões. Você terá apenas <strong>uma noite</strong> para usar habilidades secretas, trocar cartas na escuridão e descobrir quem ainda é o monstro ao amanhecer — porque <strong>sua carta pode mudar enquanto você dorme</strong>!
+        </div>
+        <div style="text-align:center; margin-top:10px;">
+          <button type="button" class="btn-sm btn-ghost" onclick="document.getElementById('login-prologue').classList.add('hidden')">Ocultar Prólogo</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h2 class="section-title">🚪 Entrar na Sala</h2>
+        <label for="login-name-input" style="font-size:13px; color:#b0bec5;">Seu Nome (ex: JOÃO)</label>
+        <input type="text" id="login-name-input" placeholder="Digite seu nome..." autocomplete="off">
+
+        <label for="login-pass-input" style="font-size:13px; color:#b0bec5;">Senha da sua vaga</label>
+        <input type="password" id="login-pass-input" placeholder="Crie ou digite sua senha...">
+
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+          O primeiro jogador a entrar assume como <strong>Anfitrião</strong> (também joga normalmente). Se você já entrou antes, use o mesmo nome e senha para reconectar.
+        </div>
+
+        <button type="button" class="btn-primary btn-block" onclick="entrarNaSala()">Entrar no Lobby</button>
+        <button type="button" class="btn-ghost btn-block" style="margin-top:8px;" onclick="entrarModoMesa()">
+          👁️ Entrar como Modo Mesa / Espectador (Áudio &amp; Cronômetro)
+        </button>
+      </div>
+
+      <div class="card-box" style="font-size:12px; color:var(--text-muted);">
+        Conexão Firebase: <strong id="conn-status-login" style="color:#ef9a9a;">Conectando...</strong>
+      </div>
+    </section>
+
+    <!-- TELA 2: LOBBY & SETUP -->
+    <section id="screen-lobby" class="hidden">
+      <div class="card-box">
+        <div class="section-title">
+          <span>👥 Jogadores na Sala (<span id="lobby-count">0</span>/10)</span>
+          <span id="lobby-phase-pill" class="pill">Lobby</span>
+        </div>
+
+        <div id="lobby-players-list"></div>
+
+        <div id="host-lobby-actions" class="hidden" style="margin-top:10px;">
+          <div class="btn-row">
+            <button type="button" class="btn-ghost btn-sm" id="btn-toggle-reorder" onclick="toggleModoReordenar()">🔄 Reordenar Assentos</button>
+            <button type="button" class="btn-danger btn-sm" onclick="resetarSalaCompleta()">🗑️ Limpar Sala</button>
+          </div>
+          <div id="reorder-hint" class="hidden" style="margin-top:8px; font-size:12px; color:var(--accent-gold);">
+            Clique em 2 jogadores da lista acima para trocar seus assentos na mesa.
+          </div>
+        </div>
+      </div>
+
+      <!-- Setup de Cartas & Configurações -->
+      <div class="card-box">
+        <div class="section-title">
+          <span>🃏 Cartas da Partida (<span id="setup-cards-count">0</span> / <span id="setup-cards-target">6</span>)</span>
+          <span id="setup-cards-status" class="pill pill-warn">Faltam cartas</span>
+        </div>
+
+        <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
+          Regra: escolha exatamente <strong>N + 3 cartas</strong> (3 ficam viradas para baixo no centro).
+        </p>
+
+        <div id="host-setup-controls" class="hidden">
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button type="button" class="btn-purple btn-sm" onclick="sugerirSetupAutomatico()">🎲 Sugerir Setup p/ <span id="lbl-n-auto">3</span> Jog.</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="limparSelecaoCartas()">🧹 Zerar Cartas</button>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label for="select-preset" style="font-size:12px; color:#b0bec5;">Presets Rápidos:</label>
+            <select id="select-preset" onchange="aplicarPresetSetup(this.value)">
+              <option value="">-- Escolher preset --</option>
+              <option value="p3">3 Jogadores (Clássico Inicial — 6 cartas)</option>
+              <option value="p4">4 Jogadores (Com Ladrão &amp; Encrenqueira — 7 cartas)</option>
+              <option value="p5">5 Jogadores (Com Curtidor &amp; Insone — 8 cartas)</option>
+              <option value="p6">6 Jogadores (Com Doppelgänger &amp; Maçons — 9 cartas)</option>
+              <option value="p8">8 Jogadores (Caixa Completa Tática — 11 cartas)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="setup-roles-grid" class="role-setup-grid"></div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title"><span>⚙️ Configurações da Partida</span></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label for="cfg-step-sec" style="font-size:12px; color:#b0bec5;">Tempo por passo (Noite)</label>
+            <select id="cfg-step-sec" onchange="atualizarConfigSala()">
+              <option value="10">10s (Rápido)</option>
+              <option value="12" selected>12s (Padrão)</option>
+              <option value="15">15s (Confortável)</option>
+              <option value="20">20s (Iniciante)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cfg-day-sec" style="font-size:12px; color:#b0bec5;">Tempo do Dia (Debate)</label>
+            <select id="cfg-day-sec" onchange="atualizarConfigSala()">
+              <option value="180">3 minutos</option>
+              <option value="300" selected>5 minutos (Padrão)</option>
+              <option value="420">7 minutos</option>
+              <option value="600">10 minutos</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding-top:8px; border-top:1px solid #2d303c; flex-wrap:wrap;">
+          <div style="font-size:13px;">
+            🔊 <strong>Áudio Narrador PT-BR</strong> (neste dispositivo):
+            <span id="voice-status-label" style="color:var(--text-muted);">Desligado</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-sm btn-ghost" onclick="toggleVoiceNarration()">Alternar Voz</button>
+            <button type="button" class="btn-sm btn-ghost" onclick="testarVozNarrador()">▶️ Testar</button>
+          </div>
+        </div>
+
+        <div id="host-start-wrap" class="hidden" style="margin-top:14px;">
+          <button type="button" id="btn-start-match" class="btn-success btn-block" onclick="iniciarPartida()" disabled>
+            🌙 Distribuir Cartas e Iniciar Preparação
+          </button>
+        </div>
+        <div id="guest-wait-wrap" style="margin-top:12px; text-align:center; font-size:13px; color:var(--text-muted);">
+          Aguardando o Anfitrião configurar as cartas e iniciar a partida...
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 3: PREPARAÇÃO -->
+    <section id="screen-prep" class="hidden">
+      <div class="card-box">
+        <div class="section-title">
+          <span>🌅 Preparação da Rodada</span>
+          <span id="prep-ready-pill" class="pill">Prontos: 0/0</span>
+        </div>
+
+        <p style="font-size:13px; color:#cfd8dc; margin-top:0;">
+          Veja sua <strong>carta inicial</strong> em segredo. Depois que a noite começar, ela pode ser trocada sem você saber!
+        </p>
+
+        <div id="prep-player-controls">
+          <button type="button" id="btn-prep-reveal" class="btn-primary btn-block" onclick="revelarCartaInicial('prep')">
+            👁️ Ver meu papel inicial (10s)
+          </button>
+
+          <div id="prep-role-card-slot"></div>
+
+          <button type="button" id="btn-prep-ready" class="btn-success btn-block" style="margin-top:10px;" onclick="confirmarPreparacao()">
+            ✅ Vi minha carta — Pronto para dormir
+          </button>
+        </div>
+
+        <div id="prep-spectator-msg" class="hidden" style="text-align:center; padding:12px; color:var(--accent-gold);">
+          👁️ Modo Mesa ativo — acompanhando confirmação dos jogadores.
+        </div>
+
+        <div id="host-prep-override" class="hidden" style="margin-top:10px;">
+          <button type="button" class="btn-warning btn-sm btn-block" onclick="forcarInicioNoite()">
+            🌙 Começar Noite Agora (Anfitrião)
+          </button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title"><span>🪑 Mesa e Cartas do Centro</span></div>
+        <div class="town-square-wrapper">
+          <div id="town-square-prep" class="town-square-container"></div>
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">Papéis selecionados nesta rodada (<span id="prep-roles-total">0</span>):</div>
+        <div id="prep-roles-chips" class="chips-roles"></div>
+      </div>
+    </section>
+
+    <!-- TELA 4: NOITE -->
+    <section id="screen-night" class="hidden">
+      <div class="card-box">
+        <div class="section-title">
+          <span id="night-step-title">🌙 Fase da Noite</span>
+          <span id="night-step-counter" class="pill">Passo 1/1</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#cfd8dc;">
+          <span id="night-step-subtitle">Aguardando...</span>
+          <strong id="night-step-timer" style="color:var(--accent-gold); font-size:16px;">00s</strong>
+        </div>
+
+        <div class="night-progress-bar">
+          <div id="night-progress-fill" class="night-progress-fill" style="width:100%;"></div>
+        </div>
+
+        <div id="night-stage-content"></div>
+
+        <div id="host-night-emergency" class="hidden" style="margin-top:10px;">
+          <button type="button" class="btn-warning btn-sm btn-block" onclick="forcarProximoPassoNoite()">
+            ⏭️ Avançar Passo Manualmente (Anfitrião)
+          </button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title">
+          <span>🪑 Mesa (Noite)</span>
+          <button type="button" class="btn-sm btn-ghost" onclick="revelarCartaInicial('night')">👁️ Papel Inicial (10s)</button>
+        </div>
+        <div id="night-role-card-slot"></div>
+        <div class="town-square-wrapper">
+          <div id="town-square-night" class="town-square-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 5: DIA (DEBATE) -->
+    <section id="screen-day" class="hidden">
+      <div class="card-box">
+        <div class="section-title">
+          <span>☀️ Amanheceu — Debate</span>
+          <span id="day-ready-pill" class="pill">Prontos p/ votar: 0/0</span>
+        </div>
+
+        <div id="day-timer" class="day-timer-display">05:00</div>
+        <div id="day-paused-badge" class="hidden" style="text-align:center; color:var(--tanner-color); font-weight:700; margin-bottom:8px;">
+          ⏸️ CRONÔMETRO PAUSADO
+        </div>
+
+        <div id="day-player-actions" class="btn-row" style="margin-top:10px;">
+          <button type="button" id="btn-day-recall" class="btn-primary" onclick="revelarCartaInicial('day')">
+            👁️ Relembrar papel inicial e noite (10s)
+          </button>
+          <button type="button" id="btn-day-ready-vote" class="btn-warning" onclick="toggleProntoParaVotar()">
+            🗳️ Pronto para votar
+          </button>
+        </div>
+
+        <div id="day-role-card-slot"></div>
+
+        <div id="host-day-controls" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px solid #2e313d;">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">Controles do Anfitrião:</div>
+          <div class="btn-row">
+            <button type="button" class="btn-ghost btn-sm" id="btn-day-pause" onclick="togglePausaDia()">⏸️ Pausar</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="adicionarMinutoDia()">+1 min</button>
+            <button type="button" class="btn-danger btn-sm" onclick="iniciarVotacaoAgora()">🗳️ Abrir Votação Agora</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title"><span>🪑 Mesa e Papéis da Rodada</span></div>
+        <div class="town-square-wrapper">
+          <div id="town-square-day" class="town-square-container"></div>
+        </div>
+        <div id="day-roles-chips" class="chips-roles" style="margin-bottom:12px;"></div>
+
+        <details style="background:#15171e; border:1px solid #2c303c; border-radius:8px; padding:10px;">
+          <summary style="cursor:pointer; font-weight:700; font-size:13px; color:#b0bec5;">📝 Minhas Anotações Locais (ninguém mais vê)</summary>
+          <div id="day-local-notes" style="margin-top:8px;"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- TELA 6: VOTAÇÃO -->
+    <section id="screen-voting" class="hidden">
+      <div class="card-box">
+        <div class="section-title">
+          <span>🗳️ Votação Simultânea</span>
+          <span id="vote-progress-pill" class="pill">Votos: 0/0</span>
+        </div>
+
+        <p style="font-size:13px; color:#cfd8dc; margin-top:0;">
+          Escolha <strong>1 outro jogador</strong> para eliminar. Quando todos votarem, os votos e as cartas serão revelados ao mesmo tempo!
+        </p>
+
+        <div id="vote-grid" class="vote-grid"></div>
+
+        <div id="vote-status-msg" style="text-align:center; font-size:13px; color:var(--accent-gold); margin-top:6px;"></div>
+
+        <div id="host-vote-controls" class="hidden" style="margin-top:12px; padding-top:10px; border-top:1px solid #2d303c;">
+          <button type="button" class="btn-danger btn-sm btn-block" onclick="encerrarVotacaoForcada()">
+            ⚖️ Apurar Votos Agora (Anfitrião)
+          </button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title"><span>🪑 Status na Mesa</span></div>
+        <div class="town-square-wrapper">
+          <div id="town-square-voting" class="town-square-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TELA 7: RESULTADO -->
+    <section id="screen-ended" class="hidden">
+      <div id="ended-victory-banner" class="victory-banner"></div>
+
+      <div class="card-box">
+        <div class="section-title"><span>⚖️ Apuração dos Votos &amp; Mortes</span></div>
+        <div id="ended-votes-summary"></div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title"><span>🎭 Revelação Final das Cartas</span></div>
+        <div class="town-square-wrapper">
+          <div id="town-square-ended" class="town-square-container"></div>
+        </div>
+        <div id="ended-center-reveal" style="margin-bottom:12px;"></div>
+        <div id="ended-players-reveal"></div>
+      </div>
+
+      <div class="card-box">
+        <div class="section-title"><span>🌙 Linha do Tempo da Noite (Auditoria)</span></div>
+        <div id="ended-audit-log"></div>
+      </div>
+
+      <div id="host-ended-controls" class="card-box hidden">
+        <div class="section-title"><span>🔄 Próxima Rodada</span></div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" onclick="voltarAoLobby()">⚙️ Voltar ao Lobby</button>
+          <button type="button" class="btn-success" onclick="novaRodadaRapida()">🎲 Nova Rodada (Mesmas Cartas)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Card Secreto Compartilhado (renderizado dinamicamente no slot ativo) -->
+  <div id="shared-role-card-pool" class="hidden">
+    <div id="role-card" class="hidden">
+      <div id="role-card-team"></div>
+      <div id="role-card-name"></div>
+      <p id="role-card-ability"></p>
+      <div id="role-card-extra" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- Botão & Modal de Ajuda -->
+  <button type="button" id="btn-help-fab" onclick="abrirModalAjuda()" title="Guia de Papéis e Regras">❓</button>
+
+  <div id="modal-help">
+    <div class="modal-help-box">
+      <button type="button" onclick="fecharModalAjuda()" style="position:absolute; top:12px; right:12px; width:32px; height:32px; border-radius:50%; padding:0; background:#2f3342;">✕</button>
+
+      <div style="display:flex; gap:8px; margin-bottom:14px; padding-right:40px;">
+        <button type="button" id="tab-help-roles" class="btn-primary btn-sm" style="flex:1;" onclick="alternarAbaAjuda('roles')">📜 Papéis (12)</button>
+        <button type="button" id="tab-help-rules" class="btn-ghost btn-sm" style="flex:1;" onclick="alternarAbaAjuda('rules')">📖 Regras &amp; Vitória</button>
+      </div>
+
+      <div id="help-content-roles"></div>
+      <div id="help-content-rules" class="hidden" style="font-size:13px; line-height:1.55;">
+        <h3 style="margin-top:0; color:var(--accent-gold);">📖 Resumo das Regras (Caixa Base)</h3>
+        <ul style="padding-left:18px; display:flex; flex-direction:column; gap:8px;">
+          <li><strong>Cartas:</strong> Sempre há <code>N + 3</code> cartas (<code>N</code> nos assentos e <code>3</code> no centro).</li>
+          <li><strong>Ordem Fixa da Noite:</strong>
+            <ol style="padding-left:18px; margin-top:4px;">
+              <li><strong>Doppelgänger</strong> (copia e, se for Vidente/Ladrão/Encrenqueira/Bêbado, age na hora)</li>
+              <li><strong>Lobisomem</strong> (vê outros lobos; se sozinho, vê 1 do centro)</li>
+              <li><strong>Serva</strong> (vê os Lobisomens; eles não a veem) — 3b: Doppelgänger-Serva</li>
+              <li><strong>Maçons</strong> (veem outros Maçons)</li>
+              <li><strong>Vidente</strong> (vê 1 jogador ou 2 do centro)</li>
+              <li><strong>Ladrão</strong> (troca com outro jogador e vê a nova carta)</li>
+              <li><strong>Encrenqueira</strong> (troca 2 outros jogadores sem ver)</li>
+              <li><strong>Bêbado</strong> (troca sua carta com 1 do centro sem ver)</li>
+              <li><strong>Insone</strong> (vê sua carta atual ao final) — 9b: Doppelgänger-Insone</li>
+            </ol>
+          </li>
+          <li><strong>Trocas &amp; Despertar:</strong> Você sempre acorda pelo seu <strong>papel inicial</strong>, mas vence pelo seu <strong>papel final</strong>!</li>
+          <li><strong>Votação:</strong> Todos votam simultaneamente em outro jogador. Quem tiver mais votos (desde que tenha <strong>2 ou mais votos</strong>) morre; empates matam todos os empatados. Se ninguém tiver 2+ votos, ninguém morre.</li>
+          <li><strong>Caçador:</strong> Se morrer na votação (ou em cadeia), o jogador em quem ele votou também morre.</li>
+          <li><strong>Condições de Vitória:</strong>
+            <ul style="padding-left:16px; margin-top:4px;">
+              <li><strong>Curtidor:</strong> Vence se morrer.</li>
+              <li><strong>Com Lobisomens em jogo:</strong> Aldeia vence se ao menos 1 Lobisomem morrer. Se nenhum Lobisomem morrer e nenhum Curtidor morrer, Lobisomens + Serva vencem. Se um Curtidor morrer sem Lobisomem morto, só o Curtidor vence!</li>
+              <li><strong>Sem Lobisomens em jogo (todos no centro):</strong> Aldeia vence somente se <strong>ninguém morrer</strong>. Se alguém morrer (que não seja só a Serva), a Serva vence (e Curtidor morto também vence).</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+
+      <button type="button" class="btn-ghost btn-block" style="margin-top:14px;" onclick="fecharModalAjuda()">Fechar</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-database-compat.js"></script>
+
+  <script>
+    // === ONUW_ENGINE_START ===
+    (function (root) {
+      const ROLE_CATALOG = {
+        doppelganger: {
+          id: 'doppelganger',
+          namePt: 'Doppelgänger',
+          nameEn: 'Doppelganger',
+          max: 1,
+          team: 'doppelganger',
+          teamLabel: 'Copia o time da carta vista',
+          wakeOrder: 1,
+          icon: '🪞',
+          abilityPt: 'Escolha 1 outro jogador para olhar sua carta. Você assume esse papel e time (se copiar Vidente, Ladrão, Encrenqueira ou Bêbado, age imediatamente).',
+          narrationWake: 'Doppelgänger, acorde e olhe a carta de outro jogador.',
+          narrationSleep: 'Doppelgänger, volte a dormir.'
+        },
+        werewolf: {
+          id: 'werewolf',
+          namePt: 'Lobisomem',
+          nameEn: 'Werewolf',
+          max: 2,
+          team: 'werewolf',
+          teamLabel: 'Lobisomens',
+          wakeOrder: 2,
+          icon: '🐺',
+          abilityPt: 'Veja quem são os outros Lobisomens. Se você for o único Lobisomem na mesa, pode olhar 1 carta do centro.',
+          narrationWake: 'Lobisomens, acordem e procurem outros lobisomens. Se estiver sozinho, olhe uma carta do centro.',
+          narrationSleep: 'Lobisomens, voltem a dormir.'
+        },
+        minion: {
+          id: 'minion',
+          namePt: 'Serva',
+          nameEn: 'Minion',
+          max: 1,
+          team: 'werewolf',
+          teamLabel: 'Lobisomens',
+          wakeOrder: 3,
+          icon: '😈',
+          abilityPt: 'Veja quem são os Lobisomens (eles não sabem quem você é). Você vence com o time dos Lobisomens, mesmo se morrer.',
+          narrationWake: 'Serva, acorde e veja quem são os Lobisomens.',
+          narrationSleep: 'Serva, volte a dormir.'
+        },
+        mason: {
+          id: 'mason',
+          namePt: 'Maçom',
+          nameEn: 'Mason',
+          max: 2,
+          team: 'village',
+          teamLabel: 'Aldeia',
+          wakeOrder: 4,
+          icon: '🧱',
+          abilityPt: 'Acorde e veja quem é o outro Maçom. Se estiver sozinho, o outro Maçom está no centro.',
+          narrationWake: 'Maçons, acordem e reconheçam uns aos outros.',
+          narrationSleep: 'Maçons, voltem a dormir.'
+        },
+        seer: {
+          id: 'seer',
+          namePt: 'Vidente',
+          nameEn: 'Seer',
+          max: 1,
+          team: 'village',
+          teamLabel: 'Aldeia',
+          wakeOrder: 5,
+          icon: '🔮',
+          abilityPt: 'Olhe a carta de 1 outro jogador OU olhe 2 cartas do centro.',
+          narrationWake: 'Vidente, acorde. Olhe a carta de um jogador ou duas cartas do centro.',
+          narrationSleep: 'Vidente, volte a dormir.'
+        },
+        robber: {
+          id: 'robber',
+          namePt: 'Ladrão',
+          nameEn: 'Robber',
+          max: 1,
+          team: 'village',
+          teamLabel: 'Novo time da carta roubada',
+          wakeOrder: 6,
+          icon: '🥷',
+          abilityPt: 'Troque sua carta com a de 1 outro jogador e olhe a nova carta que você recebeu (sem executar a ação dela).',
+          narrationWake: 'Ladrão, acorde. Troque sua carta com outro jogador e olhe sua nova carta.',
+          narrationSleep: 'Ladrão, volte a dormir.'
+        },
+        troublemaker: {
+          id: 'troublemaker',
+          namePt: 'Encrenqueira',
+          nameEn: 'Troublemaker',
+          max: 1,
+          team: 'village',
+          teamLabel: 'Aldeia',
+          wakeOrder: 7,
+          icon: '🃏',
+          abilityPt: 'Troque as cartas de 2 outros jogadores entre si, sem olhar nenhuma das duas.',
+          narrationWake: 'Encrenqueira, acorde e troque as cartas de dois outros jogadores.',
+          narrationSleep: 'Encrenqueira, volte a dormir.'
+        },
+        drunk: {
+          id: 'drunk',
+          namePt: 'Bêbado',
+          nameEn: 'Drunk',
+          max: 1,
+          team: 'village',
+          teamLabel: 'Novo time da carta pega',
+          wakeOrder: 8,
+          icon: '🍺',
+          abilityPt: 'Troque sua carta por 1 carta do centro, sem olhar qual carta você pegou.',
+          narrationWake: 'Bêbado, acorde e troque sua carta por uma do centro sem olhar.',
+          narrationSleep: 'Bêbado, volte a dormir.'
+        },
+        insomniac: {
+          id: 'insomniac',
+          namePt: 'Insone',
+          nameEn: 'Insomniac',
+          max: 1,
+          team: 'village',
+          teamLabel: 'Novo time da própria carta',
+          wakeOrder: 9,
+          icon: '👁️',
+          abilityPt: 'Ao final da noite, olhe sua própria carta para ver se ela mudou.',
+          narrationWake: 'Insone, acorde e olhe sua própria carta.',
+          narrationSleep: 'Insone, volte a dormir.'
+        },
+        villager: {
+          id: 'villager',
+          namePt: 'Aldeão',
+          nameEn: 'Villager',
+          max: 3,
+          team: 'village',
+          teamLabel: 'Aldeia',
+          wakeOrder: null,
+          icon: '🧑‍🌾',
+          abilityPt: 'Você não acorda à noite. Use sua dedução durante o dia para encontrar os Lobisomens.',
+          narrationWake: '',
+          narrationSleep: ''
+        },
+        hunter: {
+          id: 'hunter',
+          namePt: 'Caçador',
+          nameEn: 'Hunter',
+          max: 1,
+          team: 'village',
+          teamLabel: 'Aldeia',
+          wakeOrder: null,
+          icon: '🏹',
+          abilityPt: 'Não acorda à noite. Se você morrer na votação, o jogador em quem você votou também morre!',
+          narrationWake: '',
+          narrationSleep: ''
+        },
+        tanner: {
+          id: 'tanner',
+          namePt: 'Curtidor',
+          nameEn: 'Tanner',
+          max: 1,
+          team: 'tanner',
+          teamLabel: 'Próprio (Curtidor)',
+          wakeOrder: null,
+          icon: '🎭',
+          abilityPt: 'Você odeia seu trabalho e quer morrer! Você vence se for eliminado na votação.',
+          narrationWake: '',
+          narrationSleep: ''
+        }
+      };
+
+      const STEP_META = {
+        doppelganger: { title: 'Passo 1: Doppelgänger', subActionRoles: ['seer', 'robber', 'troublemaker', 'drunk'], interactive: true },
+        werewolf: { title: 'Passo 2: Lobisomens', interactive: false },
+        minion: { title: 'Passo 3: Serva (Minion)', interactive: false },
+        doppelganger_minion: { title: 'Passo 3b: Doppelgänger-Serva', interactive: false },
+        mason: { title: 'Passo 4: Maçons', interactive: false },
+        seer: { title: 'Passo 5: Vidente', interactive: true },
+        robber: { title: 'Passo 6: Ladrão', interactive: true },
+        troublemaker: { title: 'Passo 7: Encrenqueira', interactive: true },
+        drunk: { title: 'Passo 8: Bêbado', interactive: true },
+        insomniac: { title: 'Passo 9: Insone', interactive: false },
+        doppelganger_insomniac: { title: 'Passo 9b: Doppelgänger-Insone', interactive: false }
+      };
+
+      function cloneState(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function formatRoleName(roleId) {
+        const r = ROLE_CATALOG[roleId];
+        return r ? `${r.icon} ${r.namePt}` : String(roleId || '?');
+      }
+
+      function validateSetup(numPlayers, selectedRoles) {
+        const errors = [];
+        if (!Number.isInteger(numPlayers) || numPlayers < 3 || numPlayers > 10) {
+          errors.push('O jogo requer de 3 a 10 jogadores.');
+        }
+        if (!Array.isArray(selectedRoles)) {
+          errors.push('Lista de papéis inválida.');
+          return { valid: false, errors };
+        }
+        const expected = numPlayers + 3;
+        if (selectedRoles.length !== expected) {
+          errors.push(`Selecione exatamente ${expected} cartas (atual: ${selectedRoles.length}).`);
+        }
+        const counts = {};
+        for (const roleId of selectedRoles) {
+          const def = ROLE_CATALOG[roleId];
+          if (!def) {
+            errors.push(`Papel desconhecido: ${roleId}`);
+            continue;
+          }
+          counts[roleId] = (counts[roleId] || 0) + 1;
+          if (counts[roleId] > def.max) {
+            errors.push(`Quantidade máxima excedida para ${def.namePt} (máx: ${def.max}).`);
+          }
+        }
+        return { valid: errors.length === 0, errors };
+      }
+
+      function buildNightQueue(selectedRoles) {
+        const has = new Set(selectedRoles || []);
+        const queue = [];
+        if (has.has('doppelganger')) queue.push('doppelganger');
+        if (has.has('werewolf')) queue.push('werewolf');
+        if (has.has('minion')) queue.push('minion');
+        if (has.has('doppelganger') && has.has('minion')) queue.push('doppelganger_minion');
+        if (has.has('mason')) queue.push('mason');
+        if (has.has('seer')) queue.push('seer');
+        if (has.has('robber')) queue.push('robber');
+        if (has.has('troublemaker')) queue.push('troublemaker');
+        if (has.has('drunk')) queue.push('drunk');
+        if (has.has('insomniac')) queue.push('insomniac');
+        if (has.has('doppelganger') && has.has('insomniac')) queue.push('doppelganger_insomniac');
+        return queue;
+      }
+
+      function shuffleArray(arr, rng) {
+        const rand = typeof rng === 'function' ? rng : Math.random;
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function dealRound(lobbyPlayers, selectedRoles, rng) {
+        const players = (lobbyPlayers || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+        const check = validateSetup(players.length, selectedRoles);
+        if (!check.valid) {
+          throw new Error(check.errors.join(' '));
+        }
+        const deck = shuffleArray(selectedRoles, rng);
+        const seats = {};
+        players.forEach((p, idx) => {
+          const role = deck[idx];
+          seats[p.id] = {
+            id: p.id,
+            name: p.name,
+            seatIndex: idx,
+            initialRole: role,
+            currentRole: role,
+            copiedRole: null,
+            prepReady: false
+          };
+        });
+        const center = {
+          0: deck[players.length],
+          1: deck[players.length + 1],
+          2: deck[players.length + 2]
+        };
+        const queue = buildNightQueue(selectedRoles);
+        return {
+          seats,
+          center,
+          queue,
+          doppelgangerCopiedRole: null
+        };
+      }
+
+      function getActiveSeatIdsForStep(stepId, seatsObj) {
+        const list = Object.values(seatsObj || {}).sort((a, b) => a.seatIndex - b.seatIndex);
+        return list.filter((s) => {
+          switch (stepId) {
+            case 'doppelganger':
+              return s.initialRole === 'doppelganger';
+            case 'werewolf':
+              return s.initialRole === 'werewolf' || (s.initialRole === 'doppelganger' && s.copiedRole === 'werewolf');
+            case 'minion':
+              return s.initialRole === 'minion';
+            case 'doppelganger_minion':
+              return s.initialRole === 'doppelganger' && s.copiedRole === 'minion';
+            case 'mason':
+              return s.initialRole === 'mason' || (s.initialRole === 'doppelganger' && s.copiedRole === 'mason');
+            case 'seer':
+              return s.initialRole === 'seer';
+            case 'robber':
+              return s.initialRole === 'robber';
+            case 'troublemaker':
+              return s.initialRole === 'troublemaker';
+            case 'drunk':
+              return s.initialRole === 'drunk';
+            case 'insomniac':
+              return s.initialRole === 'insomniac';
+            case 'doppelganger_insomniac':
+              return s.initialRole === 'doppelganger' && s.copiedRole === 'insomniac';
+            default:
+              return false;
+          }
+        }).map((s) => s.id);
+      }
+
+      function getWerewolfSeatIds(seatsObj) {
+        return Object.values(seatsObj || {})
+          .filter((s) => s.initialRole === 'werewolf' || (s.initialRole === 'doppelganger' && s.copiedRole === 'werewolf'))
+          .sort((a, b) => a.seatIndex - b.seatIndex)
+          .map((s) => s.id);
+      }
+
+      function getMasonSeatIds(seatsObj) {
+        return Object.values(seatsObj || {})
+          .filter((s) => s.initialRole === 'mason' || (s.initialRole === 'doppelganger' && s.copiedRole === 'mason'))
+          .sort((a, b) => a.seatIndex - b.seatIndex)
+          .map((s) => s.id);
+      }
+
+      function executeRoleActionCore(state, actionRole, actorId, payload, stepLabel) {
+        const seats = state.seats;
+        const center = state.center;
+        const actor = seats[actorId];
+        if (!actor) throw new Error('Jogador ator inválido.');
+
+        if (actionRole === 'seer') {
+          if (payload && payload.mode === 'player') {
+            const target = seats[payload.targetId];
+            if (!target || target.id === actorId) throw new Error('Alvo inválido para Vidente.');
+            const seenRole = target.currentRole;
+            const logText = `${stepLabel}: Você viu que ${target.name} possui ${formatRoleName(seenRole)}.`;
+            const auditText = `${actor.name} (${stepLabel}) olhou ${target.name}: ${formatRoleName(seenRole)}.`;
+            return {
+              nextState: state,
+              privateLogText: logText,
+              auditText,
+              revealedInfo: { mode: 'player', targetId: target.id, targetName: target.name, role: seenRole },
+              needsSubAction: null
+            };
+          }
+          if (payload && payload.mode === 'center') {
+            const indices = payload.indices || [];
+            if (indices.length !== 2 || indices[0] === indices[1]) {
+              throw new Error('Escolha exatamente 2 cartas distintas do centro.');
+            }
+            const validIdx = indices.every((i) => i === 0 || i === 1 || i === 2);
+            if (!validIdx) throw new Error('Índice do centro inválido.');
+            const r0 = center[indices[0]];
+            const r1 = center[indices[1]];
+            const logText = `${stepLabel}: No centro — Carta ${indices[0] + 1}: ${formatRoleName(r0)}, Carta ${indices[1] + 1}: ${formatRoleName(r1)}.`;
+            const auditText = `${actor.name} (${stepLabel}) olhou Centro ${indices[0] + 1} (${formatRoleName(r0)}) e Centro ${indices[1] + 1} (${formatRoleName(r1)}).`;
+            return {
+              nextState: state,
+              privateLogText: logText,
+              auditText,
+              revealedInfo: { mode: 'center', cards: [{ index: indices[0], role: r0 }, { index: indices[1], role: r1 }] },
+              needsSubAction: null
+            };
+          }
+          throw new Error('Modo inválido para Vidente.');
+        }
+
+        if (actionRole === 'robber') {
+          const target = seats[payload && payload.targetId];
+          if (!target || target.id === actorId) throw new Error('Escolha outro jogador para roubar.');
+          const oldActorRole = actor.currentRole;
+          const newActorRole = target.currentRole;
+          actor.currentRole = newActorRole;
+          target.currentRole = oldActorRole;
+          const logText = `${stepLabel}: Você trocou de carta com ${target.name} e agora é ${formatRoleName(newActorRole)}.`;
+          const auditText = `${actor.name} (${stepLabel}) trocou com ${target.name} (${formatRoleName(oldActorRole)} ⇄ ${formatRoleName(newActorRole)}).`;
+          return {
+            nextState: state,
+            privateLogText: logText,
+            auditText,
+            revealedInfo: { targetId: target.id, targetName: target.name, newRole: newActorRole },
+            needsSubAction: null
+          };
+        }
+
+        if (actionRole === 'troublemaker') {
+          const t1 = seats[payload && payload.target1Id];
+          const t2 = seats[payload && payload.target2Id];
+          if (!t1 || !t2 || t1.id === actorId || t2.id === actorId || t1.id === t2.id) {
+            throw new Error('Escolha 2 outros jogadores distintos.');
+          }
+          const r1 = t1.currentRole;
+          const r2 = t2.currentRole;
+          t1.currentRole = r2;
+          t2.currentRole = r1;
+          const logText = `${stepLabel}: Você trocou as cartas de ${t1.name} e ${t2.name} (sem olhar).`;
+          const auditText = `${actor.name} (${stepLabel}) trocou ${t1.name} (${formatRoleName(r1)}) ⇄ ${t2.name} (${formatRoleName(r2)}).`;
+          return {
+            nextState: state,
+            privateLogText: logText,
+            auditText,
+            revealedInfo: { target1Id: t1.id, target2Id: t2.id },
+            needsSubAction: null
+          };
+        }
+
+        if (actionRole === 'drunk') {
+          const idx = payload && payload.centerIndex;
+          if (idx !== 0 && idx !== 1 && idx !== 2) throw new Error('Escolha uma carta do centro (1, 2 ou 3).');
+          const oldActorRole = actor.currentRole;
+          const newActorRole = center[idx];
+          actor.currentRole = newActorRole;
+          center[idx] = oldActorRole;
+          const logText = `${stepLabel}: Você trocou sua carta pela Carta ${idx + 1} do centro (sem olhar).`;
+          const auditText = `${actor.name} (${stepLabel}) trocou com Centro ${idx + 1} (${formatRoleName(oldActorRole)} ⇄ ${formatRoleName(newActorRole)}).`;
+          return {
+            nextState: state,
+            privateLogText: logText,
+            auditText,
+            revealedInfo: { centerIndex: idx },
+            needsSubAction: null
+          };
+        }
+
+        throw new Error(`Ação desconhecida: ${actionRole}`);
+      }
+
+      function applyNightAction(stateInput, stepId, actorId, payload) {
+        const state = cloneState(stateInput);
+        const seats = state.seats || {};
+        const center = state.center || {};
+        const actor = seats[actorId];
+        if (!actor) throw new Error('Assento não encontrado.');
+
+        const activeIds = getActiveSeatIdsForStep(stepId, seats);
+        if (!activeIds.includes(actorId)) {
+          throw new Error('Este jogador não está ativo neste passo da noite.');
+        }
+
+        if (stepId === 'doppelganger') {
+          if (payload && payload.phase === 'subaction') {
+            if (!actor.copiedRole || !STEP_META.doppelganger.subActionRoles.includes(actor.copiedRole)) {
+              throw new Error('Doppelgänger não possui sub-ação imediata para este papel.');
+            }
+            return executeRoleActionCore(
+              state,
+              actor.copiedRole,
+              actorId,
+              payload,
+              `Doppelgänger (${ROLE_CATALOG[actor.copiedRole].namePt})`
+            );
+          }
+
+          const target = seats[payload && payload.targetId];
+          if (!target || target.id === actorId) {
+            throw new Error('Escolha 1 outro jogador para copiar.');
+          }
+          const copied = target.currentRole;
+          actor.copiedRole = copied;
+          state.doppelgangerCopiedRole = copied;
+          const needsImmediate = STEP_META.doppelganger.subActionRoles.includes(copied);
+          const extraNote = needsImmediate
+            ? ' Execute a ação deste papel agora!'
+            : (copied === 'werewolf' || copied === 'minion' || copied === 'mason' || copied === 'insomniac')
+              ? ' Você acordará novamente na chamada deste papel.'
+              : (copied === 'hunter')
+                ? ' Você herdou o poder de disparo do Caçador caso morra com esta carta.'
+                : '';
+          return {
+            nextState: state,
+            privateLogText: `Doppelgänger: Você olhou ${target.name} e copiou ${formatRoleName(copied)}.${extraNote}`,
+            auditText: `${actor.name} (Doppelgänger) olhou ${target.name} e copiou ${formatRoleName(copied)}.`,
+            revealedInfo: { targetId: target.id, targetName: target.name, copiedRole: copied },
+            needsSubAction: needsImmediate ? copied : null
+          };
+        }
+
+        if (stepId === 'werewolf') {
+          const wolfIds = getWerewolfSeatIds(seats);
+          if (wolfIds.length === 1) {
+            if (payload && (payload.centerIndex === 0 || payload.centerIndex === 1 || payload.centerIndex === 2)) {
+              const idx = payload.centerIndex;
+              const seen = center[idx];
+              return {
+                nextState: state,
+                privateLogText: `Lobisomem (Lobo Solitário): A Carta ${idx + 1} do centro é ${formatRoleName(seen)}.`,
+                auditText: `${actor.name} (Lobo Solitário) olhou Centro ${idx + 1}: ${formatRoleName(seen)}.`,
+                revealedInfo: { loneWolf: true, centerIndex: idx, role: seen },
+                needsSubAction: null
+              };
+            }
+            return {
+              nextState: state,
+              privateLogText: 'Lobisomem: Você está sozinho na mesa (o outro Lobisomem está no centro).',
+              auditText: `${actor.name} (Lobisomem) acordou sozinho.`,
+              revealedInfo: { loneWolf: true, wolves: wolfIds },
+              needsSubAction: null
+            };
+          }
+          const peers = wolfIds.filter((id) => id !== actorId).map((id) => seats[id].name);
+          return {
+            nextState: state,
+            privateLogText: `Lobisomem: Seu(s) aliado(s) Lobisomem: ${peers.join(', ')}.`,
+            auditText: `${actor.name} (Lobisomem) viu aliado(s): ${peers.join(', ')}.`,
+            revealedInfo: { loneWolf: false, wolves: wolfIds },
+            needsSubAction: null
+          };
+        }
+
+        if (stepId === 'minion' || stepId === 'doppelganger_minion') {
+          const wolfIds = getWerewolfSeatIds(seats);
+          const wolfNames = wolfIds.map((id) => seats[id].name);
+          const label = stepId === 'doppelganger_minion' ? 'Doppelgänger-Serva' : 'Serva';
+          const logText = wolfNames.length > 0
+            ? `${label}: Os Lobisomens na mesa são: ${wolfNames.join(', ')}.`
+            : `${label}: Nenhum jogador é Lobisomem (estão todos no centro!).`;
+          const auditText = wolfNames.length > 0
+            ? `${actor.name} (${label}) viu os Lobisomens: ${wolfNames.join(', ')}.`
+            : `${actor.name} (${label}) viu que não há Lobisomens na mesa.`;
+          return {
+            nextState: state,
+            privateLogText: logText,
+            auditText,
+            revealedInfo: { wolfIds },
+            needsSubAction: null
+          };
+        }
+
+        if (stepId === 'mason') {
+          const masonIds = getMasonSeatIds(seats);
+          const peers = masonIds.filter((id) => id !== actorId).map((id) => seats[id].name);
+          const logText = peers.length > 0
+            ? `Maçom: O outro Maçom é ${peers.join(', ')}.`
+            : 'Maçom: Você está sozinho (o outro Maçom está no centro).';
+          const auditText = peers.length > 0
+            ? `${actor.name} (Maçom) reconheceu ${peers.join(', ')}.`
+            : `${actor.name} (Maçom) acordou sozinho.`;
+          return {
+            nextState: state,
+            privateLogText: logText,
+            auditText,
+            revealedInfo: { masonIds },
+            needsSubAction: null
+          };
+        }
+
+        if (stepId === 'seer' || stepId === 'robber' || stepId === 'troublemaker' || stepId === 'drunk') {
+          return executeRoleActionCore(state, stepId, actorId, payload, ROLE_CATALOG[stepId].namePt);
+        }
+
+        if (stepId === 'insomniac' || stepId === 'doppelganger_insomniac') {
+          const label = stepId === 'doppelganger_insomniac' ? 'Doppelgänger-Insone' : 'Insone';
+          const current = actor.currentRole;
+          const mudou = current !== actor.initialRole;
+          const logText = `${label}: Sua carta atual ao fim da noite é ${formatRoleName(current)}${mudou ? ' (MUDOU!)' : ' (não mudou)'}.`;
+          const auditText = `${actor.name} (${label}) olhou a própria carta final da noite: ${formatRoleName(current)}.`;
+          return {
+            nextState: state,
+            privateLogText: logText,
+            auditText,
+            revealedInfo: { currentRole: current, changed: mudou },
+            needsSubAction: null
+          };
+        }
+
+        throw new Error(`Passo desconhecido: ${stepId}`);
+      }
+
+      function getEffectiveFinalRole(seat, doppelgangerCopiedRole) {
+        if (!seat) return null;
+        if (seat.currentRole === 'doppelganger') {
+          return doppelgangerCopiedRole || seat.copiedRole || 'doppelganger';
+        }
+        return seat.currentRole;
+      }
+
+      function resolveVotesAndHunter(seatsObj, votesObj, doppelgangerCopiedRole) {
+        const seats = seatsObj || {};
+        const votes = votesObj || {};
+        const voteCounts = {};
+        Object.keys(seats).forEach((id) => {
+          voteCounts[id] = 0;
+        });
+
+        Object.entries(votes).forEach(([voterId, targetId]) => {
+          if (seats[voterId] && seats[targetId] && voterId !== targetId) {
+            voteCounts[targetId] = (voteCounts[targetId] || 0) + 1;
+          }
+        });
+
+        let maxVotes = 0;
+        Object.values(voteCounts).forEach((c) => {
+          if (c > maxVotes) maxVotes = c;
+        });
+
+        const deadSet = new Set();
+        if (maxVotes >= 2) {
+          Object.entries(voteCounts).forEach(([id, c]) => {
+            if (c === maxVotes) deadSet.add(id);
+          });
+        }
+
+        // Efeito em cadeia do Caçador
+        const queue = Array.from(deadSet);
+        const processedHunters = new Set();
+        const hunterKills = [];
+
+        while (queue.length > 0) {
+          const deadId = queue.shift();
+          if (processedHunters.has(deadId)) continue;
+          const seat = seats[deadId];
+          const effRole = getEffectiveFinalRole(seat, doppelgangerCopiedRole);
+          if (effRole === 'hunter') {
+            processedHunters.add(deadId);
+            const targetId = votes[deadId];
+            if (targetId && seats[targetId] && targetId !== deadId && !deadSet.has(targetId)) {
+              deadSet.add(targetId);
+              queue.push(targetId);
+              hunterKills.push({ hunter: deadId, target: targetId });
+            }
+          }
+        }
+
+        return {
+          voteCounts,
+          maxVotes,
+          deadSeats: Array.from(deadSet),
+          hunterKills
+        };
+      }
+
+      function resolveVictory(seatsObj, votesObj, doppelgangerCopiedRole) {
+        const seats = seatsObj || {};
+        const resolution = resolveVotesAndHunter(seats, votesObj, doppelgangerCopiedRole);
+        const deadSet = new Set(resolution.deadSeats);
+
+        const seatList = Object.values(seats);
+        const effRoles = {};
+        seatList.forEach((s) => {
+          effRoles[s.id] = getEffectiveFinalRole(s, doppelgangerCopiedRole);
+        });
+
+        const werewolvesInPlay = seatList.filter((s) => effRoles[s.id] === 'werewolf').map((s) => s.id);
+        const minionsInPlay = seatList.filter((s) => effRoles[s.id] === 'minion').map((s) => s.id);
+        const tannersInPlay = seatList.filter((s) => effRoles[s.id] === 'tanner').map((s) => s.id);
+
+        const deadTanners = tannersInPlay.filter((id) => deadSet.has(id));
+        const deadWerewolves = werewolvesInPlay.filter((id) => deadSet.has(id));
+
+        const winningTeams = [];
+        const winnerSet = new Set();
+
+        // Vitória individual do Curtidor
+        if (deadTanners.length > 0) {
+          winningTeams.push('tanner');
+          deadTanners.forEach((id) => winnerSet.add(id));
+        }
+
+        if (werewolvesInPlay.length > 0) {
+          // Caso A: Há lobisomens em jogo
+          if (deadWerewolves.length > 0) {
+            winningTeams.push('village');
+            seatList.forEach((s) => {
+              const eff = effRoles[s.id];
+              if (eff !== 'werewolf' && eff !== 'minion' && eff !== 'tanner') {
+                winnerSet.add(s.id);
+              }
+            });
+          } else if (deadTanners.length === 0) {
+            winningTeams.push('werewolf');
+            werewolvesInPlay.forEach((id) => winnerSet.add(id));
+            minionsInPlay.forEach((id) => winnerSet.add(id));
+          }
+        } else {
+          // Caso B: Todos os lobisomens no centro
+          if (deadSet.size === 0) {
+            winningTeams.push('village');
+            seatList.forEach((s) => {
+              const eff = effRoles[s.id];
+              if (eff !== 'minion' && eff !== 'tanner') {
+                winnerSet.add(s.id);
+              }
+            });
+          } else {
+            const nonMinionDead = resolution.deadSeats.some((id) => effRoles[id] !== 'minion');
+            if (minionsInPlay.length > 0 && nonMinionDead) {
+              winningTeams.push('minion');
+              minionsInPlay.forEach((id) => winnerSet.add(id));
+            }
+          }
+        }
+
+        if (winningTeams.length === 0) {
+          winningTeams.push('none');
+        }
+
+        const teamLabels = {
+          village: 'Aldeia',
+          werewolf: 'Lobisomens',
+          minion: 'Serva (Minion)',
+          tanner: 'Curtidor',
+          none: 'Ninguém venceu'
+        };
+        const summaryText = winningTeams.map((t) => teamLabels[t] || t).join(' & ');
+
+        return {
+          voteCounts: resolution.voteCounts,
+          maxVotes: resolution.maxVotes,
+          deadSeats: resolution.deadSeats,
+          hunterKills: resolution.hunterKills,
+          werewolvesInPlay,
+          minionsInPlay,
+          tannersInPlay,
+          effectiveRoles: effRoles,
+          winningTeams,
+          winnerSeatIds: Array.from(winnerSet),
+          summaryText
+        };
+      }
+
+      const ENGINE_API = {
+        ROLE_CATALOG,
+        STEP_META,
+        formatRoleName,
+        validateSetup,
+        buildNightQueue,
+        dealRound,
+        getActiveSeatIdsForStep,
+        getWerewolfSeatIds,
+        getMasonSeatIds,
+        applyNightAction,
+        getEffectiveFinalRole,
+        resolveVotesAndHunter,
+        resolveVictory
+      };
+
+      if (typeof module !== 'undefined' && module.exports) {
+        module.exports = ENGINE_API;
+      } else {
+        root.ONUWEngine = ENGINE_API;
+      }
+    })(typeof window !== 'undefined' ? window : globalThis);
+    // === ONUW_ENGINE_END ===
+
+    // ========================================================
+    // APLICAÇÃO UI + FIREBASE (NO NÓ ISOLADO "onuw/")
+    // ========================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxCSYH31D5NjuvtTOpqs4XLUaee2fZ_iU",
+      authDomain: "werewolf-877af.firebaseapp.com",
+      projectId: "werewolf-877af",
+      storageBucket: "werewolf-877af.firebasestorage.app",
+      messagingSenderId: "177329283782",
+      databaseURL: "https://werewolf-877af-default-rtdb.firebaseio.com",
+      appId: "1:177329283782:web:30a6c6cf8732df0f802dc7"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const DB_ROOT = 'onuw';
+    const refRoot = (path) => db.ref(path ? `${DB_ROOT}/${path}` : DB_ROOT);
+
+    const E = window.ONUWEngine;
+    const ROLE_CATALOG = E.ROLE_CATALOG;
+
+    // Estado Local da Sessão
+    let myId = '';
+    let myName = '';
+    let isSpectator = false;
+    let serverTimeOffset = 0;
+
+    let remoteState = {
+      meta: null,
+      lobby: {},
+      game: null
+    };
+
+    let selectedRolesDraft = ['werewolf', 'werewolf', 'seer', 'robber', 'troublemaker', 'villager'];
+    let reorderFirstId = null;
+    let reorderMode = false;
+
+    // Controles locais de UI (sem vazar)
+    let revealTimer = null;
+    let currentCardContext = null;
+    let lastRenderedPhase = null;
+    let lastNightStepKey = null;
+    let lastSpokenNightKey = null;
+    let lastSpokenDayRound = null;
+    let passiveLogGuard = {};
+    let nightUiSelection = {
+      seerMode: 'player',
+      seerTarget: '',
+      seerCenter: [],
+      robberTarget: '',
+      tmTargets: [],
+      drunkCenter: null,
+      doppelTarget: '',
+      loneWolfCenter: null
+    };
+    let localNotes = {};
+    let voiceEnabled = localStorage.getItem('onuw_voice_enabled') === '1';
+    let tickerInterval = null;
+    let autoTransitionLock = false;
+
+    const nowServer = () => Date.now() + serverTimeOffset;
+
+    function sanitizarChaveFirebase(nome) {
+      return String(nome || '').replace(/[.#$[\]/'"]/g, '').trim();
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.backgroundColor = isError ? '#b71c1c' : '#263238';
+      el.className = 'show';
+      setTimeout(() => { el.className = ''; }, 3000);
+    }
+
+    function formatMMSS(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getLobbyPlayersArray() {
+      return Object.values(remoteState.lobby || {}).sort((a, b) => (a.order ?? a.joinedAt ?? 0) - (b.order ?? b.joinedAt ?? 0));
+    }
+
+    function getSeatsArray() {
+      const seats = (remoteState.game && remoteState.game.seats) || {};
+      return Object.values(seats).sort((a, b) => a.seatIndex - b.seatIndex);
+    }
+
+    function isHost() {
+      const meta = remoteState.meta || {};
+      return !isSpectator && Boolean(myId) && meta.hostName === myId;
+    }
+
+    // ========================================================
+    // ÁUDIO NARRADOR PT-BR (Web Speech API)
+    // ========================================================
+    function updateVoiceButtonsUI() {
+      const topBtn = document.getElementById('btn-toggle-voice-top');
+      const lbl = document.getElementById('voice-status-label');
+      if (topBtn) topBtn.textContent = voiceEnabled ? '🔊 Voz: ON' : '🔇 Voz: OFF';
+      if (lbl) {
+        lbl.textContent = voiceEnabled ? 'Ligado' : 'Desligado';
+        lbl.style.color = voiceEnabled ? '#81c784' : '#9aa0a6';
+      }
+    }
+
+    function toggleVoiceNarration() {
+      voiceEnabled = !voiceEnabled;
+      localStorage.setItem('onuw_voice_enabled', voiceEnabled ? '1' : '0');
+      updateVoiceButtonsUI();
+      if (voiceEnabled) {
+        speakPT('Narração por voz ativada.');
+      } else if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function testarVozNarrador() {
+      speakPT('Lobisomens, acordem e procurem outros lobisomens.', true);
+    }
+
+    function speakPT(text, force = false) {
+      if (!force && !voiceEnabled) return;
+      if (!text || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = 'pt-BR';
+        utt.rate = 0.96;
+        const voices = window.speechSynthesis.getVoices();
+        const ptVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('pt'));
+        if (ptVoice) utt.voice = ptVoice;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {
+        console.warn('SpeechSynthesis indisponível:', e);
+      }
+    }
+
+    // ========================================================
+    // ANIMAÇÕES (ANOITECER / FLASH DE TURNO)
+    // ========================================================
+    function executarAnimacaoAnoitecer() {
+      const fader = document.getElementById('fader');
+      const lua = document.getElementById('lua-overlay');
+      if (!fader || !lua) return;
+      fader.classList.add('active');
+      lua.classList.remove('lua-subindo');
+      void lua.offsetWidth;
+      lua.classList.add('lua-subindo');
+      setTimeout(() => {
+        fader.classList.remove('active');
+        lua.classList.remove('lua-subindo');
+      }, 2400);
+    }
+
+    function flashTurnAlert() {
+      const overlay = document.getElementById('turn-flash-overlay');
+      if (overlay) {
+        overlay.classList.remove('flashing');
+        void overlay.offsetWidth;
+        overlay.classList.add('flashing');
+      }
+      if (navigator.vibrate) {
+        try { navigator.vibrate([120, 60, 120]); } catch (_) {}
+      }
+    }
+
+    // ========================================================
+    // LOGIN & SESSÃO
+    // ========================================================
+    async function entrarNaSala() {
+      const rawName = document.getElementById('login-name-input').value.trim().toUpperCase();
+      const pass = document.getElementById('login-pass-input').value.trim();
+
+      if (!rawName) return showToast('Digite seu nome!', true);
+      if (!pass) return showToast('Digite uma senha para sua vaga!', true);
+
+      const cleanId = sanitizarChaveFirebase(rawName);
+      if (!cleanId || cleanId !== rawName) {
+        return showToast('Nome inválido. Não use . # $ [ ] / \' "', true);
+      }
+
+      try {
+        const [metaSnap, playerSnap] = await Promise.all([
+          refRoot('meta').once('value'),
+          refRoot(`lobby/${cleanId}`).once('value')
+        ]);
+        const meta = metaSnap.val();
+        const existing = playerSnap.val();
+
+        if (existing) {
+          if (existing.password !== pass) {
+            return showToast('Senha incorreta para este nome!', true);
+          }
+        } else {
+          if (meta && meta.phase && meta.phase !== 'lobby') {
+            return showToast('Já existe uma partida em andamento! Peça ao Anfitrião para voltar ao lobby.', true);
+          }
+          const lobbySnap = await refRoot('lobby').once('value');
+          const lobbyObj = lobbySnap.val() || {};
+          const count = Object.keys(lobbyObj).length;
+          if (count >= 10) {
+            return showToast('Sala lotada (máximo 10 jogadores).', true);
+          }
+          const now = nowServer();
+          await refRoot(`lobby/${cleanId}`).set({
+            id: cleanId,
+            name: rawName,
+            password: pass,
+            joinedAt: now,
+            order: count
+          });
+          if (!meta || !meta.hostName || count === 0) {
+            await refRoot('meta').update({
+              phase: (meta && meta.phase) || 'lobby',
+              hostName: cleanId,
+              roundNumber: (meta && meta.roundNumber) || 1,
+              selectedRoles: (meta && meta.selectedRoles) || selectedRolesDraft,
+              stepDurationSec: (meta && meta.stepDurationSec) || 12,
+              dayDurationSec: (meta && meta.dayDurationSec) || 300,
+              updatedAt: now
+            });
+          }
+        }
+
+        myId = cleanId;
+        myName = rawName;
+        isSpectator = false;
+        sessionStorage.setItem('onuw_nome', rawName);
+        sessionStorage.setItem('onuw_senha', pass);
+        sessionStorage.removeItem('onuw_spectator');
+
+        iniciarListenersSala();
+      } catch (err) {
+        console.error(err);
+        showToast('Erro ao entrar na sala: ' + err.message, true);
+      }
+    }
+
+    function entrarModoMesa() {
+      myId = '__MESA__';
+      myName = 'MODO MESA';
+      isSpectator = true;
+      sessionStorage.setItem('onuw_spectator', '1');
+      iniciarListenersSala();
+    }
+
+    function sairDaSessao() {
+      if (revealTimer) clearTimeout(revealTimer);
+      sessionStorage.removeItem('onuw_nome');
+      sessionStorage.removeItem('onuw_senha');
+      sessionStorage.removeItem('onuw_spectator');
+      window.location.reload();
+    }
+
+    // ========================================================
+    // SINCRONIZAÇÃO FIREBASE
+    // ========================================================
+    let listenersBound = false;
+    function iniciarListenersSala() {
+      document.getElementById('screen-login').classList.add('hidden');
+      document.getElementById('top-status-bar').classList.remove('hidden');
+      document.getElementById('topbar-player-name').textContent = myName;
+      updateVoiceButtonsUI();
+
+      if (listenersBound) {
+        renderAll();
+        return;
+      }
+      listenersBound = true;
+
+      refRoot('').on('value', (snap) => {
+        const val = snap.val() || {};
+        remoteState.meta = val.meta || null;
+        remoteState.lobby = val.lobby || {};
+        remoteState.game = val.game || null;
+
+        if (remoteState.meta && Array.isArray(remoteState.meta.selectedRoles)) {
+          selectedRolesDraft = remoteState.meta.selectedRoles.slice();
+        }
+        renderAll();
+      });
+
+      if (!tickerInterval) {
+        tickerInterval = setInterval(onTimerTick, 250);
+      }
+    }
+
+    // ========================================================
+    // RENDERIZAÇÃO GLOBAL & TROCA DE TELAS
+    // ========================================================
+    function hideAllScreens() {
+      ['screen-login', 'screen-lobby', 'screen-prep', 'screen-night', 'screen-day', 'screen-voting', 'screen-ended']
+        .forEach((id) => document.getElementById(id).classList.add('hidden'));
+    }
+
+    function returnRoleCardToPool() {
+      const pool = document.getElementById('shared-role-card-pool');
+      const card = document.getElementById('role-card');
+      if (pool && card && card.parentElement !== pool) {
+        card.classList.add('hidden');
+        pool.appendChild(card);
+      }
+      if (revealTimer) {
+        clearTimeout(revealTimer);
+        revealTimer = null;
+      }
+    }
+
+    function renderAll() {
+      const meta = remoteState.meta || { phase: 'lobby' };
+      const phase = meta.phase || 'lobby';
+
+      // Badges da barra superior
+      const badges = [];
+      if (isSpectator) badges.push('<span class="pill">👁️ Modo Mesa</span>');
+      if (isHost()) badges.push('<span class="pill pill-host">👑 Anfitrião</span>');
+      if (meta.roundNumber) badges.push(`<span class="pill">Rodada ${meta.roundNumber}</span>`);
+      document.getElementById('topbar-badges').innerHTML = badges.join(' ');
+
+      if (lastRenderedPhase !== phase) {
+        returnRoleCardToPool();
+        if (phase === 'night' && lastRenderedPhase === 'prep') {
+          executarAnimacaoAnoitecer();
+        }
+        if (phase === 'night') {
+          passiveLogGuard = {};
+          lastNightStepKey = null;
+          lastSpokenNightKey = null;
+        }
+        if (phase === 'day') {
+          const round = meta.roundNumber || 1;
+          if (lastSpokenDayRound !== round) {
+            lastSpokenDayRound = round;
+            speakPT('Todos acordam! Amanheceu na vila. Comecem o debate.');
+          }
+        }
+        lastRenderedPhase = phase;
+      }
+
+      hideAllScreens();
+
+      if (phase === 'lobby') {
+        document.getElementById('screen-lobby').classList.remove('hidden');
+        renderLobby();
+      } else if (phase === 'prep') {
+        document.getElementById('screen-prep').classList.remove('hidden');
+        renderPrep();
+      } else if (phase === 'night') {
+        document.getElementById('screen-night').classList.remove('hidden');
+        renderNight();
+      } else if (phase === 'day') {
+        document.getElementById('screen-day').classList.remove('hidden');
+        renderDay();
+      } else if (phase === 'voting') {
+        document.getElementById('screen-voting').classList.remove('hidden');
+        renderVoting();
+      } else if (phase === 'ended') {
+        document.getElementById('screen-ended').classList.remove('hidden');
+        renderEnded();
+      }
+    }
+
+    // ========================================================
+    // RENDER: PRAÇA CIRCULAR REAPROVEITADA (JOGADORES + 3 CENTRO)
+    // ========================================================
+    function renderTownSquare(containerId, options = {}) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+
+      const seats = getSeatsArray();
+      const total = seats.length;
+      const radius = 122;
+      const cx = 155;
+      const cy = 155;
+
+      // Cartas do Centro (3 slots)
+      const centerWrap = document.createElement('div');
+      centerWrap.className = 'center-cards-area';
+      const centerData = (remoteState.game && remoteState.game.center) || {};
+      const selectedCenter = options.selectedCenterIndices || [];
+      const revealedCenter = options.revealedCenter || {};
+
+      [0, 1, 2].forEach((idx) => {
+        const slot = document.createElement('div');
+        const isSel = selectedCenter.includes(idx);
+        const revRole = revealedCenter[idx];
+        slot.className = `center-card-slot ${options.centerClickable ? 'clickable' : ''} ${isSel ? 'selected' : ''} ${revRole ? 'revealed' : ''}`;
+        if (revRole) {
+          const def = ROLE_CATALOG[revRole];
+          slot.innerHTML = `<span style="font-size:18px;">${def ? def.icon : '❓'}</span><span style="font-size:8px; line-height:1.1;">${def ? def.namePt : revRole}</span>`;
+        } else {
+          slot.innerHTML = `<span style="font-size:15px;">🂠</span><span>C${idx + 1}</span>`;
+        }
+        if (options.centerClickable && typeof options.onCenterClick === 'function') {
+          slot.onclick = () => options.onCenterClick(idx);
+        }
+        centerWrap.appendChild(slot);
+      });
+      container.appendChild(centerWrap);
+
+      // Nós dos Jogadores
+      const selectedSeats = options.selectedSeatIds || [];
+      const highlightWolves = options.highlightWolfIds || [];
+      const highlightMasons = options.highlightMasonIds || [];
+      const deadSeats = options.deadSeatIds || [];
+
+      seats.forEach((s, i) => {
+        const angle = (i / Math.max(1, total)) * 2 * Math.PI - Math.PI / 2;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+
+        const node = document.createElement('div');
+        const isMe = s.id === myId;
+        const isSel = selectedSeats.includes(s.id);
+        const isWolf = highlightWolves.includes(s.id);
+        const isMason = highlightMasons.includes(s.id);
+        const isDead = deadSeats.includes(s.id);
+
+        node.className = [
+          'player-node',
+          options.seatClickable && (!options.canSelectSeat || options.canSelectSeat(s)) ? 'clickable' : '',
+          isMe ? 'player-node-active' : '',
+          isSel ? 'player-node-selected' : '',
+          isWolf ? 'player-node-wolf' : '',
+          isMason ? 'player-node-mason' : '',
+          isDead ? 'player-node-dead' : ''
+        ].filter(Boolean).join(' ');
+
+        node.style.left = `${cx + x - 32}px`;
+        node.style.top = `${cy + y - 32}px`;
+
+        let statusLine = '';
+        if (typeof options.getSeatStatusHtml === 'function') {
+          statusLine = options.getSeatStatusHtml(s);
+        } else if (isWolf) {
+          statusLine = '🐺';
+        } else if (isMason) {
+          statusLine = '🧱';
+        }
+
+        node.innerHTML = `
+          <div class="seat-num-badge">${s.seatIndex + 1}</div>
+          <div class="player-node-name" title="${s.name}">${s.name}</div>
+          <div class="player-node-status">${statusLine}</div>
+        `;
+
+        if (options.seatClickable && (!options.canSelectSeat || options.canSelectSeat(s)) && typeof options.onSeatClick === 'function') {
+          node.onclick = () => options.onSeatClick(s);
+        }
+        container.appendChild(node);
+      });
+    }
+
+    // ========================================================
+    // TELA 2: LOBBY & SETUP
+    // ========================================================
+    function renderLobby() {
+      const players = getLobbyPlayersArray();
+      const n = players.length;
+      const meta = remoteState.meta || {};
+      const host = isHost();
+
+      document.getElementById('lobby-count').textContent = n;
+      document.getElementById('lbl-n-auto').textContent = Math.max(3, n);
+
+      // Lista de jogadores
+      const listEl = document.getElementById('lobby-players-list');
+      listEl.innerHTML = '';
+      if (n === 0) {
+        listEl.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">Nenhum jogador no lobby ainda.</div>';
+      } else {
+        players.forEach((p, idx) => {
+          const row = document.createElement('div');
+          const isRowHost = meta.hostName === p.id;
+          const isSel = reorderMode && reorderFirstId === p.id;
+          row.className = `lobby-player-row ${isSel ? 'reorder-selected' : ''}`;
+          row.innerHTML = `
+            <div>
+              <span style="color:var(--accent-gold); font-weight:700; margin-right:6px;">#${idx + 1}</span>
+              <strong>${p.name}</strong>
+              ${isRowHost ? '<span class="pill pill-host" style="margin-left:6px;">👑 Anfitrião</span>' : ''}
+              ${p.id === myId ? '<span class="pill" style="margin-left:4px;">Você</span>' : ''}
+            </div>
+            <div style="display:flex; gap:5px;">
+              ${host && !reorderMode && !isRowHost ? `<button type="button" class="btn-ghost btn-sm" onclick="transferirHost('${p.id}')" title="Passar Anfitrião">👑</button>` : ''}
+              ${host && !reorderMode && p.id !== myId ? `<button type="button" class="btn-danger btn-sm" onclick="removerJogadorLobby('${p.id}')" title="Remover">✕</button>` : ''}
+            </div>
+          `;
+          if (host && reorderMode) {
+            row.style.cursor = 'pointer';
+            row.onclick = () => clicarReordenar(p.id);
+          }
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('host-lobby-actions').classList.toggle('hidden', !host);
+      document.getElementById('host-setup-controls').classList.toggle('hidden', !host);
+      document.getElementById('host-start-wrap').classList.toggle('hidden', !host);
+      document.getElementById('guest-wait-wrap').classList.toggle('hidden', host);
+      document.getElementById('reorder-hint').classList.toggle('hidden', !reorderMode);
+
+      // Configs
+      const stepSel = document.getElementById('cfg-step-sec');
+      const daySel = document.getElementById('cfg-day-sec');
+      if (meta.stepDurationSec) stepSel.value = String(meta.stepDurationSec);
+      if (meta.dayDurationSec) daySel.value = String(meta.dayDurationSec);
+      stepSel.disabled = !host;
+      daySel.disabled = !host;
+
+      // Setup de cartas
+      const targetCards = n >= 3 ? n + 3 : 6;
+      const currentRoles = (meta.selectedRoles && Array.isArray(meta.selectedRoles)) ? meta.selectedRoles : selectedRolesDraft;
+      const counts = {};
+      currentRoles.forEach((r) => { counts[r] = (counts[r] || 0) + 1; });
+
+      document.getElementById('setup-cards-count').textContent = currentRoles.length;
+      document.getElementById('setup-cards-target').textContent = targetCards;
+
+      const check = E.validateSetup(n, currentRoles);
+      const statusPill = document.getElementById('setup-cards-status');
+      if (n < 3) {
+        statusPill.className = 'pill pill-warn';
+        statusPill.textContent = `Faltam ${3 - n} jogador(es)`;
+      } else if (check.valid) {
+        statusPill.className = 'pill pill-ok';
+        statusPill.textContent = 'Pronto!';
+      } else {
+        statusPill.className = 'pill pill-warn';
+        const diff = targetCards - currentRoles.length;
+        statusPill.textContent = diff > 0 ? `Faltam ${diff} carta(s)` : diff < 0 ? `Excesso de ${-diff} carta(s)` : 'Ajustar cartas';
+      }
+
+      const startBtn = document.getElementById('btn-start-match');
+      if (startBtn) {
+        startBtn.disabled = !check.valid;
+      }
+
+      // Renderiza catálogo das 16 cartas (12 papéis)
+      const grid = document.getElementById('setup-roles-grid');
+      grid.innerHTML = '';
+      Object.values(ROLE_CATALOG).forEach((role) => {
+        const qty = counts[role.id] || 0;
+        const borderCls = `border-${role.team}`;
+        const wakeTag = role.wakeOrder ? `Noite #${role.wakeOrder}` : 'Não acorda';
+        const item = document.createElement('div');
+        item.className = `role-setup-item ${borderCls}`;
+        item.innerHTML = `
+          <div class="role-setup-top">
+            <div>
+              <strong>${role.icon} ${role.namePt}</strong>
+              <span style="font-size:11px; color:var(--text-muted); margin-left:4px;">(${wakeTag} • máx ${role.max})</span>
+            </div>
+            <div class="qty-controls">
+              ${host ? `<button type="button" class="qty-btn" onclick="alterarQtdPapel('${role.id}', -1)" ${qty <= 0 ? 'disabled' : ''}>-</button>` : ''}
+              <span class="qty-val" style="color:${qty > 0 ? 'var(--accent-gold)' : 'var(--text-muted)'};">${qty}</span>
+              ${host ? `<button type="button" class="qty-btn" onclick="alterarQtdPapel('${role.id}', 1)" ${qty >= role.max ? 'disabled' : ''}>+</button>` : ''}
+            </div>
+          </div>
+          <div style="font-size:11px; color:#b0bec5;">${role.abilityPt}</div>
+        `;
+        grid.appendChild(item);
+      });
+    }
+
+    function alterarQtdPapel(roleId, delta) {
+      if (!isHost()) return;
+      const def = ROLE_CATALOG[roleId];
+      if (!def) return;
+      const current = (remoteState.meta && remoteState.meta.selectedRoles) ? remoteState.meta.selectedRoles.slice() : selectedRolesDraft.slice();
+      const count = current.filter((r) => r === roleId).length;
+      if (delta > 0) {
+        if (count >= def.max) return;
+        current.push(roleId);
+      } else if (delta < 0) {
+        const idx = current.lastIndexOf(roleId);
+        if (idx === -1) return;
+        current.splice(idx, 1);
+      }
+      refRoot('meta/selectedRoles').set(current);
+    }
+
+    function limparSelecaoCartas() {
+      if (!isHost()) return;
+      refRoot('meta/selectedRoles').set([]);
+    }
+
+    const PRESETS = {
+      p3: ['werewolf', 'werewolf', 'seer', 'robber', 'troublemaker', 'villager'],
+      p4: ['werewolf', 'werewolf', 'seer', 'robber', 'troublemaker', 'drunk', 'villager'],
+      p5: ['werewolf', 'werewolf', 'seer', 'robber', 'troublemaker', 'insomniac', 'tanner', 'villager'],
+      p6: ['doppelganger', 'werewolf', 'werewolf', 'mason', 'mason', 'seer', 'robber', 'troublemaker', 'drunk'],
+      p8: ['doppelganger', 'werewolf', 'werewolf', 'minion', 'mason', 'mason', 'seer', 'robber', 'troublemaker', 'drunk', 'insomniac']
+    };
+
+    function aplicarPresetSetup(key) {
+      if (!isHost() || !key || !PRESETS[key]) return;
+      refRoot('meta/selectedRoles').set(PRESETS[key].slice());
+      showToast('Preset carregado!');
+    }
+
+    function sugerirSetupAutomatico() {
+      if (!isHost()) return;
+      const n = Math.max(3, Math.min(10, getLobbyPlayersArray().length));
+      const target = n + 3;
+      const baseOrder = [
+        'werewolf', 'werewolf', 'seer', 'robber', 'troublemaker',
+        'villager', 'drunk', 'insomniac', 'tanner', 'hunter',
+        'minion', 'mason', 'mason', 'doppelganger', 'villager', 'villager'
+      ];
+      const chosen = baseOrder.slice(0, target);
+      refRoot('meta/selectedRoles').set(chosen);
+      showToast(`Setup sugerido para ${n} jogadores (${target} cartas)!`);
+    }
+
+    function atualizarConfigSala() {
+      if (!isHost()) return;
+      const stepSec = parseInt(document.getElementById('cfg-step-sec').value, 10) || 12;
+      const daySec = parseInt(document.getElementById('cfg-day-sec').value, 10) || 300;
+      refRoot('meta').update({ stepDurationSec: stepSec, dayDurationSec: daySec });
+    }
+
+    function toggleModoReordenar() {
+      reorderMode = !reorderMode;
+      reorderFirstId = null;
+      document.getElementById('btn-toggle-reorder').textContent = reorderMode ? '✅ Concluir Reordenação' : '🔄 Reordenar Assentos';
+      renderLobby();
+    }
+
+    function clicarReordenar(targetId) {
+      if (!isHost() || !reorderMode) return;
+      if (!reorderFirstId) {
+        reorderFirstId = targetId;
+        renderLobby();
+        return;
+      }
+      if (reorderFirstId === targetId) {
+        reorderFirstId = null;
+        renderLobby();
+        return;
+      }
+      const players = getLobbyPlayersArray();
+      const idxA = players.findIndex((p) => p.id === reorderFirstId);
+      const idxB = players.findIndex((p) => p.id === targetId);
+      if (idxA !== -1 && idxB !== -1) {
+        const updates = {};
+        updates[`lobby/${players[idxA].id}/order`] = idxB;
+        updates[`lobby/${players[idxB].id}/order`] = idxA;
+        refRoot('').update(updates);
+      }
+      reorderFirstId = null;
+    }
+
+    function transferirHost(targetId) {
+      if (!isHost()) return;
+      if (!confirm(`Transferir controle de Anfitrião para ${targetId}?`)) return;
+      refRoot('meta/hostName').set(targetId);
+    }
+
+    function removerJogadorLobby(targetId) {
+      if (!isHost() || targetId === myId) return;
+      if (!confirm(`Remover ${targetId} do lobby?`)) return;
+      refRoot(`lobby/${targetId}`).remove();
+    }
+
+    function resetarSalaCompleta() {
+      if (!isHost()) return;
+      if (!confirm('Resetar toda a sala ONUW no Firebase? Todos precisarão entrar novamente.')) return;
+      refRoot('').remove().then(() => {
+        sairDaSessao();
+      });
+    }
+
+    // ========================================================
+    // INICIAR PARTIDA (LOBBY -> PREP)
+    // ========================================================
+    async function iniciarPartida() {
+      if (!isHost()) return;
+      const players = getLobbyPlayersArray();
+      const roles = (remoteState.meta && remoteState.meta.selectedRoles) || [];
+      const check = E.validateSetup(players.length, roles);
+      if (!check.valid) {
+        return showToast(check.errors[0], true);
+      }
+
+      const dealt = E.dealRound(players, roles);
+      const now = nowServer();
+      const updates = {
+        'meta/phase': 'prep',
+        'meta/doppelgangerCopiedRole': null,
+        'meta/updatedAt': now,
+        'game': {
+          seats: dealt.seats,
+          center: dealt.center,
+          night: {
+            queue: dealt.queue,
+            currentStepIndex: 0,
+            stepStartedAt: 0,
+            stepEndsAt: 0,
+            stepDone: {},
+            doppelgangerSubPhase: 'pick',
+            logs: {},
+            audit: []
+          },
+          day: null,
+          votes: {},
+          result: null
+        }
+      };
+      await refRoot('').update(updates);
+    }
+
+    // ========================================================
+    // CARD SECRETO TEMPORÁRIO (10s) — APENAS initialRole + LOGS
+    // ========================================================
+    function revelarCartaInicial(context) {
+      if (isSpectator) return;
+      const seats = (remoteState.game && remoteState.game.seats) || {};
+      const me = seats[myId];
+      if (!me) return;
+
+      const slotMap = {
+        prep: 'prep-role-card-slot',
+        night: 'night-role-card-slot',
+        day: 'day-role-card-slot'
+      };
+      const slot = document.getElementById(slotMap[context]);
+      const card = document.getElementById('role-card');
+      if (!slot || !card) return;
+
+      // IMPORTANTE: usa SEMPRE initialRole (nunca currentRole!)
+      const def = ROLE_CATALOG[me.initialRole];
+      card.className = `team-${def.team}`;
+      document.getElementById('role-card-team').textContent = `Time base: ${def.teamLabel}`;
+      document.getElementById('role-card-name').textContent = `${def.icon} ${def.namePt}`;
+      document.getElementById('role-card-ability').textContent = def.abilityPt;
+
+      const extraEl = document.getElementById('role-card-extra');
+      const myLogs = (remoteState.game && remoteState.game.night && remoteState.game.night.logs && remoteState.game.night.logs[myId]) || [];
+      const logList = Array.isArray(myLogs) ? myLogs : Object.values(myLogs);
+      if (context !== 'prep' && logList.length > 0) {
+        extraEl.innerHTML = '<strong>Seu registro da noite:</strong><br>' + logList.map((l) => `• ${l.text}`).join('<br>');
+        extraEl.classList.remove('hidden');
+      } else {
+        extraEl.innerHTML = '';
+        extraEl.classList.add('hidden');
+      }
+
+      slot.appendChild(card);
+      card.classList.remove('hidden');
+
+      if (revealTimer) clearTimeout(revealTimer);
+      revealTimer = setTimeout(() => {
+        card.classList.add('hidden');
+        revealTimer = null;
+      }, 10000);
+    }
+
+    // ========================================================
+    // TELA 3: PREPARAÇÃO
+    // ========================================================
+    function renderPrep() {
+      const seats = getSeatsArray();
+      const readyCount = seats.filter((s) => s.prepReady).length;
+      document.getElementById('prep-ready-pill').textContent = `Prontos: ${readyCount}/${seats.length}`;
+
+      document.getElementById('prep-player-controls').classList.toggle('hidden', isSpectator);
+      document.getElementById('prep-spectator-msg').classList.toggle('hidden', !isSpectator);
+      document.getElementById('host-prep-override').classList.toggle('hidden', !isHost());
+
+      const me = (remoteState.game && remoteState.game.seats && remoteState.game.seats[myId]) || null;
+      const btnReady = document.getElementById('btn-prep-ready');
+      if (me && btnReady) {
+        btnReady.disabled = Boolean(me.prepReady);
+        btnReady.textContent = me.prepReady ? '✅ Aguardando demais jogadores...' : '✅ Vi minha carta — Pronto para dormir';
+      }
+
+      renderTownSquare('town-square-prep', {
+        getSeatStatusHtml: (s) => (s.prepReady ? '✅' : '⏳')
+      });
+
+      const roles = (remoteState.meta && remoteState.meta.selectedRoles) || [];
+      document.getElementById('prep-roles-total').textContent = roles.length;
+      document.getElementById('prep-roles-chips').innerHTML = roles.map((r) => {
+        const def = ROLE_CATALOG[r];
+        return `<span class="role-chip txt-team-${def.team}">${def.icon} ${def.namePt}</span>`;
+      }).join('');
+    }
+
+    async function confirmarPreparacao() {
+      if (isSpectator || !myId) return;
+      await refRoot(`game/seats/${myId}/prepReady`).set(true);
+      const snap = await refRoot('game/seats').once('value');
+      const allSeats = Object.values(snap.val() || {});
+      if (allSeats.length > 0 && allSeats.every((s) => s.prepReady)) {
+        await tentarIniciarNoite();
+      }
+    }
+
+    function forcarInicioNoite() {
+      if (!isHost()) return;
+      tentarIniciarNoite();
+    }
+
+    async function tentarIniciarNoite() {
+      const meta = remoteState.meta || {};
+      const night = (remoteState.game && remoteState.game.night) || {};
+      const queue = night.queue || [];
+      const baseSec = Number(meta.stepDurationSec) || 12;
+
+      await refRoot('meta/phase').transaction((curr) => {
+        if (curr !== 'prep') return;
+        return 'night';
+      }, async (err, committed) => {
+        if (err || !committed) return;
+        const firstStep = queue[0];
+        if (!firstStep) {
+          await iniciarDiaTransaction();
+          return;
+        }
+        const durSec = firstStep === 'doppelganger' ? baseSec + 8 : baseSec;
+        const now = nowServer();
+        await refRoot('game/night').update({
+          currentStepIndex: 0,
+          stepStartedAt: now,
+          stepEndsAt: now + durSec * 1000,
+          doppelgangerSubPhase: 'pick'
+        });
+      });
+    }
+
+    // ========================================================
+    // TELA 4: NOITE (FILA FIXA 1..9, RITMO CONSTANTE)
+    // ========================================================
+    function getNightStepState() {
+      const game = remoteState.game || {};
+      const night = game.night || {};
+      const queue = night.queue || [];
+      const idx = Number(night.currentStepIndex || 0);
+      const stepId = queue[idx] || null;
+      return { game, night, queue, idx, stepId };
+    }
+
+    function renderNight() {
+      const { game, night, queue, idx, stepId } = getNightStepState();
+      if (!stepId) return;
+
+      const stepMeta = E.STEP_META[stepId] || { title: stepId };
+      document.getElementById('night-step-title').textContent = `🌙 ${stepMeta.title}`;
+      document.getElementById('night-step-counter').textContent = `Passo ${idx + 1}/${queue.length}`;
+      document.getElementById('host-night-emergency').classList.toggle('hidden', !isHost());
+
+      const seatsObj = game.seats || {};
+      const activeIds = E.getActiveSeatIdsForStep(stepId, seatsObj);
+      const amIActive = !isSpectator && activeIds.includes(myId);
+      const stepDoneMap = night.stepDone || {};
+      const isStepDone = Boolean(stepDoneMap[stepId]);
+
+      const stepKey = `${idx}:${stepId}:${night.doppelgangerSubPhase || ''}:${isStepDone}`;
+      if (lastNightStepKey !== stepKey) {
+        lastNightStepKey = stepKey;
+        nightUiSelection = {
+          seerMode: 'player',
+          seerTarget: '',
+          seerCenter: [],
+          robberTarget: '',
+          tmTargets: [],
+          drunkCenter: null,
+          doppelTarget: '',
+          loneWolfCenter: null
+        };
+        if (amIActive && !isStepDone) {
+          flashTurnAlert();
+        }
+      }
+
+      // Narração PT-BR por passo
+      const spokenKey = `${idx}:${stepId}`;
+      if (lastSpokenNightKey !== spokenKey) {
+        lastSpokenNightKey = spokenKey;
+        const narrationText = getNarrationForStep(stepId);
+        if (narrationText) speakPT(narrationText);
+      }
+
+      const stage = document.getElementById('night-stage-content');
+      const subtitle = document.getElementById('night-step-subtitle');
+
+      // Registra log automático para passos passivos quando o jogador está ativo
+      if (amIActive && isPassiveStepForActor(stepId, seatsObj)) {
+        registrarPassoPassivoSeNecessario(stepId, game);
+      }
+
+      let squareOpts = {
+        getSeatStatusHtml: () => ''
+      };
+
+      if (amIActive && !isStepDone) {
+        subtitle.textContent = '✨ Sua vez de agir em segredo!';
+        const built = buildActiveNightUI(stepId, game, night);
+        stage.innerHTML = built.html;
+        squareOpts = built.squareOpts || squareOpts;
+      } else if (amIActive && isStepDone) {
+        subtitle.textContent = '✅ Ação concluída. Aguardando o tempo do passo.';
+        const myLogs = (night.logs && night.logs[myId]) ? Object.values(night.logs[myId]) : [];
+        const lastLog = myLogs[myLogs.length - 1];
+        stage.innerHTML = `
+          <div class="action-box">
+            <div style="font-weight:700; color:var(--village-color); margin-bottom:6px;">✅ Você concluiu este passo!</div>
+            ${lastLog ? `<div class="result-callout">${lastLog.text}</div>` : ''}
+            <div style="font-size:12px; color:var(--text-muted);">O turno avançará ao fim do temporizador para não revelar sua velocidade.</div>
+          </div>
+        `;
+      } else {
+        subtitle.textContent = isSpectator ? '👁️ Conduzindo a fila da noite...' : '😴 Você está dormindo neste passo.';
+        stage.innerHTML = `
+          <div class="sleep-box">
+            <div style="font-size:44px; margin-bottom:6px;">😴</div>
+            <div style="font-weight:700; margin-bottom:6px;">${isSpectator ? 'Aguardando conclusão do passo...' : 'Você está dormindo...'}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+              Mantenha a postura natural. Você pode simular toques na tela para ninguém desconfiar.
+            </div>
+            ${!isSpectator ? `<button type="button" class="btn-ghost btn-sm" onclick="simularBlefeNoite(this)">🖐️ Simular Toque (Blefe)</button>` : ''}
+          </div>
+        `;
+      }
+
+      renderTownSquare('town-square-night', squareOpts);
+      updateNightTimerUI();
+    }
+
+    function getNarrationForStep(stepId) {
+      if (stepId === 'doppelganger_minion') return 'Doppelgänger, se você copiou a Serva, acorde e veja os Lobisomens.';
+      if (stepId === 'doppelganger_insomniac') return 'Doppelgänger, se você copiou o Insone, acorde e olhe sua carta.';
+      const def = ROLE_CATALOG[stepId];
+      return def ? def.narrationWake : '';
+    }
+
+    function isPassiveStepForActor(stepId, seatsObj) {
+      if (['minion', 'doppelganger_minion', 'mason', 'insomniac', 'doppelganger_insomniac'].includes(stepId)) {
+        return true;
+      }
+      if (stepId === 'werewolf') {
+        return E.getWerewolfSeatIds(seatsObj).length !== 1;
+      }
+      return false;
+    }
+
+    async function registrarPassoPassivoSeNecessario(stepId, game) {
+      const guardKey = `${stepId}:${myId}`;
+      if (passiveLogGuard[guardKey]) return;
+      passiveLogGuard[guardKey] = true;
+      try {
+        const res = E.applyNightAction(
+          { seats: game.seats, center: game.center, doppelgangerCopiedRole: remoteState.meta?.doppelgangerCopiedRole || null },
+          stepId,
+          myId,
+          {}
+        );
+        const updates = {};
+        const logKey = `${stepId}_${nowServer()}`;
+        updates[`game/night/logs/${myId}/${logKey}`] = { step: stepId, text: res.privateLogText };
+        await refRoot('').update(updates);
+        await refRoot('game/night/audit').push({ step: stepId, text: res.auditText });
+      } catch (e) {
+        console.warn('Erro log passivo:', e);
+      }
+    }
+
+    function simularBlefeNoite(btn) {
+      btn.textContent = '🖐️ Toque simulado!';
+      btn.style.borderColor = '#ffd54f';
+      setTimeout(() => {
+        if (btn) {
+          btn.textContent = '🖐️ Simular Toque (Blefe)';
+          btn.style.borderColor = '#454957';
+        }
+      }, 900);
+    }
+
+    function buildActiveNightUI(stepId, game, night) {
+      const seatsObj = game.seats || {};
+      const center = game.center || {};
+      const mySeat = seatsObj[myId];
+
+      // Passos passivos de reconhecimento
+      if (stepId === 'werewolf') {
+        const wolfIds = E.getWerewolfSeatIds(seatsObj);
+        if (wolfIds.length === 1) {
+          const idx = nightUiSelection.loneWolfCenter;
+          const seenHtml = (idx !== null)
+            ? `<div class="result-callout">Carta ${idx + 1} do centro: <strong>${E.formatRoleName(center[idx])}</strong></div>`
+            : '<div style="font-size:13px; color:#ffe082;">Você é um <strong>Lobo Solitário</strong>! Toque em 1 carta do centro na mesa abaixo para espiar (opcional).</div>';
+          return {
+            html: `<div class="action-box"><strong>🐺 Lobo Solitário</strong><br>${seenHtml}<div style="margin-top:10px;"><button type="button" class="btn-success btn-block" onclick="confirmarLoboSolitario()" ${idx === null ? '' : ''}>${idx === null ? 'Continuar sem olhar' : '✅ Confirmar visão do centro'}</button></div></div>`,
+            squareOpts: {
+              centerClickable: idx === null,
+              selectedCenterIndices: idx !== null ? [idx] : [],
+              revealedCenter: idx !== null ? { [idx]: center[idx] } : {},
+              onCenterClick: (cIdx) => {
+                nightUiSelection.loneWolfCenter = cIdx;
+                renderNight();
+              }
+            }
+          };
+        }
+        const peers = wolfIds.filter((id) => id !== myId).map((id) => seatsObj[id].name);
+        return {
+          html: `<div class="action-box"><strong>🐺 Alcateia</strong><div class="result-callout">Seu(s) parceiro(s) Lobisomem: <strong>${peers.join(', ')}</strong></div></div>`,
+          squareOpts: { highlightWolfIds: wolfIds }
+        };
+      }
+
+      if (stepId === 'minion' || stepId === 'doppelganger_minion') {
+        const wolfIds = E.getWerewolfSeatIds(seatsObj);
+        const wolfNames = wolfIds.map((id) => seatsObj[id].name);
+        return {
+          html: `<div class="action-box"><strong>😈 ${stepId === 'doppelganger_minion' ? 'Doppelgänger-Serva' : 'Serva'}</strong><div class="result-callout">${wolfNames.length > 0 ? `Lobisomens na mesa: <strong>${wolfNames.join(', ')}</strong>` : 'Nenhum Lobisomem na mesa (todos estão no centro!).'}</div></div>`,
+          squareOpts: { highlightWolfIds: wolfIds }
+        };
+      }
+
+      if (stepId === 'mason') {
+        const masonIds = E.getMasonSeatIds(seatsObj);
+        const peers = masonIds.filter((id) => id !== myId).map((id) => seatsObj[id].name);
+        return {
+          html: `<div class="action-box"><strong>🧱 Maçons</strong><div class="result-callout">${peers.length > 0 ? `Outro Maçom: <strong>${peers.join(', ')}</strong>` : 'Você está sozinho (o outro Maçom está no centro).'}</div></div>`,
+          squareOpts: { highlightMasonIds: masonIds }
+        };
+      }
+
+      if (stepId === 'insomniac' || stepId === 'doppelganger_insomniac') {
+        const current = mySeat.currentRole;
+        const mudou = current !== mySeat.initialRole;
+        return {
+          html: `<div class="action-box"><strong>👁️ ${stepId === 'doppelganger_insomniac' ? 'Doppelgänger-Insone' : 'Insone'}</strong><div class="result-callout">Sua carta ao fim da noite é: <strong>${E.formatRoleName(current)}</strong> ${mudou ? '(MUDOU!)' : '(não mudou)'}</div></div>`,
+          squareOpts: {}
+        };
+      }
+
+      // Doppelgänger
+      if (stepId === 'doppelganger') {
+        if (night.doppelgangerSubPhase === 'subaction' && mySeat.copiedRole) {
+          return buildInteractiveActionUI(mySeat.copiedRole, game, true);
+        }
+        const targetId = nightUiSelection.doppelTarget;
+        const targetName = targetId && seatsObj[targetId] ? seatsObj[targetId].name : 'ninguém ainda';
+        return {
+          html: `
+            <div class="action-box">
+              <strong>🪞 Doppelgänger — Escolha 1 jogador para copiar</strong>
+              <p style="font-size:12px; color:#cfd8dc; margin:6px 0;">Toque em outro jogador no círculo abaixo. Selecionado: <strong style="color:var(--accent-gold);">${targetName}</strong></p>
+              <button type="button" class="btn-purple btn-block" onclick="confirmarDoppelPick()" ${!targetId ? 'disabled' : ''}>🪞 Copiar Carta</button>
+            </div>
+          `,
+          squareOpts: {
+            seatClickable: true,
+            canSelectSeat: (s) => s.id !== myId,
+            selectedSeatIds: targetId ? [targetId] : [],
+            onSeatClick: (s) => {
+              nightUiSelection.doppelTarget = s.id;
+              renderNight();
+            }
+          }
+        };
+      }
+
+      // Ações interativas normais (seer, robber, troublemaker, drunk)
+      return buildInteractiveActionUI(stepId, game, false);
+    }
+
+    function buildInteractiveActionUI(roleId, game, isDoppelSub) {
+      const seatsObj = game.seats || {};
+      const prefix = isDoppelSub ? '🪞 Doppelgänger → ' : '';
+
+      if (roleId === 'seer') {
+        const mode = nightUiSelection.seerMode;
+        const ready = mode === 'player' ? Boolean(nightUiSelection.seerTarget) : nightUiSelection.seerCenter.length === 2;
+        const selLabel = mode === 'player'
+          ? (nightUiSelection.seerTarget ? seatsObj[nightUiSelection.seerTarget].name : 'nenhum jogador')
+          : (nightUiSelection.seerCenter.length > 0 ? nightUiSelection.seerCenter.map((i) => `C${i + 1}`).join(' e ') : 'nenhuma do centro');
+        return {
+          html: `
+            <div class="action-box">
+              <strong>${prefix}🔮 Vidente</strong>
+              <div class="btn-row" style="margin:8px 0;">
+                <button type="button" class="btn-sm ${mode === 'player' ? 'btn-primary' : 'btn-ghost'}" onclick="setSeerMode('player')">👤 1 Jogador</button>
+                <button type="button" class="btn-sm ${mode === 'center' ? 'btn-primary' : 'btn-ghost'}" onclick="setSeerMode('center')">🂠 2 do Centro</button>
+              </div>
+              <p style="font-size:12px; color:#cfd8dc; margin:4px 0 8px;">Selecionado: <strong style="color:var(--accent-gold);">${selLabel}</strong></p>
+              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('seer', ${isDoppelSub})" ${!ready ? 'disabled' : ''}>🔮 Revelar Visão</button>
+            </div>
+          `,
+          squareOpts: mode === 'player'
+            ? {
+                seatClickable: true,
+                canSelectSeat: (s) => s.id !== myId,
+                selectedSeatIds: nightUiSelection.seerTarget ? [nightUiSelection.seerTarget] : [],
+                onSeatClick: (s) => {
+                  nightUiSelection.seerTarget = s.id;
+                  renderNight();
+                }
+              }
+            : {
+                centerClickable: true,
+                selectedCenterIndices: nightUiSelection.seerCenter,
+                onCenterClick: (idx) => {
+                  const arr = nightUiSelection.seerCenter.slice();
+                  const pos = arr.indexOf(idx);
+                  if (pos >= 0) arr.splice(pos, 1);
+                  else {
+                    if (arr.length >= 2) arr.shift();
+                    arr.push(idx);
+                  }
+                  nightUiSelection.seerCenter = arr;
+                  renderNight();
+                }
+              }
+        };
+      }
+
+      if (roleId === 'robber') {
+        const targetId = nightUiSelection.robberTarget;
+        const targetName = targetId && seatsObj[targetId] ? seatsObj[targetId].name : 'ninguém';
+        return {
+          html: `
+            <div class="action-box">
+              <strong>${prefix}🥷 Ladrão</strong>
+              <p style="font-size:12px; color:#cfd8dc; margin:6px 0;">Escolha 1 jogador na mesa para trocar de carta e ver a nova carta. Alvo: <strong style="color:var(--accent-gold);">${targetName}</strong></p>
+              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('robber', ${isDoppelSub})" ${!targetId ? 'disabled' : ''}>🥷 Trocar e Ver Nova Carta</button>
+            </div>
+          `,
+          squareOpts: {
+            seatClickable: true,
+            canSelectSeat: (s) => s.id !== myId,
+            selectedSeatIds: targetId ? [targetId] : [],
+            onSeatClick: (s) => {
+              nightUiSelection.robberTarget = s.id;
+              renderNight();
+            }
+          }
+        };
+      }
+
+      if (roleId === 'troublemaker') {
+        const arr = nightUiSelection.tmTargets;
+        const names = arr.map((id) => seatsObj[id] && seatsObj[id].name).filter(Boolean).join(' ⇄ ') || 'ninguém';
+        return {
+          html: `
+            <div class="action-box">
+              <strong>${prefix}🃏 Encrenqueira</strong>
+              <p style="font-size:12px; color:#cfd8dc; margin:6px 0;">Escolha 2 outros jogadores na mesa para trocar suas cartas sem olhar. Alvos: <strong style="color:var(--accent-gold);">${names}</strong></p>
+              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('troublemaker', ${isDoppelSub})" ${arr.length !== 2 ? 'disabled' : ''}>🃏 Trocar Cartas dos 2 Jogadores</button>
+            </div>
+          `,
+          squareOpts: {
+            seatClickable: true,
+            canSelectSeat: (s) => s.id !== myId,
+            selectedSeatIds: arr,
+            onSeatClick: (s) => {
+              const copy = nightUiSelection.tmTargets.slice();
+              const pos = copy.indexOf(s.id);
+              if (pos >= 0) copy.splice(pos, 1);
+              else {
+                if (copy.length >= 2) copy.shift();
+                copy.push(s.id);
+              }
+              nightUiSelection.tmTargets = copy;
+              renderNight();
+            }
+          }
+        };
+      }
+
+      if (roleId === 'drunk') {
+        const idx = nightUiSelection.drunkCenter;
+        return {
+          html: `
+            <div class="action-box">
+              <strong>${prefix}🍺 Bêbado</strong>
+              <p style="font-size:12px; color:#cfd8dc; margin:6px 0;">Toque em 1 carta do centro para trocar pela sua (sem olhar). Selecionada: <strong style="color:var(--accent-gold);">${idx !== null ? 'Centro ' + (idx + 1) : 'nenhuma'}</strong></p>
+              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('drunk', ${isDoppelSub})" ${idx === null ? 'disabled' : ''}>🍺 Trocar com Centro</button>
+            </div>
+          `,
+          squareOpts: {
+            centerClickable: true,
+            selectedCenterIndices: idx !== null ? [idx] : [],
+            onCenterClick: (cIdx) => {
+              nightUiSelection.drunkCenter = cIdx;
+              renderNight();
+            }
+          }
+        };
+      }
+
+      return { html: '', squareOpts: {} };
+    }
+
+    function setSeerMode(mode) {
+      nightUiSelection.seerMode = mode;
+      nightUiSelection.seerTarget = '';
+      nightUiSelection.seerCenter = [];
+      renderNight();
+    }
+
+    async function confirmarLoboSolitario() {
+      const { game } = getNightStepState();
+      const idx = nightUiSelection.loneWolfCenter;
+      const payload = (idx === 0 || idx === 1 || idx === 2) ? { centerIndex: idx } : {};
+      await executarEGravarAcaoNoite('werewolf', payload, true, game);
+    }
+
+    async function confirmarDoppelPick() {
+      const { game } = getNightStepState();
+      if (!nightUiSelection.doppelTarget) return;
+      await executarEGravarAcaoNoite('doppelganger', { phase: 'pick', targetId: nightUiSelection.doppelTarget }, false, game);
+    }
+
+    async function confirmarAcaoInterativa(roleId, isDoppelSub) {
+      const { game } = getNightStepState();
+      let payload = {};
+      if (roleId === 'seer') {
+        payload = nightUiSelection.seerMode === 'player'
+          ? { mode: 'player', targetId: nightUiSelection.seerTarget }
+          : { mode: 'center', indices: nightUiSelection.seerCenter.slice() };
+      } else if (roleId === 'robber') {
+        payload = { targetId: nightUiSelection.robberTarget };
+      } else if (roleId === 'troublemaker') {
+        payload = { target1Id: nightUiSelection.tmTargets[0], target2Id: nightUiSelection.tmTargets[1] };
+      } else if (roleId === 'drunk') {
+        payload = { centerIndex: nightUiSelection.drunkCenter };
+      }
+      if (isDoppelSub) {
+        payload.phase = 'subaction';
+        await executarEGravarAcaoNoite('doppelganger', payload, true, game);
+      } else {
+        await executarEGravarAcaoNoite(roleId, payload, true, game);
+      }
+    }
+
+    async function executarEGravarAcaoNoite(stepId, payload, markStepDone, game) {
+      try {
+        const res = E.applyNightAction(
+          {
+            seats: game.seats,
+            center: game.center,
+            doppelgangerCopiedRole: (remoteState.meta && remoteState.meta.doppelgangerCopiedRole) || null
+          },
+          stepId,
+          myId,
+          payload
+        );
+
+        const updates = {
+          'game/seats': res.nextState.seats,
+          'game/center': res.nextState.center,
+          'meta/doppelgangerCopiedRole': res.nextState.doppelgangerCopiedRole || null
+        };
+        const logKey = `${stepId}_${nowServer()}`;
+        updates[`game/night/logs/${myId}/${logKey}`] = { step: stepId, text: res.privateLogText };
+
+        if (stepId === 'doppelganger' && res.needsSubAction) {
+          updates['game/night/doppelgangerSubPhase'] = 'subaction';
+        } else if (markStepDone || (stepId === 'doppelganger' && !res.needsSubAction)) {
+          updates[`game/night/stepDone/${stepId}`] = true;
+          if (stepId === 'doppelganger') updates['game/night/doppelgangerSubPhase'] = 'done';
+        }
+
+        await refRoot('').update(updates);
+        await refRoot('game/night/audit').push({ step: stepId, text: res.auditText });
+      } catch (err) {
+        showToast(err.message || 'Erro ao executar ação.', true);
+      }
+    }
+
+    // Controle de tempo da Noite (anti-vazamento: nunca avança antes de stepEndsAt)
+    function updateNightTimerUI() {
+      const { night, stepId } = getNightStepState();
+      if (!stepId || !night.stepEndsAt) return;
+      const totalMs = Math.max(1000, (night.stepEndsAt - night.stepStartedAt) || 12000);
+      const remMs = Math.max(0, night.stepEndsAt - nowServer());
+      const pct = Math.max(0, Math.min(100, (remMs / totalMs) * 100));
+
+      const timerEl = document.getElementById('night-step-timer');
+      const fillEl = document.getElementById('night-progress-fill');
+      if (timerEl) {
+        timerEl.textContent = remMs > 0 ? `${Math.ceil(remMs / 1000)}s` : '⏳';
+      }
+      if (fillEl) {
+        fillEl.style.width = `${pct}%`;
+      }
+    }
+
+    function canAutoAdvanceNightStep(stepId, game, night) {
+      const seatsObj = game.seats || {};
+      const activeIds = E.getActiveSeatIdsForStep(stepId, seatsObj);
+      if (activeIds.length === 0) return true; // Carta no centro ou papel não copiado: mantém tempo fixo e avança
+      if (isPassiveStepForActor(stepId, seatsObj)) return true;
+      if (stepId === 'werewolf') return true; // Lobo solitário olhar o centro é opcional
+      return Boolean(night.stepDone && night.stepDone[stepId]);
+    }
+
+    async function tentarAvancarPassoNoite(expectedIndex) {
+      if (autoTransitionLock) return;
+      autoTransitionLock = true;
+      try {
+        const meta = remoteState.meta || {};
+        const night = (remoteState.game && remoteState.game.night) || {};
+        const queue = night.queue || [];
+        const baseSec = Number(meta.stepDurationSec) || 12;
+
+        await refRoot('game/night/currentStepIndex').transaction((curr) => {
+          if (curr !== expectedIndex) return;
+          return curr + 1;
+        }, async (err, committed, snap) => {
+          if (err || !committed) return;
+          const nextIdx = snap.val();
+          if (nextIdx >= queue.length) {
+            await iniciarDiaTransaction();
+            return;
+          }
+          const nextStep = queue[nextIdx];
+          const durSec = nextStep === 'doppelganger' ? baseSec + 8 : baseSec;
+          const now = nowServer();
+          await refRoot('game/night').update({
+            stepStartedAt: now,
+            stepEndsAt: now + durSec * 1000
+          });
+        });
+      } finally {
+        setTimeout(() => { autoTransitionLock = false; }, 350);
+      }
+    }
+
+    function forcarProximoPassoNoite() {
+      if (!isHost()) return;
+      const { idx } = getNightStepState();
+      tentarAvancarPassoNoite(idx);
+    }
+
+    async function iniciarDiaTransaction() {
+      const meta = remoteState.meta || {};
+      const daySec = Number(meta.dayDurationSec) || 300;
+      await refRoot('meta/phase').transaction((curr) => {
+        if (curr !== 'night') return;
+        return 'day';
+      }, async (err, committed) => {
+        if (err || !committed) return;
+        const now = nowServer();
+        await refRoot('game/day').set({
+          startedAt: now,
+          endsAt: now + daySec * 1000,
+          paused: false,
+          remainingMs: null,
+          readyToVote: {}
+        });
+      });
+    }
+
+    // ========================================================
+    // TELA 5: DIA (DEBATE)
+    // ========================================================
+    function renderDay() {
+      const game = remoteState.game || {};
+      const day = game.day || {};
+      const seats = getSeatsArray();
+      const readyMap = day.readyToVote || {};
+      const readyCount = seats.filter((s) => readyMap[s.id]).length;
+
+      document.getElementById('day-ready-pill').textContent = `Prontos p/ votar: ${readyCount}/${seats.length}`;
+      document.getElementById('day-player-actions').classList.toggle('hidden', isSpectator);
+      document.getElementById('host-day-controls').classList.toggle('hidden', !isHost());
+      document.getElementById('day-paused-badge').classList.toggle('hidden', !day.paused);
+
+      const btnReady = document.getElementById('btn-day-ready-vote');
+      if (btnReady) {
+        const amReady = Boolean(readyMap[myId]);
+        btnReady.className = amReady ? 'btn-success' : 'btn-warning';
+        btnReady.textContent = amReady ? '✅ Pronto (clique p/ cancelar)' : '🗳️ Pronto para votar';
+      }
+
+      const btnPause = document.getElementById('btn-day-pause');
+      if (btnPause) {
+        btnPause.textContent = day.paused ? '▶️ Retomar' : '⏸️ Pausar';
+      }
+
+      renderTownSquare('town-square-day', {
+        getSeatStatusHtml: (s) => (readyMap[s.id] ? '🗳️' : '')
+      });
+
+      const roles = (remoteState.meta && remoteState.meta.selectedRoles) || [];
+      document.getElementById('day-roles-chips').innerHTML = roles.map((r) => {
+        const def = ROLE_CATALOG[r];
+        return `<span class="role-chip txt-team-${def.team}">${def.icon} ${def.namePt}</span>`;
+      }).join('');
+
+      // Notas locais do jogador
+      const notesEl = document.getElementById('day-local-notes');
+      const uniqueRoles = [...new Set(roles)];
+      notesEl.innerHTML = seats.map((s) => {
+        const saved = localNotes[s.id] || '';
+        const opts = uniqueRoles.map((r) => {
+          const def = ROLE_CATALOG[r];
+          return `<option value="${r}" ${saved === r ? 'selected' : ''}>${def.icon} ${def.namePt}</option>`;
+        }).join('');
+        return `
+          <div class="notes-row">
+            <span><strong>${s.name}</strong></span>
+            <select onchange="localNotes['${s.id}'] = this.value">
+              <option value="">-- Alegou ser... --</option>
+              ${opts}
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      updateDayTimerUI();
+    }
+
+    function updateDayTimerUI() {
+      const day = (remoteState.game && remoteState.game.day) || {};
+      const timerEl = document.getElementById('day-timer');
+      if (!timerEl) return;
+      const remMs = day.paused
+        ? (day.remainingMs || 0)
+        : Math.max(0, (day.endsAt || 0) - nowServer());
+      timerEl.textContent = formatMMSS(remMs);
+      timerEl.classList.toggle('urgent', remMs > 0 && remMs <= 60000);
+    }
+
+    async function toggleProntoParaVotar() {
+      if (isSpectator || !myId) return;
+      const day = (remoteState.game && remoteState.game.day) || {};
+      const curr = Boolean(day.readyToVote && day.readyToVote[myId]);
+      await refRoot(`game/day/readyToVote/${myId}`).set(!curr);
+
+      const snap = await refRoot('game/day/readyToVote').once('value');
+      const readyMap = snap.val() || {};
+      const seats = getSeatsArray();
+      if (seats.length > 0 && seats.every((s) => readyMap[s.id])) {
+        await iniciarVotacaoTransaction();
+      }
+    }
+
+    async function togglePausaDia() {
+      if (!isHost()) return;
+      const day = (remoteState.game && remoteState.game.day) || {};
+      const now = nowServer();
+      if (day.paused) {
+        const rem = day.remainingMs || 60000;
+        await refRoot('game/day').update({ paused: false, endsAt: now + rem, remainingMs: null });
+      } else {
+        const rem = Math.max(0, (day.endsAt || now) - now);
+        await refRoot('game/day').update({ paused: true, remainingMs: rem });
+      }
+    }
+
+    async function adicionarMinutoDia() {
+      if (!isHost()) return;
+      const day = (remoteState.game && remoteState.game.day) || {};
+      if (day.paused) {
+        await refRoot('game/day/remainingMs').set((day.remainingMs || 0) + 60000);
+      } else {
+        await refRoot('game/day/endsAt').set((day.endsAt || nowServer()) + 60000);
+      }
+      showToast('+1 minuto adicionado ao debate!');
+    }
+
+    function iniciarVotacaoAgora() {
+      if (!isHost()) return;
+      iniciarVotacaoTransaction();
+    }
+
+    async function iniciarVotacaoTransaction() {
+      await refRoot('meta/phase').transaction((curr) => {
+        if (curr !== 'day') return;
+        return 'voting';
+      }, (err, committed) => {
+        if (!err && committed) {
+          speakPT('Tempo esgotado! Hora de votar. Escolham em segredo em quem votar.');
+        }
+      });
+    }
+
+    // ========================================================
+    // TELA 6: VOTAÇÃO SIMULTÂNEA
+    // ========================================================
+    function renderVoting() {
+      const game = remoteState.game || {};
+      const seats = getSeatsArray();
+      const votes = game.votes || {};
+      const votedCount = seats.filter((s) => Boolean(votes[s.id])).length;
+
+      document.getElementById('vote-progress-pill').textContent = `Votos: ${votedCount}/${seats.length}`;
+      document.getElementById('host-vote-controls').classList.toggle('hidden', !isHost());
+
+      const grid = document.getElementById('vote-grid');
+      const statusMsg = document.getElementById('vote-status-msg');
+
+      if (isSpectator) {
+        grid.innerHTML = '';
+        statusMsg.textContent = `Aguardando jogadores votarem (${votedCount}/${seats.length})...`;
+      } else {
+        const myVote = votes[myId] || '';
+        grid.innerHTML = seats.filter((s) => s.id !== myId).map((s) => `
+          <div class="vote-card ${myVote === s.id ? 'selected' : ''}" onclick="enviarVoto('${s.id}')">
+            <div style="font-size:12px; color:var(--accent-gold); font-weight:700;">Assento #${s.seatIndex + 1}</div>
+            <div style="font-size:16px; font-weight:800; margin:4px 0;">${s.name}</div>
+            <div style="font-size:12px; color:${myVote === s.id ? '#ff8a80' : '#9aa0a6'};">
+              ${myVote === s.id ? '🎯 Seu voto atual' : 'Toque para votar'}
+            </div>
+          </div>
+        `).join('');
+        statusMsg.textContent = myVote
+          ? `Seu voto está registrado em ${(game.seats[myVote] && game.seats[myVote].name) || myVote}. Você pode trocar até o último voto.`
+          : 'Escolha um jogador para votar.';
+      }
+
+      renderTownSquare('town-square-voting', {
+        getSeatStatusHtml: (s) => (votes[s.id] ? '✅' : '⏳')
+      });
+    }
+
+    async function enviarVoto(targetId) {
+      if (isSpectator || !myId || targetId === myId) return;
+      await refRoot(`game/votes/${myId}`).set(targetId);
+
+      const snap = await refRoot('game/votes').once('value');
+      const votes = snap.val() || {};
+      const seats = getSeatsArray();
+      if (seats.length > 0 && seats.every((s) => Boolean(votes[s.id]))) {
+        await finalizarVotacaoTransaction();
+      }
+    }
+
+    function encerrarVotacaoForcada() {
+      if (!isHost()) return;
+      if (!confirm('Apurar votos com os votos já registrados até agora?')) return;
+      finalizarVotacaoTransaction();
+    }
+
+    async function finalizarVotacaoTransaction() {
+      const snap = await refRoot('').once('value');
+      const data = snap.val() || {};
+      const meta = data.meta || {};
+      if (meta.phase !== 'voting') return;
+      const game = data.game || {};
+
+      const result = E.resolveVictory(
+        game.seats || {},
+        game.votes || {},
+        meta.doppelgangerCopiedRole || null
+      );
+      result.resolvedAt = nowServer();
+
+      await refRoot('meta/phase').transaction((curr) => {
+        if (curr !== 'voting') return;
+        return 'ended';
+      }, async (err, committed) => {
+        if (err || !committed) return;
+        await refRoot('game/result').set(result);
+        speakPT(`Fim de jogo! Vitória de: ${result.summaryText}.`);
+      });
+    }
+
+    // ========================================================
+    // TELA 7: RESULTADO & AUDITORIA
+    // ========================================================
+    function renderEnded() {
+      const game = remoteState.game || {};
+      const result = game.result;
+      if (!result) return;
+
+      const seatsObj = game.seats || {};
+      const seats = getSeatsArray();
+      const votes = game.votes || {};
+      const center = game.center || {};
+      const deadSet = new Set(result.deadSeats || []);
+      const winners = new Set(result.winnerSeatIds || []);
+
+      // Banner principal
+      const teams = result.winningTeams || [];
+      let bannerClass = 'victory-none';
+      if (teams.length > 1) bannerClass = 'victory-mixed';
+      else if (teams[0] === 'village') bannerClass = 'victory-village';
+      else if (teams[0] === 'werewolf' || teams[0] === 'minion') bannerClass = 'victory-werewolf';
+      else if (teams[0] === 'tanner') bannerClass = 'victory-tanner';
+
+      const myOutcome = !isSpectator && myId
+        ? (winners.has(myId)
+            ? '<div style="margin-top:8px; font-size:18px; font-weight:800; color:#ffe082;">🎉 VOCÊ VENCEU!</div>'
+            : '<div style="margin-top:8px; font-size:16px; font-weight:700; color:#ffcdd2;">💀 Você perdeu esta rodada.</div>')
+        : '';
+
+      const banner = document.getElementById('ended-victory-banner');
+      banner.className = `victory-banner ${bannerClass}`;
+      banner.innerHTML = `
+        <div style="font-size:12px; text-transform:uppercase; letter-spacing:2px; opacity:0.85;">Resultado da Rodada</div>
+        <h2 style="margin:6px 0; font-size:26px;">🏆 ${result.summaryText}</h2>
+        ${myOutcome}
+      `;
+
+      // Quadro de Votação
+      const votesHtml = [];
+      if (result.deadSeats && result.deadSeats.length > 0) {
+        const deadNames = result.deadSeats.map((id) => seatsObj[id] ? seatsObj[id].name : id).join(', ');
+        votesHtml.push(`<div class="result-callout" style="border-color:#ef5350; color:#ffcdd2;">💀 <strong>Eliminado(s):</strong> ${deadNames}</div>`);
+      } else {
+        votesHtml.push(`<div class="result-callout">🛡️ <strong>Ninguém morreu!</strong> (Nenhum jogador atingiu 2 ou mais votos.)</div>`);
+      }
+
+      if (result.hunterKills && result.hunterKills.length > 0) {
+        result.hunterKills.forEach((hk) => {
+          const hName = seatsObj[hk.hunter]?.name || hk.hunter;
+          const tName = seatsObj[hk.target]?.name || hk.target;
+          votesHtml.push(`<div style="font-size:13px; color:var(--tanner-color); margin-bottom:8px;">🏹 <strong>Disparo do Caçador:</strong> ${hName} levou ${tName} junto!</div>`);
+        });
+      }
+
+      seats.forEach((s) => {
+        const count = (result.voteCounts && result.voteCounts[s.id]) || 0;
+        const targetId = votes[s.id];
+        const targetName = targetId && seatsObj[targetId] ? seatsObj[targetId].name : '—';
+        votesHtml.push(`
+          <div class="reveal-row">
+            <span>${deadSet.has(s.id) ? '💀 ' : ''}<strong>${s.name}</strong> recebeu <strong>${count}</strong> voto(s)</span>
+            <span style="color:var(--text-muted);">votou em → <strong>${targetName}</strong></span>
+          </div>
+        `);
+      });
+      document.getElementById('ended-votes-summary').innerHTML = votesHtml.join('');
+
+      // Praça com revelação final
+      renderTownSquare('town-square-ended', {
+        deadSeatIds: result.deadSeats || [],
+        revealedCenter: center,
+        getSeatStatusHtml: (s) => {
+          const eff = (result.effectiveRoles && result.effectiveRoles[s.id]) || s.currentRole;
+          const def = ROLE_CATALOG[eff];
+          return def ? def.icon : '';
+        }
+      });
+
+      document.getElementById('ended-center-reveal').innerHTML = `
+        <div style="font-size:13px; color:#cfd8dc; text-align:center;">
+          <strong>Cartas do Centro:</strong>
+          ${[0, 1, 2].map((i) => `<span class="pill" style="margin:2px;">C${i + 1}: ${E.formatRoleName(center[i])}</span>`).join(' ')}
+        </div>
+      `;
+
+      document.getElementById('ended-players-reveal').innerHTML = seats.map((s) => {
+        const eff = (result.effectiveRoles && result.effectiveRoles[s.id]) || s.currentRole;
+        const changed = s.initialRole !== s.currentRole;
+        const doppelNote = s.copiedRole ? ` (copiou ${E.formatRoleName(s.copiedRole)})` : '';
+        const winBadge = winners.has(s.id) ? '<span class="pill pill-ok">Venceu</span>' : '<span class="pill">Perdeu</span>';
+        return `
+          <div class="reveal-row">
+            <div>
+              ${deadSet.has(s.id) ? '💀 ' : ''}<strong>${s.name}</strong> ${winBadge}
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                Inicial: ${E.formatRoleName(s.initialRole)}${doppelNote} →
+                <strong style="color:${changed ? 'var(--accent-gold)' : '#e0e0e0'};">Final: ${E.formatRoleName(s.currentRole)}</strong>
+                ${s.currentRole === 'doppelganger' && eff !== 'doppelganger' ? ` <em>(vale como ${E.formatRoleName(eff)})</em>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Auditoria da noite (revelada só em ended)
+      const auditRaw = (game.night && game.night.audit) ? Object.values(game.night.audit) : [];
+      document.getElementById('ended-audit-log').innerHTML = auditRaw.length > 0
+        ? auditRaw.map((a) => `<div class="audit-item">${a.text}</div>`).join('')
+        : '<div style="font-size:13px; color:var(--text-muted);">Nenhuma ação noturna registrada.</div>';
+
+      document.getElementById('host-ended-controls').classList.toggle('hidden', !isHost());
+    }
+
+    async function voltarAoLobby() {
+      if (!isHost()) return;
+      const meta = remoteState.meta || {};
+      await refRoot('').update({
+        'meta/phase': 'lobby',
+        'meta/roundNumber': (meta.roundNumber || 1) + 1,
+        'meta/doppelgangerCopiedRole': null,
+        'game': null
+      });
+    }
+
+    async function novaRodadaRapida() {
+      if (!isHost()) return;
+      const meta = remoteState.meta || {};
+      const players = getLobbyPlayersArray();
+      const roles = meta.selectedRoles || [];
+      const check = E.validateSetup(players.length, roles);
+      if (!check.valid) return showToast(check.errors[0], true);
+
+      const dealt = E.dealRound(players, roles);
+      const now = nowServer();
+      await refRoot('').update({
+        'meta/phase': 'prep',
+        'meta/roundNumber': (meta.roundNumber || 1) + 1,
+        'meta/doppelgangerCopiedRole': null,
+        'meta/updatedAt': now,
+        'game': {
+          seats: dealt.seats,
+          center: dealt.center,
+          night: {
+            queue: dealt.queue,
+            currentStepIndex: 0,
+            stepStartedAt: 0,
+            stepEndsAt: 0,
+            stepDone: {},
+            doppelgangerSubPhase: 'pick',
+            logs: {},
+            audit: []
+          },
+          day: null,
+          votes: {},
+          result: null
+        }
+      });
+    }
+
+    // ========================================================
+    // TICKER SINCRONIZADO (NOITE & DIA)
+    // ========================================================
+    function onTimerTick() {
+      const meta = remoteState.meta || {};
+      if (meta.phase === 'night') {
+        updateNightTimerUI();
+        const { game, night, idx, stepId } = getNightStepState();
+        if (stepId && night.stepEndsAt && nowServer() >= night.stepEndsAt) {
+          if (canAutoAdvanceNightStep(stepId, game, night)) {
+            if (isHost() || nowServer() >= night.stepEndsAt + 600) {
+              tentarAvancarPassoNoite(idx);
+            }
+          }
+        }
+      } else if (meta.phase === 'day') {
+        updateDayTimerUI();
+        const day = (remoteState.game && remoteState.game.day) || {};
+        if (!day.paused && day.endsAt && nowServer() >= day.endsAt) {
+          if (isHost() || nowServer() >= day.endsAt + 700) {
+            iniciarVotacaoTransaction();
+          }
+        }
+      }
+    }
+
+    // ========================================================
+    // MODAL DE AJUDA
+    // ========================================================
+    function abrirModalAjuda() {
+      const modal = document.getElementById('modal-help');
+      const rolesInRound = new Set((remoteState.meta && remoteState.meta.selectedRoles) || []);
+      const container = document.getElementById('help-content-roles');
+
+      container.innerHTML = Object.values(ROLE_CATALOG).map((r) => {
+        const inRound = rolesInRound.has(r.id);
+        return `
+          <div style="padding:10px; margin-bottom:8px; border-radius:8px; background:#232630; border:1px solid ${inRound ? '#ffd54f' : '#333745'};">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="txt-team-${r.team}">${r.icon} ${r.namePt} (${r.nameEn})</strong>
+              ${inRound ? '<span class="pill pill-host">Na Rodada</span>' : ''}
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); margin:3px 0;">
+              Time: ${r.teamLabel} • ${r.wakeOrder ? `Noite Passo ${r.wakeOrder}` : 'Não acorda'} • Máx ${r.max}
+            </div>
+            <div style="font-size:12px; color:#d0d5dd;">${r.abilityPt}</div>
+          </div>
+        `;
+      }).join('');
+
+      modal.style.display = 'flex';
+    }
+
+    function fecharModalAjuda() {
+      document.getElementById('modal-help').style.display = 'none';
+    }
+
+    function alternarAbaAjuda(tab) {
+      const isRoles = tab === 'roles';
+      document.getElementById('help-content-roles').classList.toggle('hidden', !isRoles);
+      document.getElementById('help-content-rules').classList.toggle('hidden', isRoles);
+      document.getElementById('tab-help-roles').className = isRoles ? 'btn-primary btn-sm' : 'btn-ghost btn-sm';
+      document.getElementById('tab-help-rules').className = !isRoles ? 'btn-primary btn-sm' : 'btn-ghost btn-sm';
+    }
+
+    // ========================================================
+    // MONITOR DE CONEXÃO & AUTO-LOGIN
+    // ========================================================
+    let disconnectTimer = null;
+    db.ref('.info/connected').on('value', (snap) => {
+      const banner = document.getElementById('connection-banner');
+      const statusLogin = document.getElementById('conn-status-login');
+      if (snap.val() === true) {
+        if (disconnectTimer) {
+          clearTimeout(disconnectTimer);
+          disconnectTimer = null;
+        }
+        if (banner) banner.style.display = 'none';
+        if (statusLogin) {
+          statusLogin.textContent = 'Conectado';
+          statusLogin.style.color = '#81c784';
+        }
+      } else {
+        if (!disconnectTimer) {
+          disconnectTimer = setTimeout(() => {
+            if (banner) banner.style.display = 'block';
+            if (statusLogin) {
+              statusLogin.textContent = 'Desconectado / Tentando reconectar...';
+              statusLogin.style.color = '#ef9a9a';
+            }
+            disconnectTimer = null;
+          }, 1500);
+        }
+      }
+    });
+
+    db.ref('.info/serverTimeOffset').on('value', (snap) => {
+      serverTimeOffset = snap.val() || 0;
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlName = params.get('nome');
+      const urlPass = params.get('senha');
+      if (urlName && urlPass) {
+        sessionStorage.setItem('onuw_nome', urlName.toUpperCase());
+        sessionStorage.setItem('onuw_senha', urlPass);
+      }
+
+      const passInput = document.getElementById('login-pass-input');
+      if (passInput) {
+        passInput.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            entrarNaSala();
+          }
+        });
+      }
+
+      if (sessionStorage.getItem('onuw_spectator') === '1') {
+        entrarModoMesa();
+        return;
+      }
+
+      const savedName = sessionStorage.getItem('onuw_nome');
+      const savedPass = sessionStorage.getItem('onuw_senha');
+      if (savedName && savedPass) {
+        document.getElementById('login-name-input').value = savedName;
+        document.getElementById('login-pass-input').value = savedPass;
+        entrarNaSala();
+      }
+    });
+  </script>
+</body>
+
+</html>
