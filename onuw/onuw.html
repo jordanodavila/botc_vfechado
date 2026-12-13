@@ -354,6 +354,76 @@
       text-align: left;
     }
 
+    /* Card Art Images */
+    .role-card-art {
+      width: 170px;
+      aspect-ratio: 394 / 543;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      display: block;
+      margin: 0 auto 12px;
+    }
+
+    .role-card-art-sm {
+      width: 112px;
+      aspect-ratio: 394 / 543;
+      object-fit: cover;
+      border-radius: 9px;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      display: block;
+    }
+
+    .role-card-thumb {
+      width: 52px;
+      aspect-ratio: 394 / 543;
+      object-fit: cover;
+      border-radius: 6px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .role-card-mini {
+      width: 18px;
+      height: 25px;
+      object-fit: cover;
+      border-radius: 3px;
+      vertical-align: middle;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .role-fallback-emoji {
+      display: none;
+    }
+
+    .role-setup-card-layout,
+    .help-role-layout {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .revealed-cards-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0;
+    }
+
+    .revealed-card-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffe082;
+    }
+
     .team-village {
       border-color: var(--village-border) !important;
     }
@@ -513,14 +583,14 @@
     .town-square-wrapper {
       display: flex;
       justify-content: center;
-      margin: 14px 0 18px;
+      margin: 18px 0 22px;
       overflow: visible;
     }
 
     .town-square-container {
       position: relative;
-      width: 310px;
-      height: 310px;
+      width: 356px;
+      height: 356px;
       border: 2px dashed #424654;
       border-radius: 50%;
       display: flex;
@@ -532,22 +602,25 @@
     .player-node {
       position: absolute;
       width: 64px;
-      height: 64px;
-      background: #242731;
+      height: 88px;
+      background: #1a1c24;
       color: #eceff1;
-      border-radius: 50%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
-      border: 2px solid #545b6e;
+      border-radius: 7px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+      border: 2px solid #5c637a;
       z-index: 5;
       transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-      text-align: center;
-      padding: 4px;
+      padding: 0;
+      overflow: visible;
       user-select: none;
+    }
+
+    .player-card-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 5px;
+      overflow: hidden;
+      position: relative;
     }
 
     .player-node.clickable {
@@ -561,38 +634,36 @@
 
     .player-node-active {
       border-color: var(--accent-blue);
-      box-shadow: 0 0 0 4px rgba(100, 181, 246, 0.3), 0 0 14px rgba(100, 181, 246, 0.5);
+      box-shadow: 0 0 0 3px rgba(100, 181, 246, 0.35), 0 0 14px rgba(100, 181, 246, 0.55);
       z-index: 6;
     }
 
     .player-node-selected {
       border-color: #ffd54f !important;
       background: #332c15 !important;
-      box-shadow: 0 0 0 4px rgba(255, 213, 79, 0.45), 0 0 18px rgba(255, 213, 79, 0.65) !important;
+      box-shadow: 0 0 0 3px rgba(255, 213, 79, 0.45), 0 0 18px rgba(255, 213, 79, 0.7) !important;
       z-index: 7;
     }
 
     .player-node-wolf {
       border-color: #e53935 !important;
-      box-shadow: 0 0 12px rgba(229, 57, 53, 0.6) !important;
+      box-shadow: 0 0 12px rgba(229, 57, 53, 0.65) !important;
     }
 
     .player-node-mason {
       border-color: #43a047 !important;
-      box-shadow: 0 0 12px rgba(67, 160, 71, 0.6) !important;
+      box-shadow: 0 0 12px rgba(67, 160, 71, 0.65) !important;
     }
 
     .player-node-dead {
-      background: #3b2020 !important;
       border-color: #ff1744 !important;
-      opacity: 0.88;
+      box-shadow: 0 0 12px rgba(255, 23, 68, 0.65) !important;
     }
 
     .seat-num-badge {
       position: absolute;
-      top: -9px;
-      left: 50%;
-      transform: translateX(-50%);
+      top: -7px;
+      left: -7px;
       background: var(--accent-gold);
       color: #111;
       border-radius: 50%;
@@ -604,21 +675,43 @@
       justify-content: center;
       border: 1px solid #222;
       font-weight: 800;
+      z-index: 9;
+    }
+
+    .seat-status-badge {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(18, 18, 24, 0.94);
+      border: 1px solid #454957;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+      z-index: 9;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
     }
 
     .player-node-name {
-      font-weight: 700;
-      font-size: 10px;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      font-weight: 800;
+      font-size: 9px;
+      letter-spacing: -0.2px;
+      padding: 2px 2px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 56px;
-    }
-
-    .player-node-status {
-      font-size: 11px;
-      margin-top: 2px;
-      line-height: 1;
+      text-align: center;
+      line-height: 1.15;
     }
 
     /* 3 Center Cards inside Town Square */
@@ -631,8 +724,9 @@
     }
 
     .center-card-slot {
-      width: 44px;
-      height: 62px;
+      position: relative;
+      width: 46px;
+      height: 64px;
       border-radius: 7px;
       background: linear-gradient(145deg, #2a2d3d, #191b24);
       border: 2px solid #5c637a;
@@ -647,7 +741,29 @@
       transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
       user-select: none;
       text-align: center;
-      padding: 2px;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .center-card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .center-card-badge {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 0;
+      text-align: center;
+      line-height: 1.1;
     }
 
     .center-card-slot.clickable {
@@ -1265,6 +1381,7 @@
   <div id="shared-role-card-pool" class="hidden">
     <div id="role-card" class="hidden">
       <div id="role-card-team"></div>
+      <div id="role-card-art-wrap"></div>
       <div id="role-card-name"></div>
       <p id="role-card-ability"></p>
       <div id="role-card-extra" class="hidden"></div>
@@ -1334,6 +1451,7 @@
           teamLabel: 'Copia o time da carta vista',
           wakeOrder: 1,
           icon: '🪞',
+          image: 'cards/doppelganger.png',
           abilityPt: 'Escolha 1 outro jogador para olhar sua carta. Você assume esse papel e time (se copiar Vidente, Ladrão, Encrenqueira ou Bêbado, age imediatamente).',
           narrationWake: 'Doppelgänger, acorde e olhe a carta de outro jogador.',
           narrationSleep: 'Doppelgänger, volte a dormir.'
@@ -1347,6 +1465,7 @@
           teamLabel: 'Lobisomens',
           wakeOrder: 2,
           icon: '🐺',
+          image: 'cards/werewolf.png',
           abilityPt: 'Veja quem são os outros Lobisomens. Se você for o único Lobisomem na mesa, pode olhar 1 carta do centro.',
           narrationWake: 'Lobisomens, acordem e procurem outros lobisomens. Se estiver sozinho, olhe uma carta do centro.',
           narrationSleep: 'Lobisomens, voltem a dormir.'
@@ -1360,6 +1479,7 @@
           teamLabel: 'Lobisomens',
           wakeOrder: 3,
           icon: '😈',
+          image: 'cards/minion.png',
           abilityPt: 'Veja quem são os Lobisomens (eles não sabem quem você é). Você vence com o time dos Lobisomens, mesmo se morrer.',
           narrationWake: 'Serva, acorde e veja quem são os Lobisomens.',
           narrationSleep: 'Serva, volte a dormir.'
@@ -1373,6 +1493,7 @@
           teamLabel: 'Aldeia',
           wakeOrder: 4,
           icon: '🧱',
+          image: 'cards/mason.png',
           abilityPt: 'Acorde e veja quem é o outro Maçom. Se estiver sozinho, o outro Maçom está no centro.',
           narrationWake: 'Maçons, acordem e reconheçam uns aos outros.',
           narrationSleep: 'Maçons, voltem a dormir.'
@@ -1386,6 +1507,7 @@
           teamLabel: 'Aldeia',
           wakeOrder: 5,
           icon: '🔮',
+          image: 'cards/seer.png',
           abilityPt: 'Olhe a carta de 1 outro jogador OU olhe 2 cartas do centro.',
           narrationWake: 'Vidente, acorde. Olhe a carta de um jogador ou duas cartas do centro.',
           narrationSleep: 'Vidente, volte a dormir.'
@@ -1399,6 +1521,7 @@
           teamLabel: 'Novo time da carta roubada',
           wakeOrder: 6,
           icon: '🥷',
+          image: 'cards/robber.png',
           abilityPt: 'Troque sua carta com a de 1 outro jogador e olhe a nova carta que você recebeu (sem executar a ação dela).',
           narrationWake: 'Ladrão, acorde. Troque sua carta com outro jogador e olhe sua nova carta.',
           narrationSleep: 'Ladrão, volte a dormir.'
@@ -1412,6 +1535,7 @@
           teamLabel: 'Aldeia',
           wakeOrder: 7,
           icon: '🃏',
+          image: 'cards/troublemaker.png',
           abilityPt: 'Troque as cartas de 2 outros jogadores entre si, sem olhar nenhuma das duas.',
           narrationWake: 'Encrenqueira, acorde e troque as cartas de dois outros jogadores.',
           narrationSleep: 'Encrenqueira, volte a dormir.'
@@ -1425,6 +1549,7 @@
           teamLabel: 'Novo time da carta pega',
           wakeOrder: 8,
           icon: '🍺',
+          image: 'cards/drunk.png',
           abilityPt: 'Troque sua carta por 1 carta do centro, sem olhar qual carta você pegou.',
           narrationWake: 'Bêbado, acorde e troque sua carta por uma do centro sem olhar.',
           narrationSleep: 'Bêbado, volte a dormir.'
@@ -1438,6 +1563,7 @@
           teamLabel: 'Novo time da própria carta',
           wakeOrder: 9,
           icon: '👁️',
+          image: 'cards/insomniac.png',
           abilityPt: 'Ao final da noite, olhe sua própria carta para ver se ela mudou.',
           narrationWake: 'Insone, acorde e olhe sua própria carta.',
           narrationSleep: 'Insone, volte a dormir.'
@@ -1451,6 +1577,7 @@
           teamLabel: 'Aldeia',
           wakeOrder: null,
           icon: '🧑‍🌾',
+          image: 'cards/villager.png',
           abilityPt: 'Você não acorda à noite. Use sua dedução durante o dia para encontrar os Lobisomens.',
           narrationWake: '',
           narrationSleep: ''
@@ -1464,6 +1591,7 @@
           teamLabel: 'Aldeia',
           wakeOrder: null,
           icon: '🏹',
+          image: 'cards/hunter.png',
           abilityPt: 'Não acorda à noite. Se você morrer na votação, o jogador em quem você votou também morre!',
           narrationWake: '',
           narrationSleep: ''
@@ -1477,6 +1605,7 @@
           teamLabel: 'Próprio (Curtidor)',
           wakeOrder: null,
           icon: '🎭',
+          image: 'cards/tanner.png',
           abilityPt: 'Você odeia seu trabalho e quer morrer! Você vence se for eliminado na votação.',
           narrationWake: '',
           narrationSleep: ''
@@ -2083,6 +2212,33 @@
 
     const E = window.ONUWEngine;
     const ROLE_CATALOG = E.ROLE_CATALOG;
+    const CARD_BACK_IMAGE = 'cards/verso.png';
+
+    function renderRoleImg(roleId, variant = 'mini') {
+      const def = ROLE_CATALOG[roleId];
+      if (!def) return `<span>❓</span>`;
+      const clsMap = {
+        lg: 'role-card-art',
+        md: 'role-card-art-sm',
+        thumb: 'role-card-thumb',
+        mini: 'role-card-mini'
+      };
+      const cls = clsMap[variant] || 'role-card-mini';
+      return `<img src="${def.image}" alt="${def.namePt}" class="${cls}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';"><span class="role-fallback-emoji">${def.icon}</span>`;
+    }
+
+    function renderCenterBackImg() {
+      return `<img src="${CARD_BACK_IMAGE}" alt="Carta virada" class="center-card-img" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';"><span class="role-fallback-emoji" style="font-size:18px;">🂠</span>`;
+    }
+
+    function preloadCardImages() {
+      const srcs = Object.values(ROLE_CATALOG).map((r) => r.image).concat([CARD_BACK_IMAGE]);
+      srcs.forEach((src) => {
+        if (!src) return;
+        const img = new Image();
+        img.src = src;
+      });
+    }
 
     // Estado Local da Sessão
     let myId = '';
@@ -2439,9 +2595,9 @@
 
       const seats = getSeatsArray();
       const total = seats.length;
-      const radius = 122;
-      const cx = 155;
-      const cy = 155;
+      const radius = 138;
+      const cx = 178;
+      const cy = 178;
 
       // Cartas do Centro (3 slots)
       const centerWrap = document.createElement('div');
@@ -2457,9 +2613,9 @@
         slot.className = `center-card-slot ${options.centerClickable ? 'clickable' : ''} ${isSel ? 'selected' : ''} ${revRole ? 'revealed' : ''}`;
         if (revRole) {
           const def = ROLE_CATALOG[revRole];
-          slot.innerHTML = `<span style="font-size:18px;">${def ? def.icon : '❓'}</span><span style="font-size:8px; line-height:1.1;">${def ? def.namePt : revRole}</span>`;
+          slot.innerHTML = `${def ? `<img src="${def.image}" alt="${def.namePt}" class="center-card-img" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline';"><span class="role-fallback-emoji" style="font-size:18px;">${def.icon}</span>` : '<span>❓</span>'}<span class="center-card-badge">${def ? def.namePt : revRole}</span>`;
         } else {
-          slot.innerHTML = `<span style="font-size:15px;">🂠</span><span>C${idx + 1}</span>`;
+          slot.innerHTML = `${renderCenterBackImg()}<span class="center-card-badge">C${idx + 1}</span>`;
         }
         if (options.centerClickable && typeof options.onCenterClick === 'function') {
           slot.onclick = () => options.onCenterClick(idx);
@@ -2473,6 +2629,7 @@
       const highlightWolves = options.highlightWolfIds || [];
       const highlightMasons = options.highlightMasonIds || [];
       const deadSeats = options.deadSeatIds || [];
+      const revealedSeats = options.revealedSeats || {};
 
       seats.forEach((s, i) => {
         const angle = (i / Math.max(1, total)) * 2 * Math.PI - Math.PI / 2;
@@ -2497,7 +2654,7 @@
         ].filter(Boolean).join(' ');
 
         node.style.left = `${cx + x - 32}px`;
-        node.style.top = `${cy + y - 32}px`;
+        node.style.top = `${cy + y - 44}px`;
 
         let statusLine = '';
         if (typeof options.getSeatStatusHtml === 'function') {
@@ -2508,10 +2665,19 @@
           statusLine = '🧱';
         }
 
+        const seatRoleId = revealedSeats[s.id];
+        const seatRoleDef = seatRoleId ? ROLE_CATALOG[seatRoleId] : null;
+        const cardArtHtml = seatRoleDef
+          ? `<img src="${seatRoleDef.image}" alt="${seatRoleDef.namePt}" class="center-card-img" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><span class="role-fallback-emoji" style="width:100%;height:100%;align-items:center;justify-content:center;font-size:20px;">${seatRoleDef.icon}</span>`
+          : renderCenterBackImg();
+
         node.innerHTML = `
           <div class="seat-num-badge">${s.seatIndex + 1}</div>
-          <div class="player-node-name" title="${s.name}">${s.name}</div>
-          <div class="player-node-status">${statusLine}</div>
+          ${statusLine ? `<div class="seat-status-badge">${statusLine}</div>` : ''}
+          <div class="player-card-frame">
+            ${cardArtHtml}
+            <div class="player-node-name" title="${s.name}">${s.name}</div>
+          </div>
         `;
 
         if (options.seatClickable && (!options.canSelectSeat || options.canSelectSeat(s)) && typeof options.onSeatClick === 'function') {
@@ -2616,18 +2782,23 @@
         const item = document.createElement('div');
         item.className = `role-setup-item ${borderCls}`;
         item.innerHTML = `
-          <div class="role-setup-top">
-            <div>
-              <strong>${role.icon} ${role.namePt}</strong>
-              <span style="font-size:11px; color:var(--text-muted); margin-left:4px;">(${wakeTag} • máx ${role.max})</span>
-            </div>
-            <div class="qty-controls">
-              ${host ? `<button type="button" class="qty-btn" onclick="alterarQtdPapel('${role.id}', -1)" ${qty <= 0 ? 'disabled' : ''}>-</button>` : ''}
-              <span class="qty-val" style="color:${qty > 0 ? 'var(--accent-gold)' : 'var(--text-muted)'};">${qty}</span>
-              ${host ? `<button type="button" class="qty-btn" onclick="alterarQtdPapel('${role.id}', 1)" ${qty >= role.max ? 'disabled' : ''}>+</button>` : ''}
+          <div class="role-setup-card-layout">
+            ${renderRoleImg(role.id, 'thumb')}
+            <div style="flex:1; min-width:0;">
+              <div class="role-setup-top">
+                <div>
+                  <strong>${role.namePt}</strong>
+                  <span style="font-size:11px; color:var(--text-muted); display:block;">${wakeTag} • máx ${role.max}</span>
+                </div>
+                <div class="qty-controls">
+                  ${host ? `<button type="button" class="qty-btn" onclick="alterarQtdPapel('${role.id}', -1)" ${qty <= 0 ? 'disabled' : ''}>-</button>` : ''}
+                  <span class="qty-val" style="color:${qty > 0 ? 'var(--accent-gold)' : 'var(--text-muted)'};">${qty}</span>
+                  ${host ? `<button type="button" class="qty-btn" onclick="alterarQtdPapel('${role.id}', 1)" ${qty >= role.max ? 'disabled' : ''}>+</button>` : ''}
+                </div>
+              </div>
+              <div style="font-size:11px; color:#b0bec5; margin-top:4px;">${role.abilityPt}</div>
             </div>
           </div>
-          <div style="font-size:11px; color:#b0bec5;">${role.abilityPt}</div>
         `;
         grid.appendChild(item);
       });
@@ -2802,7 +2973,8 @@
       const def = ROLE_CATALOG[me.initialRole];
       card.className = `team-${def.team}`;
       document.getElementById('role-card-team').textContent = `Time base: ${def.teamLabel}`;
-      document.getElementById('role-card-name').textContent = `${def.icon} ${def.namePt}`;
+      document.getElementById('role-card-art-wrap').innerHTML = renderRoleImg(me.initialRole, 'lg');
+      document.getElementById('role-card-name').textContent = def.namePt;
       document.getElementById('role-card-ability').textContent = def.abilityPt;
 
       const extraEl = document.getElementById('role-card-extra');
@@ -2853,7 +3025,7 @@
       document.getElementById('prep-roles-total').textContent = roles.length;
       document.getElementById('prep-roles-chips').innerHTML = roles.map((r) => {
         const def = ROLE_CATALOG[r];
-        return `<span class="role-chip txt-team-${def.team}">${def.icon} ${def.namePt}</span>`;
+        return `<span class="role-chip txt-team-${def.team}">${renderRoleImg(r, 'mini')} ${def.namePt}</span>`;
       }).join('');
     }
 
@@ -2973,9 +3145,14 @@
         subtitle.textContent = '✅ Ação concluída. Aguardando o tempo do passo.';
         const myLogs = (night.logs && night.logs[myId]) ? Object.values(night.logs[myId]) : [];
         const lastLog = myLogs[myLogs.length - 1];
+        const revealedRoles = (lastLog && Array.isArray(lastLog.roles)) ? lastLog.roles : [];
+        const cardsHtml = revealedRoles.length > 0
+          ? `<div class="revealed-cards-row">${revealedRoles.map((r) => `<div class="revealed-card-item">${renderRoleImg(r, 'md')}<span>${ROLE_CATALOG[r] ? ROLE_CATALOG[r].namePt : r}</span></div>`).join('')}</div>`
+          : '';
         stage.innerHTML = `
           <div class="action-box">
             <div style="font-weight:700; color:var(--village-color); margin-bottom:6px;">✅ Você concluiu este passo!</div>
+            ${cardsHtml}
             ${lastLog ? `<div class="result-callout">${lastLog.text}</div>` : ''}
             <div style="font-size:12px; color:var(--text-muted);">O turno avançará ao fim do temporizador para não revelar sua velocidade.</div>
           </div>
@@ -3028,7 +3205,10 @@
         );
         const updates = {};
         const logKey = `${stepId}_${nowServer()}`;
-        updates[`game/night/logs/${myId}/${logKey}`] = { step: stepId, text: res.privateLogText };
+        const passiveRoles = (res.revealedInfo && res.revealedInfo.currentRole) ? [res.revealedInfo.currentRole] : null;
+        updates[`game/night/logs/${myId}/${logKey}`] = passiveRoles
+          ? { step: stepId, text: res.privateLogText, roles: passiveRoles }
+          : { step: stepId, text: res.privateLogText };
         await refRoot('').update(updates);
         await refRoot('game/night/audit').push({ step: stepId, text: res.auditText });
       } catch (e) {
@@ -3058,10 +3238,10 @@
         if (wolfIds.length === 1) {
           const idx = nightUiSelection.loneWolfCenter;
           const seenHtml = (idx !== null)
-            ? `<div class="result-callout">Carta ${idx + 1} do centro: <strong>${E.formatRoleName(center[idx])}</strong></div>`
+            ? `<div class="revealed-cards-row"><div class="revealed-card-item">${renderRoleImg(center[idx], 'md')}<span>C${idx + 1}: ${ROLE_CATALOG[center[idx]] ? ROLE_CATALOG[center[idx]].namePt : center[idx]}</span></div></div><div class="result-callout">Carta ${idx + 1} do centro: <strong>${E.formatRoleName(center[idx])}</strong></div>`
             : '<div style="font-size:13px; color:#ffe082;">Você é um <strong>Lobo Solitário</strong>! Toque em 1 carta do centro na mesa abaixo para espiar (opcional).</div>';
           return {
-            html: `<div class="action-box"><strong>🐺 Lobo Solitário</strong><br>${seenHtml}<div style="margin-top:10px;"><button type="button" class="btn-success btn-block" onclick="confirmarLoboSolitario()" ${idx === null ? '' : ''}>${idx === null ? 'Continuar sem olhar' : '✅ Confirmar visão do centro'}</button></div></div>`,
+            html: `<div class="action-box"><strong>${renderRoleImg('werewolf', 'mini')} Lobo Solitário</strong><br>${seenHtml}<div style="margin-top:10px;"><button type="button" class="btn-success btn-block" onclick="confirmarLoboSolitario()">${idx === null ? 'Continuar sem olhar' : '✅ Confirmar visão do centro'}</button></div></div>`,
             squareOpts: {
               centerClickable: idx === null,
               selectedCenterIndices: idx !== null ? [idx] : [],
@@ -3075,7 +3255,7 @@
         }
         const peers = wolfIds.filter((id) => id !== myId).map((id) => seatsObj[id].name);
         return {
-          html: `<div class="action-box"><strong>🐺 Alcateia</strong><div class="result-callout">Seu(s) parceiro(s) Lobisomem: <strong>${peers.join(', ')}</strong></div></div>`,
+          html: `<div class="action-box"><strong>${renderRoleImg('werewolf', 'mini')} Alcateia</strong><div class="result-callout">Seu(s) parceiro(s) Lobisomem: <strong>${peers.join(', ')}</strong></div></div>`,
           squareOpts: { highlightWolfIds: wolfIds }
         };
       }
@@ -3084,7 +3264,7 @@
         const wolfIds = E.getWerewolfSeatIds(seatsObj);
         const wolfNames = wolfIds.map((id) => seatsObj[id].name);
         return {
-          html: `<div class="action-box"><strong>😈 ${stepId === 'doppelganger_minion' ? 'Doppelgänger-Serva' : 'Serva'}</strong><div class="result-callout">${wolfNames.length > 0 ? `Lobisomens na mesa: <strong>${wolfNames.join(', ')}</strong>` : 'Nenhum Lobisomem na mesa (todos estão no centro!).'}</div></div>`,
+          html: `<div class="action-box"><strong>${renderRoleImg('minion', 'mini')} ${stepId === 'doppelganger_minion' ? 'Doppelgänger-Serva' : 'Serva'}</strong><div class="result-callout">${wolfNames.length > 0 ? `Lobisomens na mesa: <strong>${wolfNames.join(', ')}</strong>` : 'Nenhum Lobisomem na mesa (todos estão no centro!).'}</div></div>`,
           squareOpts: { highlightWolfIds: wolfIds }
         };
       }
@@ -3093,7 +3273,7 @@
         const masonIds = E.getMasonSeatIds(seatsObj);
         const peers = masonIds.filter((id) => id !== myId).map((id) => seatsObj[id].name);
         return {
-          html: `<div class="action-box"><strong>🧱 Maçons</strong><div class="result-callout">${peers.length > 0 ? `Outro Maçom: <strong>${peers.join(', ')}</strong>` : 'Você está sozinho (o outro Maçom está no centro).'}</div></div>`,
+          html: `<div class="action-box"><strong>${renderRoleImg('mason', 'mini')} Maçons</strong><div class="result-callout">${peers.length > 0 ? `Outro Maçom: <strong>${peers.join(', ')}</strong>` : 'Você está sozinho (o outro Maçom está no centro).'}</div></div>`,
           squareOpts: { highlightMasonIds: masonIds }
         };
       }
@@ -3102,7 +3282,7 @@
         const current = mySeat.currentRole;
         const mudou = current !== mySeat.initialRole;
         return {
-          html: `<div class="action-box"><strong>👁️ ${stepId === 'doppelganger_insomniac' ? 'Doppelgänger-Insone' : 'Insone'}</strong><div class="result-callout">Sua carta ao fim da noite é: <strong>${E.formatRoleName(current)}</strong> ${mudou ? '(MUDOU!)' : '(não mudou)'}</div></div>`,
+          html: `<div class="action-box"><strong>${renderRoleImg('insomniac', 'mini')} ${stepId === 'doppelganger_insomniac' ? 'Doppelgänger-Insone' : 'Insone'}</strong><div class="revealed-cards-row"><div class="revealed-card-item">${renderRoleImg(current, 'md')}<span>${ROLE_CATALOG[current] ? ROLE_CATALOG[current].namePt : current}</span></div></div><div class="result-callout">Sua carta ao fim da noite é: <strong>${E.formatRoleName(current)}</strong> ${mudou ? '(MUDOU!)' : '(não mudou)'}</div></div>`,
           squareOpts: {}
         };
       }
@@ -3117,9 +3297,9 @@
         return {
           html: `
             <div class="action-box">
-              <strong>🪞 Doppelgänger — Escolha 1 jogador para copiar</strong>
+              <strong>${renderRoleImg('doppelganger', 'mini')} Doppelgänger — Escolha 1 jogador para copiar</strong>
               <p style="font-size:12px; color:#cfd8dc; margin:6px 0;">Toque em outro jogador no círculo abaixo. Selecionado: <strong style="color:var(--accent-gold);">${targetName}</strong></p>
-              <button type="button" class="btn-purple btn-block" onclick="confirmarDoppelPick()" ${!targetId ? 'disabled' : ''}>🪞 Copiar Carta</button>
+              <button type="button" class="btn-purple btn-block" onclick="confirmarDoppelPick()" ${!targetId ? 'disabled' : ''}>Copiar Carta</button>
             </div>
           `,
           squareOpts: {
@@ -3140,7 +3320,7 @@
 
     function buildInteractiveActionUI(roleId, game, isDoppelSub) {
       const seatsObj = game.seats || {};
-      const prefix = isDoppelSub ? '🪞 Doppelgänger → ' : '';
+      const prefix = isDoppelSub ? `${renderRoleImg('doppelganger', 'mini')} Doppelgänger → ` : '';
 
       if (roleId === 'seer') {
         const mode = nightUiSelection.seerMode;
@@ -3151,13 +3331,13 @@
         return {
           html: `
             <div class="action-box">
-              <strong>${prefix}🔮 Vidente</strong>
+              <strong>${prefix}${renderRoleImg('seer', 'mini')} Vidente</strong>
               <div class="btn-row" style="margin:8px 0;">
                 <button type="button" class="btn-sm ${mode === 'player' ? 'btn-primary' : 'btn-ghost'}" onclick="setSeerMode('player')">👤 1 Jogador</button>
                 <button type="button" class="btn-sm ${mode === 'center' ? 'btn-primary' : 'btn-ghost'}" onclick="setSeerMode('center')">🂠 2 do Centro</button>
               </div>
               <p style="font-size:12px; color:#cfd8dc; margin:4px 0 8px;">Selecionado: <strong style="color:var(--accent-gold);">${selLabel}</strong></p>
-              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('seer', ${isDoppelSub})" ${!ready ? 'disabled' : ''}>🔮 Revelar Visão</button>
+              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('seer', ${isDoppelSub})" ${!ready ? 'disabled' : ''}>Revelar Visão</button>
             </div>
           `,
           squareOpts: mode === 'player'
@@ -3194,9 +3374,9 @@
         return {
           html: `
             <div class="action-box">
-              <strong>${prefix}🥷 Ladrão</strong>
+              <strong>${prefix}${renderRoleImg('robber', 'mini')} Ladrão</strong>
               <p style="font-size:12px; color:#cfd8dc; margin:6px 0;">Escolha 1 jogador na mesa para trocar de carta e ver a nova carta. Alvo: <strong style="color:var(--accent-gold);">${targetName}</strong></p>
-              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('robber', ${isDoppelSub})" ${!targetId ? 'disabled' : ''}>🥷 Trocar e Ver Nova Carta</button>
+              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('robber', ${isDoppelSub})" ${!targetId ? 'disabled' : ''}>Trocar e Ver Nova Carta</button>
             </div>
           `,
           squareOpts: {
@@ -3217,9 +3397,9 @@
         return {
           html: `
             <div class="action-box">
-              <strong>${prefix}🃏 Encrenqueira</strong>
+              <strong>${prefix}${renderRoleImg('troublemaker', 'mini')} Encrenqueira</strong>
               <p style="font-size:12px; color:#cfd8dc; margin:6px 0;">Escolha 2 outros jogadores na mesa para trocar suas cartas sem olhar. Alvos: <strong style="color:var(--accent-gold);">${names}</strong></p>
-              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('troublemaker', ${isDoppelSub})" ${arr.length !== 2 ? 'disabled' : ''}>🃏 Trocar Cartas dos 2 Jogadores</button>
+              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('troublemaker', ${isDoppelSub})" ${arr.length !== 2 ? 'disabled' : ''}>Trocar Cartas dos 2 Jogadores</button>
             </div>
           `,
           squareOpts: {
@@ -3246,9 +3426,9 @@
         return {
           html: `
             <div class="action-box">
-              <strong>${prefix}🍺 Bêbado</strong>
+              <strong>${prefix}${renderRoleImg('drunk', 'mini')} Bêbado</strong>
               <p style="font-size:12px; color:#cfd8dc; margin:6px 0;">Toque em 1 carta do centro para trocar pela sua (sem olhar). Selecionada: <strong style="color:var(--accent-gold);">${idx !== null ? 'Centro ' + (idx + 1) : 'nenhuma'}</strong></p>
-              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('drunk', ${isDoppelSub})" ${idx === null ? 'disabled' : ''}>🍺 Trocar com Centro</button>
+              <button type="button" class="btn-success btn-block" onclick="confirmarAcaoInterativa('drunk', ${isDoppelSub})" ${idx === null ? 'disabled' : ''}>Trocar com Centro</button>
             </div>
           `,
           squareOpts: {
@@ -3326,7 +3506,19 @@
           'meta/doppelgangerCopiedRole': res.nextState.doppelgangerCopiedRole || null
         };
         const logKey = `${stepId}_${nowServer()}`;
-        updates[`game/night/logs/${myId}/${logKey}`] = { step: stepId, text: res.privateLogText };
+        const revealedRoles = [];
+        if (res.revealedInfo) {
+          if (res.revealedInfo.role) revealedRoles.push(res.revealedInfo.role);
+          if (res.revealedInfo.newRole) revealedRoles.push(res.revealedInfo.newRole);
+          if (res.revealedInfo.copiedRole) revealedRoles.push(res.revealedInfo.copiedRole);
+          if (res.revealedInfo.currentRole) revealedRoles.push(res.revealedInfo.currentRole);
+          if (Array.isArray(res.revealedInfo.cards)) {
+            res.revealedInfo.cards.forEach((c) => { if (c && c.role) revealedRoles.push(c.role); });
+          }
+        }
+        updates[`game/night/logs/${myId}/${logKey}`] = revealedRoles.length > 0
+          ? { step: stepId, text: res.privateLogText, roles: revealedRoles }
+          : { step: stepId, text: res.privateLogText };
 
         if (stepId === 'doppelganger' && res.needsSubAction) {
           updates['game/night/doppelgangerSubPhase'] = 'subaction';
@@ -3460,7 +3652,7 @@
       const roles = (remoteState.meta && remoteState.meta.selectedRoles) || [];
       document.getElementById('day-roles-chips').innerHTML = roles.map((r) => {
         const def = ROLE_CATALOG[r];
-        return `<span class="role-chip txt-team-${def.team}">${def.icon} ${def.namePt}</span>`;
+        return `<span class="role-chip txt-team-${def.team}">${renderRoleImg(r, 'mini')} ${def.namePt}</span>`;
       }).join('');
 
       // Notas locais do jogador
@@ -3700,36 +3892,47 @@
       document.getElementById('ended-votes-summary').innerHTML = votesHtml.join('');
 
       // Praça com revelação final
+      const revealedSeatsMap = {};
+      seats.forEach((s) => {
+        revealedSeatsMap[s.id] = s.currentRole;
+      });
       renderTownSquare('town-square-ended', {
         deadSeatIds: result.deadSeats || [],
         revealedCenter: center,
-        getSeatStatusHtml: (s) => {
-          const eff = (result.effectiveRoles && result.effectiveRoles[s.id]) || s.currentRole;
-          const def = ROLE_CATALOG[eff];
-          return def ? def.icon : '';
-        }
+        revealedSeats: revealedSeatsMap,
+        getSeatStatusHtml: (s) => (deadSet.has(s.id) ? '💀' : '')
       });
 
       document.getElementById('ended-center-reveal').innerHTML = `
-        <div style="font-size:13px; color:#cfd8dc; text-align:center;">
+        <div style="font-size:13px; color:#cfd8dc; text-align:center; margin-bottom:6px;">
           <strong>Cartas do Centro:</strong>
-          ${[0, 1, 2].map((i) => `<span class="pill" style="margin:2px;">C${i + 1}: ${E.formatRoleName(center[i])}</span>`).join(' ')}
+        </div>
+        <div class="revealed-cards-row">
+          ${[0, 1, 2].map((i) => {
+            const cRole = center[i];
+            const cDef = ROLE_CATALOG[cRole];
+            return `<div class="revealed-card-item">${renderRoleImg(cRole, 'md')}<span>C${i + 1}: ${cDef ? cDef.namePt : cRole}</span></div>`;
+          }).join('')}
         </div>
       `;
 
       document.getElementById('ended-players-reveal').innerHTML = seats.map((s) => {
         const eff = (result.effectiveRoles && result.effectiveRoles[s.id]) || s.currentRole;
+        const initDef = ROLE_CATALOG[s.initialRole];
+        const finalDef = ROLE_CATALOG[s.currentRole];
+        const effDef = ROLE_CATALOG[eff];
+        const copiedDef = s.copiedRole ? ROLE_CATALOG[s.copiedRole] : null;
         const changed = s.initialRole !== s.currentRole;
-        const doppelNote = s.copiedRole ? ` (copiou ${E.formatRoleName(s.copiedRole)})` : '';
+        const doppelNote = s.copiedRole ? ` (copiou ${renderRoleImg(s.copiedRole, 'mini')} ${copiedDef ? copiedDef.namePt : s.copiedRole})` : '';
         const winBadge = winners.has(s.id) ? '<span class="pill pill-ok">Venceu</span>' : '<span class="pill">Perdeu</span>';
         return `
           <div class="reveal-row">
             <div>
               ${deadSet.has(s.id) ? '💀 ' : ''}<strong>${s.name}</strong> ${winBadge}
-              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
-                Inicial: ${E.formatRoleName(s.initialRole)}${doppelNote} →
-                <strong style="color:${changed ? 'var(--accent-gold)' : '#e0e0e0'};">Final: ${E.formatRoleName(s.currentRole)}</strong>
-                ${s.currentRole === 'doppelganger' && eff !== 'doppelganger' ? ` <em>(vale como ${E.formatRoleName(eff)})</em>` : ''}
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                Inicial: ${renderRoleImg(s.initialRole, 'mini')} ${initDef ? initDef.namePt : s.initialRole}${doppelNote} →
+                <strong style="color:${changed ? 'var(--accent-gold)' : '#e0e0e0'};">Final: ${renderRoleImg(s.currentRole, 'mini')} ${finalDef ? finalDef.namePt : s.currentRole}</strong>
+                ${s.currentRole === 'doppelganger' && eff !== 'doppelganger' ? ` <em>(vale como ${renderRoleImg(eff, 'mini')} ${effDef ? effDef.namePt : eff})</em>` : ''}
               </div>
             </div>
           </div>
@@ -3829,14 +4032,19 @@
         const inRound = rolesInRound.has(r.id);
         return `
           <div style="padding:10px; margin-bottom:8px; border-radius:8px; background:#232630; border:1px solid ${inRound ? '#ffd54f' : '#333745'};">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong class="txt-team-${r.team}">${r.icon} ${r.namePt} (${r.nameEn})</strong>
-              ${inRound ? '<span class="pill pill-host">Na Rodada</span>' : ''}
+            <div class="help-role-layout">
+              ${renderRoleImg(r.id, 'thumb')}
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong class="txt-team-${r.team}">${r.namePt} (${r.nameEn})</strong>
+                  ${inRound ? '<span class="pill pill-host">Na Rodada</span>' : ''}
+                </div>
+                <div style="font-size:11px; color:var(--text-muted); margin:3px 0;">
+                  Time: ${r.teamLabel} • ${r.wakeOrder ? `Noite Passo ${r.wakeOrder}` : 'Não acorda'} • Máx ${r.max}
+                </div>
+                <div style="font-size:12px; color:#d0d5dd;">${r.abilityPt}</div>
+              </div>
             </div>
-            <div style="font-size:11px; color:var(--text-muted); margin:3px 0;">
-              Time: ${r.teamLabel} • ${r.wakeOrder ? `Noite Passo ${r.wakeOrder}` : 'Não acorda'} • Máx ${r.max}
-            </div>
-            <div style="font-size:12px; color:#d0d5dd;">${r.abilityPt}</div>
           </div>
         `;
       }).join('');
@@ -3892,6 +4100,7 @@
     });
 
     document.addEventListener('DOMContentLoaded', () => {
+      preloadCardImages();
       const params = new URLSearchParams(window.location.search);
       const urlName = params.get('nome');
       const urlPass = params.get('senha');
