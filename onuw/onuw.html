@@ -1409,7 +1409,7 @@
             <ol style="padding-left:18px; margin-top:4px;">
               <li><strong>Doppelgänger</strong> (copia e, se for Vidente/Ladrão/Encrenqueira/Bêbado, age na hora)</li>
               <li><strong>Lobisomem</strong> (vê outros lobos; se sozinho, vê 1 do centro)</li>
-              <li><strong>Serva</strong> (vê os Lobisomens; eles não a veem) — 3b: Doppelgänger-Serva</li>
+              <li><strong>Minion</strong> (vê os Lobisomens; eles não o veem) — 3b: Doppelgänger-Minion</li>
               <li><strong>Maçons</strong> (veem outros Maçons)</li>
               <li><strong>Vidente</strong> (vê 1 jogador ou 2 do centro)</li>
               <li><strong>Ladrão</strong> (troca com outro jogador e vê a nova carta)</li>
@@ -1424,8 +1424,8 @@
           <li><strong>Condições de Vitória:</strong>
             <ul style="padding-left:16px; margin-top:4px;">
               <li><strong>Curtidor:</strong> Vence se morrer.</li>
-              <li><strong>Com Lobisomens em jogo:</strong> Aldeia vence se ao menos 1 Lobisomem morrer. Se nenhum Lobisomem morrer e nenhum Curtidor morrer, Lobisomens + Serva vencem. Se um Curtidor morrer sem Lobisomem morto, só o Curtidor vence!</li>
-              <li><strong>Sem Lobisomens em jogo (todos no centro):</strong> Aldeia vence somente se <strong>ninguém morrer</strong>. Se alguém morrer (que não seja só a Serva), a Serva vence (e Curtidor morto também vence).</li>
+              <li><strong>Com Lobisomens em jogo:</strong> Aldeia vence se ao menos 1 Lobisomem morrer. Se nenhum Lobisomem morrer e nenhum Curtidor morrer, Lobisomens + Minion vencem. Se um Curtidor morrer sem Lobisomem morto, só o Curtidor vence!</li>
+              <li><strong>Sem Lobisomens em jogo (todos no centro):</strong> Aldeia vence somente se <strong>ninguém morrer</strong>. Se alguém morrer (que não seja só o Minion), o Minion vence (e Curtidor morto também vence).</li>
             </ul>
           </li>
         </ul>
@@ -1472,7 +1472,7 @@
         },
         minion: {
           id: 'minion',
-          namePt: 'Serva',
+          namePt: 'Minion',
           nameEn: 'Minion',
           max: 1,
           team: 'werewolf',
@@ -1481,8 +1481,8 @@
           icon: '😈',
           image: 'cards/minion.png',
           abilityPt: 'Veja quem são os Lobisomens (eles não sabem quem você é). Você vence com o time dos Lobisomens, mesmo se morrer.',
-          narrationWake: 'Serva, acorde e veja quem são os Lobisomens.',
-          narrationSleep: 'Serva, volte a dormir.'
+          narrationWake: 'Minion, acorde e veja quem são os Lobisomens.',
+          narrationSleep: 'Minion, volte a dormir.'
         },
         mason: {
           id: 'mason',
@@ -1615,8 +1615,8 @@
       const STEP_META = {
         doppelganger: { title: 'Passo 1: Doppelgänger', subActionRoles: ['seer', 'robber', 'troublemaker', 'drunk'], interactive: true },
         werewolf: { title: 'Passo 2: Lobisomens', interactive: false },
-        minion: { title: 'Passo 3: Serva (Minion)', interactive: false },
-        doppelganger_minion: { title: 'Passo 3b: Doppelgänger-Serva', interactive: false },
+        minion: { title: 'Passo 3: Minion', interactive: false },
+        doppelganger_minion: { title: 'Passo 3b: Doppelgänger-Minion', interactive: false },
         mason: { title: 'Passo 4: Maçons', interactive: false },
         seer: { title: 'Passo 5: Vidente', interactive: true },
         robber: { title: 'Passo 6: Ladrão', interactive: true },
@@ -1960,7 +1960,7 @@
         if (stepId === 'minion' || stepId === 'doppelganger_minion') {
           const wolfIds = getWerewolfSeatIds(seats);
           const wolfNames = wolfIds.map((id) => seats[id].name);
-          const label = stepId === 'doppelganger_minion' ? 'Doppelgänger-Serva' : 'Serva';
+          const label = stepId === 'doppelganger_minion' ? 'Doppelgänger-Minion' : 'Minion';
           const logText = wolfNames.length > 0
             ? `${label}: Os Lobisomens na mesa são: ${wolfNames.join(', ')}.`
             : `${label}: Nenhum jogador é Lobisomem (estão todos no centro!).`;
@@ -2147,7 +2147,7 @@
         const teamLabels = {
           village: 'Aldeia',
           werewolf: 'Lobisomens',
-          minion: 'Serva (Minion)',
+          minion: 'Minion',
           tanner: 'Curtidor',
           none: 'Ninguém venceu'
         };
@@ -3176,7 +3176,7 @@
     }
 
     function getNarrationForStep(stepId) {
-      if (stepId === 'doppelganger_minion') return 'Doppelgänger, se você copiou a Serva, acorde e veja os Lobisomens.';
+      if (stepId === 'doppelganger_minion') return 'Doppelgänger, se você copiou o Minion, acorde e veja os Lobisomens.';
       if (stepId === 'doppelganger_insomniac') return 'Doppelgänger, se você copiou o Insone, acorde e olhe sua carta.';
       const def = ROLE_CATALOG[stepId];
       return def ? def.narrationWake : '';
@@ -3264,7 +3264,7 @@
         const wolfIds = E.getWerewolfSeatIds(seatsObj);
         const wolfNames = wolfIds.map((id) => seatsObj[id].name);
         return {
-          html: `<div class="action-box"><strong>${renderRoleImg('minion', 'mini')} ${stepId === 'doppelganger_minion' ? 'Doppelgänger-Serva' : 'Serva'}</strong><div class="result-callout">${wolfNames.length > 0 ? `Lobisomens na mesa: <strong>${wolfNames.join(', ')}</strong>` : 'Nenhum Lobisomem na mesa (todos estão no centro!).'}</div></div>`,
+          html: `<div class="action-box"><strong>${renderRoleImg('minion', 'mini')} ${stepId === 'doppelganger_minion' ? 'Doppelgänger-Minion' : 'Minion'}</strong><div class="result-callout">${wolfNames.length > 0 ? `Lobisomens na mesa: <strong>${wolfNames.join(', ')}</strong>` : 'Nenhum Lobisomem na mesa (todos estão no centro!).'}</div></div>`,
           squareOpts: { highlightWolfIds: wolfIds }
         };
       }
