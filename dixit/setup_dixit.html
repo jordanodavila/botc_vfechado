@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dixit – Setup da Partida</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 20px;
+      background: #f4f4f9;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 20px auto;
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #5D4037;
+      margin-top: 0;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #666;
+      margin: 6px 0 10px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      box-sizing: border-box;
+      font-family: inherit;
+      font-size: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+      transition: 0.2s;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-start {
+      background-color: #4CAF50;
+      color: white;
+    }
+
+    .btn-start:hover:not(:disabled) {
+      background-color: #43A047;
+    }
+
+    .btn-reset {
+      background-color: #f44336;
+      color: white;
+    }
+
+    .btn-reset:hover:not(:disabled) {
+      background-color: #e53935;
+    }
+
+    .link-jogo {
+      display: none;
+      margin-top: 12px;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: #2c3e50;
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .link-jogo:hover {
+      background: #34495e;
+    }
+
+    #status {
+      margin-top: 15px;
+      padding: 12px;
+      text-align: center;
+      border-radius: 6px;
+      display: none;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>Dixit Setup - Etapa 1</h2>
+
+    <label for="listaNomes"><strong>Nomes dos Jogadores (um por linha):</strong></label>
+    <p class="hint">De 3 a 20 jogadores. Com 3 jogadores, ativa automaticamente o modo oficial de 7 cartas na mão e 2 cartas por jogador.</p>
+    <textarea id="listaNomes" rows="8" placeholder="João&#10;Maria&#10;Pedro&#10;Ana"></textarea>
+
+    <button id="btn-iniciar" class="btn-start" onclick="iniciarPartidaDixit()">🚀 Iniciar Partida e Sortear Narrador</button>
+    <button id="btn-reset" class="btn-reset" onclick="resetarFirebase()">🗑️ Resetar Banco</button>
+
+    <div id="status"></div>
+    <a id="link-abrir-jogo" class="link-jogo" href="Jogo_Dixit_v7.html">🎮 Abrir Tela do Jogo</a>
+  </div>
+
+  <script>
+    function showMsg(msg, isError = false) {
+      const s = document.getElementById("status");
+      s.innerText = msg;
+      s.style.display = "block";
+      s.style.background = isError ? "#ffcdd2" : "#c8e6c9";
+      s.style.color = isError ? "#b71c1c" : "#2e7d32";
+    }
+
+    function criarBaralhoEmbaralhado() {
+      const cartas = [];
+      for (let i = 1; i <= TOTAL_CARTAS; i++) {
+        cartas.push(i);
+      }
+      return embaralharArray(cartas);
+    }
+
+    async function iniciarPartidaDixit() {
+      const btnIniciar = document.getElementById("btn-iniciar");
+      const linkJogo = document.getElementById("link-abrir-jogo");
+      const texto = document.getElementById("listaNomes").value.trim();
+
+      if (!texto) {
+        return showMsg("Insira os nomes dos jogadores!", true);
+      }
+
+      const linhas = texto.split('\n').map(n => n.trim()).filter(n => n !== "");
+      const chavesJogadores = [];
+      const nomesInvalidos = [];
+      const duplicados = new Set();
+      const vistos = new Set();
+
+      linhas.forEach(nomeOriginal => {
+        const chave = sanitizarChaveJogador(nomeOriginal);
+        if (!chave) {
+          nomesInvalidos.push(nomeOriginal);
+          return;
+        }
+        if (vistos.has(chave)) {
+          duplicados.add(chave);
+          return;
+        }
+        vistos.add(chave);
+        chavesJogadores.push(chave);
+      });
+
+      if (nomesInvalidos.length > 0) {
+        return showMsg("Nome(s) inválido(s) após sanitização: " + nomesInvalidos.join(", ") + ". Use letras ou números.", true);
+      }
+
+      if (duplicados.size > 0) {
+        return showMsg("Nomes duplicados encontrados: " + Array.from(duplicados).join(", "), true);
+      }
+
+      if (chavesJogadores.length < 3) {
+        return showMsg("Mínimo de 3 jogadores!", true);
+      }
+
+      if (chavesJogadores.length > 20) {
+        return showMsg("Máximo de 20 jogadores para garantir cartas suficientes no baralho.", true);
+      }
+
+      btnIniciar.disabled = true;
+      linkJogo.style.display = "none";
+      showMsg("Iniciando partida e embaralhando cartas...");
+
+      try {
+        const modo3Jogadores = (chavesJogadores.length === 3);
+        const tamanhoMao = modo3Jogadores ? 7 : 6;
+        const baralho = criarBaralhoEmbaralhado();
+
+        const indiceNarrador = Math.floor(Math.random() * chavesJogadores.length);
+        const narradorChave = chavesJogadores[indiceNarrador];
+
+        const jogadores = {};
+        chavesJogadores.forEach(chave => {
+          const mao = baralho.splice(0, tamanhoMao);
+          jogadores[chave] = {
+            nome: chave,
+            pontos: 0,
+            cartas: mao,
+            isNarrador: (chave === narradorChave),
+            senha: "",
+            escolhaRodada: [],
+            votouEm: ""
+          };
+        });
+
+        const dadosPartida = {
+          status: "ESCOLHA_NARRADOR",
+          rodada: 1,
+          narrador_atual: narradorChave,
+          frase_rodada: "",
+          modo_3_jogadores: modo3Jogadores,
+          baralho: baralho,
+          descarte: [],
+          jogadores: jogadores
+        };
+
+        await db.ref('dixit').set(dadosPartida);
+
+        let msgSucesso = `Sucesso! Narrador sorteado: ${narradorChave}.`;
+        if (modo3Jogadores) {
+          msgSucesso += "\nModo 3 jogadores ativado (7 cartas na mão, 2 cartas na mesa por jogador).";
+        }
+        showMsg(msgSucesso);
+        linkJogo.style.display = "block";
+      } catch (e) {
+        showMsg("Erro ao iniciar partida: " + e.message, true);
+      } finally {
+        btnIniciar.disabled = false;
+      }
+    }
+
+    async function resetarFirebase() {
+      if (!confirm("Deseja apagar os dados do Dixit?")) {
+        return;
+      }
+
+      const btnReset = document.getElementById("btn-reset");
+      btnReset.disabled = true;
+
+      try {
+        await db.ref('dixit').remove();
+        document.getElementById("link-abrir-jogo").style.display = "none";
+        showMsg("Dados do banco apagados.");
+      } catch (e) {
+        showMsg("Erro ao apagar: " + e.message, true);
+      } finally {
+        btnReset.disabled = false;
+      }
+    }
+  </script>
+
+</body>
+
+</html>

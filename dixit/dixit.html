@@ -1,0 +1,2038 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dixit Online</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 20px 84px;
+        }
+
+        .container {
+            max-width: 760px;
+            width: 100%;
+            background: #34495e;
+            padding: 24px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1 {
+            color: #ecf0f1;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        h3 {
+            margin: 16px 0 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.2s, opacity 0.2s, transform 0.1s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #2ecc71;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-box {
+            max-width: 380px;
+            margin: 0 auto;
+        }
+
+        .login-aviso {
+            font-size: 13px;
+            color: #bdc3c7;
+            margin: 4px 0 14px;
+        }
+
+        /* Barra superior do jogador */
+        .topo-jogador {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #1a252f;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .topo-identidade {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .topo-identidade h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #ecf0f1;
+        }
+
+        .topo-meta {
+            font-size: 13px;
+            color: #bdc3c7;
+        }
+
+        .topo-acoes {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge-pontos {
+            background: #f1c40f;
+            color: #2c3e50;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .btn-sair {
+            width: auto;
+            padding: 7px 14px;
+            background: #c0392b;
+            font-size: 13px;
+        }
+
+        .btn-sair:hover:not(:disabled) {
+            background: #e74c3c;
+        }
+
+        /* Placar Geral */
+        .placar-geral {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .placar-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #243342;
+            border: 1px solid #415b76;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 13px;
+            color: #ecf0f1;
+        }
+
+        .placar-pill.eu {
+            border-color: #f1c40f;
+            background: #2e3f52;
+        }
+
+        .placar-pill .pill-pts {
+            font-weight: bold;
+            color: #f1c40f;
+        }
+
+        .placar-pill .pill-ok {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        /* Caixa de status e frase */
+        .info-rodada {
+            background: #1a252f;
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .status-principal {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 600;
+            color: #ecf0f1;
+        }
+
+        .progresso-texto {
+            margin: 6px 0 0;
+            font-size: 13px;
+            color: #95a5a6;
+        }
+
+        .frase-rodada-box {
+            background: #f1c40f;
+            color: #2c3e50;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-top: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            word-break: break-word;
+        }
+
+        /* Cartas */
+        .mao-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .carta {
+            position: relative;
+            width: 120px;
+            height: 180px;
+            border-radius: 10px;
+            border: 3px solid #ecf0f1;
+            cursor: pointer;
+            overflow: hidden;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            background-color: #243342;
+            color: #ecf0f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .carta:hover {
+            transform: scale(1.04);
+            border-color: #f1c40f;
+        }
+
+        .carta img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .carta-selecionada {
+            transform: scale(1.05);
+            border-color: #f1c40f !important;
+            box-shadow: 0 0 16px rgba(241, 196, 15, 0.85);
+        }
+
+        .carta-meu-voto {
+            border-color: #3498db !important;
+            box-shadow: 0 0 16px rgba(52, 152, 219, 0.9);
+        }
+
+        .carta-badge {
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(41, 128, 185, 0.95);
+            color: white;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .painel-narrador {
+            background: #243342;
+            border: 1px solid #415b76;
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 16px;
+        }
+
+        #btn-confirmar-jogada {
+            margin-top: 20px;
+        }
+
+        #btn-reabrir-resultados {
+            margin-top: 16px;
+            background: #2980b9;
+        }
+
+        #btn-reabrir-resultados:hover:not(:disabled) {
+            background: #3498db;
+        }
+
+        /* Modais */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: #34495e;
+            padding: 20px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 660px;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: center;
+        }
+
+        /* Revelação de cartas no modal de pontuação */
+        .revelacao-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 14px 0 18px;
+        }
+
+        .revelacao-item {
+            width: 132px;
+            background: #243342;
+            border: 2px solid #415b76;
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .revelacao-item.narrador {
+            border-color: #f1c40f;
+            box-shadow: 0 0 12px rgba(241, 196, 15, 0.45);
+        }
+
+        .revelacao-img-wrap {
+            width: 100%;
+            height: 150px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #1a252f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .revelacao-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .revelacao-dono {
+            font-size: 13px;
+            font-weight: bold;
+            color: #ecf0f1;
+        }
+
+        .revelacao-item.narrador .revelacao-dono {
+            color: #f1c40f;
+        }
+
+        .revelacao-votos {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .voto-badge {
+            background: #2980b9;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+
+        .voto-vazio {
+            font-size: 11px;
+            color: #95a5a6;
+        }
+
+        .resultado-linha {
+            margin: 6px 0;
+            padding: 10px 12px;
+            background: #2c3e50;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        .resultado-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+
+        .resultado-motivo {
+            display: block;
+            margin-top: 3px;
+            font-size: 12px;
+            color: #bdc3c7;
+        }
+
+        .btn-secundario {
+            background: #7f8c8d;
+            margin-top: 10px;
+            padding: 11px;
+        }
+
+        .btn-secundario:hover:not(:disabled) {
+            background: #95a5a6;
+        }
+
+        .btn-discreto {
+            background: transparent;
+            border: 1px solid #7f8c8d;
+            color: #bdc3c7;
+            margin-top: 10px;
+            padding: 9px;
+            font-size: 13px;
+        }
+
+        .btn-discreto:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+
+        /* Toast de notificações */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a252f;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            z-index: 2000;
+            max-width: 90%;
+            text-align: center;
+            border-left: 5px solid #3498db;
+            display: none;
+        }
+
+        .toast.sucesso {
+            border-left-color: #2ecc71;
+        }
+
+        .toast.erro {
+            border-left-color: #e74c3c;
+        }
+
+        .toast.info {
+            border-left-color: #f1c40f;
+        }
+
+        /* Botão Flutuante e Modal de Regras */
+        #btn-help-fab {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #2980b9;
+            color: #fff;
+            font-size: 22px;
+            z-index: 1050;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 2px solid rgba(255, 255, 255, 0.18);
+        }
+
+        #btn-help-fab:hover:not(:disabled) {
+            background: #3498db;
+            transform: scale(1.06);
+        }
+
+        #modal-help {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1500;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal-help-box {
+            background: #243342;
+            color: #ecf0f1;
+            width: 100%;
+            max-width: 560px;
+            max-height: 85vh;
+            border-radius: 14px;
+            overflow-y: auto;
+            padding: 20px;
+            border: 1px solid #415b76;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+            text-align: left;
+        }
+
+        .btn-help-close-x {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            padding: 0;
+            background: #34495e;
+            color: #ecf0f1;
+            font-size: 14px;
+        }
+
+        .btn-help-close-x:hover:not(:disabled) {
+            background: #415b76;
+        }
+
+        .help-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            padding-right: 40px;
+        }
+
+        .help-tab-btn {
+            flex: 1;
+            width: auto;
+            padding: 8px 10px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .help-tab-ativo {
+            background: #2980b9;
+            color: #fff;
+        }
+
+        .help-tab-ativo:hover:not(:disabled) {
+            background: #3498db;
+        }
+
+        .help-tab-inativo {
+            background: #1a252f;
+            color: #bdc3c7;
+            border: 1px solid #415b76;
+        }
+
+        .help-tab-inativo:hover:not(:disabled) {
+            background: #2c3e50;
+            color: #fff;
+        }
+
+        .help-content {
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #ecf0f1;
+        }
+
+        .help-content h3 {
+            color: #f1c40f;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .help-content ul {
+            padding-left: 18px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .help-rule-card {
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            background: #1a252f;
+            border: 1px solid #34495e;
+            border-left-width: 4px;
+        }
+
+        .help-rule-card strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #fff;
+        }
+
+        .help-rule-card.borda-verde {
+            border-left-color: #2ecc71;
+        }
+
+        .help-rule-card.borda-amarela {
+            border-left-color: #f1c40f;
+        }
+
+        .help-rule-card.borda-azul {
+            border-left-color: #3498db;
+        }
+
+        .help-rule-card.borda-roxa {
+            border-left-color: #9b59b6;
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 10px 10px 84px;
+            }
+
+            .container {
+                padding: 16px;
+            }
+
+            .carta {
+                width: 100px;
+                height: 150px;
+            }
+
+            .revelacao-item {
+                width: 112px;
+            }
+
+            .revelacao-img-wrap {
+                height: 126px;
+            }
+        }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+</head>
+
+<body>
+
+    <div class="container">
+        <div id="login-area" class="login-box">
+            <h1>Dixit Online</h1>
+            <p>Digite seu nome (igual ao cadastro)</p>
+            <input type="text" id="player-name-input" placeholder="Nome do Jogador" autocomplete="username">
+            <input type="password" id="player-password-input" placeholder="PIN da partida (criado no 1º acesso)" autocomplete="current-password">
+            <p class="login-aviso">Use um PIN simples só para esta partida.</p>
+            <button id="btn-conectar" onclick="conectar()">Entrar no Jogo</button>
+        </div>
+
+        <div id="game-area" class="hidden">
+            <div class="topo-jogador">
+                <div class="topo-identidade">
+                    <h2 id="display-nome">---</h2>
+                    <span id="display-rodada" class="topo-meta">Rodada 1</span>
+                </div>
+                <div class="topo-acoes">
+                    <span class="badge-pontos">Pontos: <span id="display-pontos">0</span></span>
+                    <button class="btn-sair" onclick="sairDoJogo()">Sair</button>
+                </div>
+            </div>
+
+            <div id="placar-geral" class="placar-geral"></div>
+
+            <div class="info-rodada">
+                <p id="display-status" class="status-principal">Aguardando...</p>
+                <p id="display-progresso" class="progresso-texto hidden"></p>
+                <div id="display-frase-rodada" class="frase-rodada-box hidden"></div>
+            </div>
+
+            <div id="minha-mao-container" class="hidden">
+                <h3>Sua Mão:</h3>
+                <div id="minha-mao" class="mao-container"></div>
+            </div>
+
+            <div id="mesa-votacao-container" class="hidden">
+                <h3 id="titulo-mesa-votacao">Escolha a carta do Narrador:</h3>
+                <div id="cartas-na-mesa" class="mao-container"></div>
+            </div>
+
+            <div id="painel-narrador" class="painel-narrador hidden">
+                <h3>🎨 Você é o Narrador!</h3>
+                <p>Escolha uma carta acima e digite a frase:</p>
+                <input type="text" id="frase-input" placeholder="Digite a frase aqui...">
+                <p id="carta-selecionada-txt" style="font-weight: bold; color: #f1c40f; margin: 6px 0 0;">Nenhuma carta selecionada</p>
+            </div>
+
+            <button id="btn-confirmar-jogada" class="hidden" onclick="confirmarSelecao()">
+                Confirmar Jogada
+            </button>
+
+            <button id="btn-reabrir-resultados" class="hidden" onclick="reabrirModalPontuacao()">
+                Ver Resultados da Rodada
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Resultados da Rodada -->
+    <div id="modal-pontuacao" class="modal-overlay" style="z-index: 1010;">
+        <div class="modal-card">
+            <h2 style="color: #f1c40f; margin-top: 0;">Resultados da Rodada</h2>
+            <div id="resultados-rodada-container"></div>
+            <button id="btn-proxima-rodada" class="hidden" onclick="iniciarProximaRodada()">Próxima Rodada</button>
+            <button id="btn-ir-fim-jogo" class="hidden" onclick="finalizarPartida()">🏆 Ver Pódio Final</button>
+            <button id="btn-fechar-resultados" class="btn-secundario hidden" onclick="fecharModalPontuacao()">Fechar Resultados</button>
+            <button id="btn-forcar-proxima" class="btn-discreto hidden" onclick="forcarProximaRodada()">Narrador desconectou? Avançar rodada</button>
+        </div>
+    </div>
+
+    <!-- Modal Fim de Jogo -->
+    <div id="modal-fim-jogo" class="modal-overlay" style="z-index: 1020;">
+        <div class="modal-card" style="max-width: 480px;">
+            <h1 style="color: #f1c40f; font-size: 2.2em; margin-bottom: 10px;">FIM DE JOGO!</h1>
+            <h2 id="texto-vencedor" style="color: white; font-size: 1.5em; margin-top: 0;"></h2>
+            <div id="ranking-final-container" style="margin: 16px 0;"></div>
+            <p style="color: #bdc3c7; margin-top: 12px;">Parabéns!</p>
+            <button onclick="sairDoJogo()" style="max-width: 220px; margin: 14px auto 0;">Sair</button>
+        </div>
+    </div>
+
+    <!-- Modal de Zoom de Carta -->
+    <div id="modal-zoom" class="modal-overlay" onclick="clicarForaZoom(event)">
+        <div style="width: 85%; max-width: 320px; margin-bottom: 18px;">
+            <img id="img-zoom" src="" alt="Carta ampliada" style="width: 100%; border-radius: 15px; border: 3px solid white;">
+        </div>
+
+        <div style="display: flex; gap: 14px; width: 85%; max-width: 320px;">
+            <button id="btn-modal-selecionar" onclick="marcarComoSelecionada()"
+                style="background: #f1c40f; color: #2c3e50; flex: 1;">Selecionar esta</button>
+            <button id="btn-modal-votar" onclick="confirmarVoto()" class="hidden"
+                style="background: #2980b9; color: white; flex: 1;">Votar nesta!</button>
+            <button id="btn-modal-fechar" onclick="fecharModal()"
+                style="background: #c0392b; color: white; flex: 1;">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Botão & Modal de Regras -->
+    <button type="button" id="btn-help-fab" onclick="abrirModalAjuda()" title="Guia de Regras do Dixit" aria-label="Abrir regras do Dixit">❓</button>
+
+    <div id="modal-help" onclick="clicarForaAjuda(event)">
+        <div class="modal-help-box">
+            <button type="button" class="btn-help-close-x" onclick="fecharModalAjuda()" aria-label="Fechar ajuda">✕</button>
+
+            <div class="help-tabs">
+                <button type="button" id="tab-help-regras" class="help-tab-btn help-tab-ativo" onclick="alternarAbaAjuda('regras')">📖 Como Jogar</button>
+                <button type="button" id="tab-help-pontuacao" class="help-tab-btn help-tab-inativo" onclick="alternarAbaAjuda('pontuacao')">🏆 Pontuação &amp; 3 Jog.</button>
+            </div>
+
+            <div id="help-content-regras" class="help-content">
+                <h3>📖 Regras Básicas do Dixit</h3>
+                <ul>
+                    <li><strong>Objetivo:</strong> O primeiro jogador a atingir <strong>30 pontos</strong> vence a partida (se houver empate acima de 30, os empatados vencem juntos).</li>
+                    <li><strong>Mão Inicial:</strong> Cada jogador começa com <strong>6 cartas</strong> (ou <strong>7 cartas</strong> no modo de 3 jogadores), distribuídas de um baralho único de 180 cartas.</li>
+                    <li><strong>1. Turno do Narrador (🎨):</strong> O narrador escolhe <strong>1 carta</strong> da sua mão e digita uma frase, palavra ou dica inspirada nela. Evite dicas óbvias demais (todos acertam) ou impossíveis (ninguém acerta).</li>
+                    <li><strong>2. Escolha dos Jogadores (🕵️):</strong> Os demais jogadores escolhem em segredo <strong>1 carta</strong> da mão que melhor combine com a frase (ou <strong>2 cartas</strong> no modo de 3 jogadores). Todas as cartas vão para a mesa e são <strong>embaralhadas</strong>.</li>
+                    <li><strong>3. Votação (🗳️):</strong> Todos os jogadores, exceto o narrador, votam em qual carta acham que pertence ao narrador. <strong>Não é permitido votar na própria carta.</strong></li>
+                    <li><strong>4. Revelação e Próxima Rodada (🏆):</strong> As cartas e os votos são revelados, os pontos são somados, todos compram cartas até completar a mão e o papel de narrador passa para o próximo jogador.</li>
+                </ul>
+            </div>
+
+            <div id="help-content-pontuacao" class="help-content hidden">
+                <h3>🏆 Regras de Pontuação</h3>
+                <div class="help-rule-card borda-verde">
+                    <strong>Alguns jogadores acertaram a carta do Narrador:</strong>
+                    Narrador ganha <strong>+3 pontos</strong> e cada jogador que acertou também ganha <strong>+3 pontos</strong>.
+                </div>
+                <div class="help-rule-card borda-amarela">
+                    <strong>Todos acertaram ou Ninguém acertou:</strong>
+                    O Narrador ganha <strong>0 pontos</strong> e todos os outros jogadores ganham <strong>+2 pontos</strong>.
+                </div>
+                <div class="help-rule-card borda-azul">
+                    <strong>Bônus por votos recebidos (vale em ambos os cenários):</strong>
+                    Cada não-narrador ganha <strong>+1 ponto</strong> extra para cada voto que sua própria carta receber de outros jogadores.
+                </div>
+                <div class="help-rule-card borda-roxa">
+                    <strong>Modo Especial (3 Jogadores):</strong>
+                    Ativado automaticamente com 3 participantes: cada jogador joga com <strong>7 cartas</strong> na mão e cada não-narrador envia <strong>2 cartas</strong> para a mesa (totalizando 5 cartas embaralhadas).
+                </div>
+
+                <h3 style="margin-top: 14px;">💡 Dicas da Interface</h3>
+                <ul>
+                    <li>Clique em qualquer carta para abrir o zoom antes de selecionar ou votar; pressione <code>Esc</code> ou clique fora para fechar.</li>
+                    <li>Na tela de resultados, se o narrador desconectar, qualquer jogador pode usar o botão discreto para avançar para a próxima rodada.</li>
+                </ul>
+            </div>
+
+            <button type="button" class="btn-secundario" style="margin-top: 14px;" onclick="fecharModalAjuda()">Fechar</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let loginJogador = "";
+        let cartaSelecionadaFinal = null;
+        let cartaTemporaria = null;
+        let chaveMesaVotada = null;
+        let isProcessing = false;
+
+        let listenerGlobalRef = null;
+        let listenerGlobalCallback = null;
+        let fallbackTimer = null;
+        let toastTimer = null;
+
+        let ultimaMaoHash = "";
+        let ultimaMesaHash = "";
+        let modalResultadosFechadoPeloUsuario = false;
+
+        function mostrarToast(mensagem, tipo = "info") {
+            const toast = document.getElementById("toast");
+            toast.textContent = mensagem;
+            toast.className = `toast ${tipo}`;
+            toast.style.display = "block";
+
+            if (toastTimer) {
+                clearTimeout(toastTimer);
+            }
+            toastTimer = setTimeout(() => {
+                toast.style.display = "none";
+            }, 3500);
+        }
+
+        function limparTimersFallback() {
+            if (fallbackTimer) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
+            }
+        }
+
+        function criarElementoCarta(idCarta, opcoes = {}) {
+            const div = document.createElement("div");
+            div.className = "carta";
+            div.dataset.carta = idCarta;
+
+            if (opcoes.selecionada) {
+                div.classList.add("carta-selecionada");
+            }
+            if (opcoes.meuVoto) {
+                div.classList.add("carta-meu-voto");
+            }
+
+            const img = document.createElement("img");
+            img.src = `cartas/${idCarta}.png`;
+            img.alt = `Carta ${idCarta}`;
+            img.onerror = function () {
+                this.style.display = "none";
+                const fallback = document.createElement("span");
+                fallback.textContent = `Carta ${idCarta}`;
+                div.appendChild(fallback);
+            };
+            div.appendChild(img);
+
+            if (opcoes.meuVoto) {
+                const badge = document.createElement("span");
+                badge.className = "carta-badge";
+                badge.textContent = "Seu voto";
+                div.appendChild(badge);
+            }
+
+            if (typeof opcoes.onClick === "function") {
+                div.onclick = opcoes.onClick;
+            }
+
+            return div;
+        }
+
+        // --- CONEXÃO E AUTENTICAÇÃO ---
+        async function conectar(isAutoLogin = false) {
+            const nomeInput = document.getElementById("player-name-input").value.trim();
+            const nomeChave = sanitizarChaveJogador(nomeInput);
+            const senhaDigitada = document.getElementById("player-password-input").value.trim();
+            const btnConectar = document.getElementById("btn-conectar");
+
+            if (!nomeChave || !senhaDigitada) {
+                if (!isAutoLogin) {
+                    mostrarToast("Preencha um nome válido e seu PIN!", "erro");
+                }
+                return;
+            }
+
+            btnConectar.disabled = true;
+
+            try {
+                const snapshot = await db.ref("dixit/jogadores/" + nomeChave).once("value");
+                const data = snapshot.val();
+
+                if (!data) {
+                    sessionStorage.removeItem("dixit_nome");
+                    sessionStorage.removeItem("dixit_senha");
+                    mostrarToast("Jogador não cadastrado nesta partida!", "erro");
+                    return;
+                }
+
+                if (!data.senha || data.senha === "") {
+                    await db.ref("dixit/jogadores/" + nomeChave + "/senha").set(senhaDigitada);
+                    mostrarToast("PIN cadastrado para esta partida!", "sucesso");
+                    prosseguirLogin(nomeChave, data, senhaDigitada);
+                } else if (data.senha === senhaDigitada) {
+                    prosseguirLogin(nomeChave, data, senhaDigitada);
+                } else {
+                    if (isAutoLogin) {
+                        sessionStorage.removeItem("dixit_nome");
+                        sessionStorage.removeItem("dixit_senha");
+                    }
+                    mostrarToast("PIN incorreto!", "erro");
+                }
+            } catch (err) {
+                console.error("Erro ao conectar:", err);
+                mostrarToast("Erro de conexão com o servidor.", "erro");
+            } finally {
+                btnConectar.disabled = false;
+            }
+        }
+
+        function prosseguirLogin(nomeChave, dadosIniciais, senhaReal) {
+            loginJogador = nomeChave;
+
+            sessionStorage.setItem("dixit_nome", nomeChave);
+            sessionStorage.setItem("dixit_senha", senhaReal);
+
+            document.getElementById("login-area").classList.add("hidden");
+            document.getElementById("game-area").classList.remove("hidden");
+            document.getElementById("display-nome").textContent = dadosIniciais.nome || nomeChave;
+
+            ativarListenerGlobal();
+        }
+
+        function sairDoJogo(mensagem = null) {
+            if (listenerGlobalRef && listenerGlobalCallback) {
+                listenerGlobalRef.off("value", listenerGlobalCallback);
+                listenerGlobalRef = null;
+                listenerGlobalCallback = null;
+            }
+
+            limparTimersFallback();
+
+            sessionStorage.removeItem("dixit_nome");
+            sessionStorage.removeItem("dixit_senha");
+
+            loginJogador = "";
+            cartaSelecionadaFinal = null;
+            cartaTemporaria = null;
+            chaveMesaVotada = null;
+            ultimaMaoHash = "";
+            ultimaMesaHash = "";
+            isProcessing = false;
+            modalResultadosFechadoPeloUsuario = false;
+
+            fecharModal();
+            fecharModalAjuda();
+            document.getElementById("modal-pontuacao").style.display = "none";
+            document.getElementById("modal-fim-jogo").style.display = "none";
+
+            document.getElementById("minha-mao").innerHTML = "";
+            document.getElementById("cartas-na-mesa").innerHTML = "";
+            document.getElementById("placar-geral").innerHTML = "";
+            document.getElementById("frase-input").value = "";
+            document.getElementById("carta-selecionada-txt").textContent = "Nenhuma carta selecionada";
+
+            document.getElementById("game-area").classList.add("hidden");
+            document.getElementById("login-area").classList.remove("hidden");
+            document.getElementById("player-password-input").value = "";
+
+            if (mensagem) {
+                mostrarToast(mensagem, "info");
+            }
+        }
+
+        window.onload = function () {
+            document.getElementById("player-name-input").addEventListener("keydown", (e) => {
+                if (e.key === "Enter") conectar();
+            });
+            document.getElementById("player-password-input").addEventListener("keydown", (e) => {
+                if (e.key === "Enter") conectar();
+            });
+            document.getElementById("frase-input").addEventListener("keydown", (e) => {
+                if (e.key === "Enter") confirmarSelecao();
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    const modalHelp = document.getElementById("modal-help");
+                    if (modalHelp.style.display === "flex") {
+                        fecharModalAjuda();
+                        return;
+                    }
+                    const modalZoom = document.getElementById("modal-zoom");
+                    if (modalZoom.style.display === "flex") {
+                        fecharModal();
+                    }
+                }
+            });
+
+            const nomeSalvo = sessionStorage.getItem("dixit_nome");
+            const senhaSalva = sessionStorage.getItem("dixit_senha");
+
+            if (nomeSalvo && senhaSalva) {
+                document.getElementById("player-name-input").value = nomeSalvo;
+                document.getElementById("player-password-input").value = senhaSalva;
+                conectar(true);
+            }
+        };
+
+        // --- MÃO DO JOGADOR E ZOOM ---
+        function renderizarCartas(cartasRaw) {
+            const cartas = normalizarArray(cartasRaw);
+            const hashAtual = JSON.stringify(cartas);
+
+            if (hashAtual === ultimaMaoHash) {
+                return;
+            }
+            ultimaMaoHash = hashAtual;
+
+            if (cartaSelecionadaFinal !== null && !cartas.some(c => String(c) === String(cartaSelecionadaFinal))) {
+                cartaSelecionadaFinal = null;
+                document.getElementById("carta-selecionada-txt").textContent = "Nenhuma carta selecionada";
+            }
+
+            const container = document.getElementById("minha-mao");
+            container.innerHTML = "";
+
+            cartas.forEach(idCarta => {
+                const selecionada = (cartaSelecionadaFinal !== null && String(idCarta) === String(cartaSelecionadaFinal));
+                const cardEl = criarElementoCarta(idCarta, {
+                    selecionada,
+                    onClick: () => abrirZoomSelecao(idCarta)
+                });
+                container.appendChild(cardEl);
+            });
+        }
+
+        function abrirZoomSelecao(id) {
+            cartaTemporaria = id;
+            chaveMesaVotada = null;
+
+            document.getElementById("btn-modal-selecionar").classList.remove("hidden");
+            document.getElementById("btn-modal-votar").classList.add("hidden");
+            document.getElementById("btn-modal-fechar").textContent = "Cancelar";
+
+            document.getElementById("img-zoom").src = `cartas/${id}.png`;
+            document.getElementById("modal-zoom").style.display = "flex";
+        }
+
+        function abrirZoomVotacao(cartaId, chaveMesa) {
+            cartaTemporaria = cartaId;
+            chaveMesaVotada = chaveMesa;
+
+            document.getElementById("btn-modal-selecionar").classList.add("hidden");
+            document.getElementById("btn-modal-votar").classList.remove("hidden");
+            document.getElementById("btn-modal-fechar").textContent = "Cancelar";
+
+            document.getElementById("img-zoom").src = `cartas/${cartaId}.png`;
+            document.getElementById("modal-zoom").style.display = "flex";
+        }
+
+        function abrirZoomVisualizacao(cartaId) {
+            cartaTemporaria = cartaId;
+            chaveMesaVotada = null;
+
+            document.getElementById("btn-modal-selecionar").classList.add("hidden");
+            document.getElementById("btn-modal-votar").classList.add("hidden");
+            document.getElementById("btn-modal-fechar").textContent = "Fechar";
+
+            document.getElementById("img-zoom").src = `cartas/${cartaId}.png`;
+            document.getElementById("modal-zoom").style.display = "flex";
+        }
+
+        function fecharModal() {
+            document.getElementById("modal-zoom").style.display = "none";
+            cartaTemporaria = null;
+            chaveMesaVotada = null;
+
+            document.getElementById("btn-modal-selecionar").classList.remove("hidden");
+            document.getElementById("btn-modal-votar").classList.add("hidden");
+            document.getElementById("btn-modal-fechar").textContent = "Cancelar";
+        }
+
+        function clicarForaZoom(event) {
+            if (event.target === document.getElementById("modal-zoom")) {
+                fecharModal();
+            }
+        }
+
+        function marcarComoSelecionada() {
+            if (cartaTemporaria === null || cartaTemporaria === undefined) return;
+
+            cartaSelecionadaFinal = cartaTemporaria;
+
+            document.querySelectorAll("#minha-mao .carta").forEach(el => {
+                el.classList.remove("carta-selecionada");
+            });
+
+            const cartaNaMao = document.querySelector(`#minha-mao .carta[data-carta="${cartaSelecionadaFinal}"]`);
+            if (cartaNaMao) {
+                cartaNaMao.classList.add("carta-selecionada");
+            }
+
+            document.getElementById("carta-selecionada-txt").textContent = "Carta selecionada: " + cartaSelecionadaFinal;
+            fecharModal();
+        }
+
+        // --- ENVIAR CARTA / FRASE ---
+        async function confirmarSelecao() {
+            if (isProcessing) return;
+
+            if (cartaSelecionadaFinal === null || cartaSelecionadaFinal === undefined) {
+                mostrarToast("Selecione uma carta primeiro clicando nela.", "erro");
+                return;
+            }
+
+            const inputFrase = document.getElementById("frase-input");
+            const idParaRemover = cartaSelecionadaFinal;
+
+            isProcessing = true;
+            const btnConfirmar = document.getElementById("btn-confirmar-jogada");
+            btnConfirmar.disabled = true;
+
+            try {
+                const snapshot = await db.ref("dixit").once("value");
+                const data = snapshot.val();
+                if (!data || !data.jogadores || !data.jogadores[loginJogador]) {
+                    mostrarToast("Partida não encontrada.", "erro");
+                    return;
+                }
+
+                const status = data.status;
+                const jogadorData = data.jogadores[loginJogador];
+                const escolhasAtuais = normalizarArray(jogadorData.escolhaRodada);
+                const cartasNecessarias = (jogadorData.isNarrador || !data.modo_3_jogadores) ? 1 : 2;
+
+                if (escolhasAtuais.length >= cartasNecessarias) {
+                    mostrarToast("Você já enviou sua(s) carta(s) nesta rodada!", "info");
+                    return;
+                }
+
+                const cartasAtuais = normalizarArray(jogadorData.cartas);
+                const indiceCarta = cartasAtuais.findIndex(c => String(c) === String(idParaRemover));
+                if (indiceCarta === -1) {
+                    mostrarToast("Carta inválida ou já utilizada. Selecione novamente.", "erro");
+                    cartaSelecionadaFinal = null;
+                    document.getElementById("carta-selecionada-txt").textContent = "Nenhuma carta selecionada";
+                    return;
+                }
+
+                const updates = {};
+
+                if (status === "ESCOLHA_NARRADOR") {
+                    if (!jogadorData.isNarrador) {
+                        mostrarToast("Aguarde o narrador definir a frase!", "info");
+                        return;
+                    }
+
+                    const frase = inputFrase.value.trim();
+                    if (!frase) {
+                        mostrarToast("Digite uma frase para a rodada!", "erro");
+                        inputFrase.focus();
+                        return;
+                    }
+
+                    updates["frase_rodada"] = frase.toUpperCase();
+                    updates["status"] = "ESCOLHA_JOGADORES";
+                    updates["mesa/NARRADOR"] = {
+                        carta: idParaRemover,
+                        donoReal: loginJogador
+                    };
+                } else if (status === "ESCOLHA_JOGADORES") {
+                    if (jogadorData.isNarrador) {
+                        mostrarToast("O narrador já enviou a carta desta rodada.", "info");
+                        return;
+                    }
+
+                    const chaveMesa = escolhasAtuais.length === 0 ? loginJogador : `${loginJogador}_2`;
+                    updates[`mesa/${chaveMesa}`] = {
+                        carta: idParaRemover,
+                        donoReal: loginJogador
+                    };
+                } else {
+                    mostrarToast("Não é possível enviar carta nesta fase do jogo.", "erro");
+                    return;
+                }
+
+                const novasCartas = [...cartasAtuais];
+                novasCartas.splice(indiceCarta, 1);
+
+                updates[`jogadores/${loginJogador}/cartas`] = novasCartas;
+                updates[`jogadores/${loginJogador}/escolhaRodada`] = [...escolhasAtuais, idParaRemover];
+
+                await db.ref("dixit").update(updates);
+
+                cartaSelecionadaFinal = null;
+                inputFrase.value = "";
+                document.getElementById("carta-selecionada-txt").textContent = "Nenhuma carta selecionada";
+                document.querySelectorAll("#minha-mao .carta").forEach(el => {
+                    el.classList.remove("carta-selecionada");
+                });
+
+                const totalEnviadasAgora = escolhasAtuais.length + 1;
+                if (totalEnviadasAgora < cartasNecessarias) {
+                    mostrarToast("1ª carta enviada! Agora escolha a 2ª carta.", "sucesso");
+                } else {
+                    mostrarToast("Jogada confirmada!", "sucesso");
+                }
+            } catch (err) {
+                console.error("Erro ao confirmar jogada:", err);
+                mostrarToast("Erro ao confirmar jogada. Tente novamente.", "erro");
+            } finally {
+                isProcessing = false;
+                btnConfirmar.disabled = false;
+            }
+        }
+
+        // --- PLACAR GERAL E LISTENER GLOBAL ÚNICO ---
+        function renderizarPlacarGeral(data) {
+            const container = document.getElementById("placar-geral");
+            container.innerHTML = "";
+
+            const jogadoresData = data.jogadores || {};
+            const lista = Object.keys(jogadoresData).map(k => ({
+                key: k,
+                ...jogadoresData[k]
+            }));
+
+            lista.sort((a, b) => {
+                const diff = (b.pontos ?? 0) - (a.pontos ?? 0);
+                return diff !== 0 ? diff : a.key.localeCompare(b.key);
+            });
+
+            lista.forEach(j => {
+                const pill = document.createElement("div");
+                pill.className = "placar-pill" + (j.key === loginJogador ? " eu" : "");
+
+                let prefixo = j.isNarrador ? "🎨 " : "";
+                const nomeSpan = document.createElement("span");
+                nomeSpan.textContent = prefixo + (j.nome || j.key);
+                pill.appendChild(nomeSpan);
+
+                const ptsSpan = document.createElement("span");
+                ptsSpan.className = "pill-pts";
+                ptsSpan.textContent = `${j.pontos ?? 0} pts`;
+                pill.appendChild(ptsSpan);
+
+                let pronto = false;
+                if (data.status === "ESCOLHA_JOGADORES") {
+                    const necessarias = (j.isNarrador || !data.modo_3_jogadores) ? 1 : 2;
+                    pronto = normalizarArray(j.escolhaRodada).length >= necessarias;
+                } else if (data.status === "VOTACAO") {
+                    pronto = j.isNarrador || Boolean(j.votouEm);
+                }
+
+                if (pronto) {
+                    const okSpan = document.createElement("span");
+                    okSpan.className = "pill-ok";
+                    okSpan.textContent = "✓";
+                    pill.appendChild(okSpan);
+                }
+
+                container.appendChild(pill);
+            });
+        }
+
+        function ativarListenerGlobal() {
+            if (listenerGlobalRef && listenerGlobalCallback) {
+                listenerGlobalRef.off("value", listenerGlobalCallback);
+            }
+
+            listenerGlobalRef = db.ref("dixit");
+            listenerGlobalCallback = (snapshot) => {
+                const data = snapshot.val();
+                if (!loginJogador) return;
+
+                if (!data || !data.jogadores || !data.jogadores[loginJogador]) {
+                    sairDoJogo("A partida foi reiniciada ou você não está mais nela.");
+                    return;
+                }
+
+                limparTimersFallback();
+
+                const jogadoresData = data.jogadores;
+                const jogadorData = jogadoresData[loginJogador];
+                const mesaData = data.mesa || {};
+
+                // Header e placar
+                document.getElementById("display-nome").textContent = jogadorData.nome || loginJogador;
+                document.getElementById("display-rodada").textContent = `Rodada ${data.rodada || 1}`;
+                document.getElementById("display-pontos").textContent = jogadorData.pontos ?? 0;
+                renderizarPlacarGeral(data);
+
+                // Frase da rodada (sem innerHTML)
+                const fraseArea = document.getElementById("display-frase-rodada");
+                if (data.frase_rodada && data.frase_rodada.trim() !== "") {
+                    fraseArea.textContent = `Frase: "${data.frase_rodada}"`;
+                    fraseArea.classList.remove("hidden");
+                } else {
+                    fraseArea.textContent = "";
+                    fraseArea.classList.add("hidden");
+                }
+
+                // Sincroniza modais com o status
+                if (data.status !== "PONTUACAO" && data.status !== "PREPARANDO_RODADA") {
+                    document.getElementById("modal-pontuacao").style.display = "none";
+                    modalResultadosFechadoPeloUsuario = false;
+                }
+                if (data.status !== "FIM_JOGO") {
+                    document.getElementById("modal-fim-jogo").style.display = "none";
+                }
+
+                // Atualiza mão
+                renderizarCartas(jogadorData.cartas);
+
+                // Controles padrão escondidos antes de aplicar estado da fase
+                const painelNarrador = document.getElementById("painel-narrador");
+                const maoContainer = document.getElementById("minha-mao-container");
+                const mesaVotacaoContainer = document.getElementById("mesa-votacao-container");
+                const btnConfirmar = document.getElementById("btn-confirmar-jogada");
+                const btnReabrirResultados = document.getElementById("btn-reabrir-resultados");
+                const displayStatus = document.getElementById("display-status");
+                const displayProgresso = document.getElementById("display-progresso");
+
+                painelNarrador.classList.add("hidden");
+                maoContainer.classList.add("hidden");
+                mesaVotacaoContainer.classList.add("hidden");
+                btnConfirmar.classList.add("hidden");
+                btnReabrirResultados.classList.add("hidden");
+                displayProgresso.classList.add("hidden");
+
+                const escolhasJogador = normalizarArray(jogadorData.escolhaRodada);
+                const cartasNecessarias = (jogadorData.isNarrador || !data.modo_3_jogadores) ? 1 : 2;
+                const totalJogadores = Object.keys(jogadoresData).length;
+                const totalCartasEsperadas = data.modo_3_jogadores
+                    ? (1 + (totalJogadores - 1) * 2)
+                    : totalJogadores;
+                const cartasNaMesa = Object.keys(mesaData).length;
+
+                if (data.status === "ESCOLHA_NARRADOR") {
+                    ultimaMesaHash = "";
+                    if (jogadorData.isNarrador) {
+                        painelNarrador.classList.remove("hidden");
+                        maoContainer.classList.remove("hidden");
+                        btnConfirmar.classList.remove("hidden");
+                        displayStatus.textContent = "🎨 Sua vez de narrar! Escolha uma carta e escreva a frase.";
+                    } else {
+                        displayStatus.textContent = `⏳ Aguardando ${data.narrador_atual} definir a frase...`;
+                    }
+                } else if (data.status === "ESCOLHA_JOGADORES" || data.status === "PREPARANDO_VOTACAO") {
+                    ultimaMesaHash = "";
+                    displayProgresso.textContent = `Cartas na mesa: ${cartasNaMesa}/${totalCartasEsperadas}`;
+                    displayProgresso.classList.remove("hidden");
+
+                    if (escolhasJogador.length < cartasNecessarias) {
+                        maoContainer.classList.remove("hidden");
+                        btnConfirmar.classList.remove("hidden");
+                        if (data.modo_3_jogadores && !jogadorData.isNarrador) {
+                            displayStatus.textContent = `🕵️ Escolha sua ${escolhasJogador.length + 1}ª de 2 cartas para a frase!`;
+                        } else {
+                            displayStatus.textContent = "🕵️ Escolha uma carta que combine com a frase!";
+                        }
+                    } else {
+                        displayStatus.textContent = "✅ Carta(s) enviada(s)! Aguardando os outros jogadores...";
+                    }
+
+                    if (data.status === "ESCOLHA_JOGADORES" && cartasNaMesa >= totalCartasEsperadas) {
+                        if (jogadorData.isNarrador) {
+                            transicionarParaVotacao();
+                        } else {
+                            fallbackTimer = setTimeout(() => transicionarParaVotacao(), 3000);
+                        }
+                    }
+                } else if (data.status === "VOTACAO" || data.status === "CALCULANDO_PONTUACAO") {
+                    const totalVotos = Object.values(jogadoresData).filter(j => Boolean(j.votouEm)).length;
+                    const totalVotantes = totalJogadores - 1;
+
+                    displayProgresso.textContent = `Votos computados: ${totalVotos}/${totalVotantes}`;
+                    displayProgresso.classList.remove("hidden");
+                    mesaVotacaoContainer.classList.remove("hidden");
+
+                    const tituloMesa = document.getElementById("titulo-mesa-votacao");
+
+                    if (jogadorData.isNarrador) {
+                        displayStatus.textContent = "🗳️ Os jogadores estão votando na sua frase...";
+                        tituloMesa.textContent = "Cartas na mesa (somente visualização):";
+                        renderizarMesaVotacao(data, true);
+                    } else if (jogadorData.votouEm) {
+                        displayStatus.textContent = "✅ Voto computado! Aguardando os outros jogadores...";
+                        tituloMesa.textContent = "Cartas na mesa (seu voto está destacado):";
+                        renderizarMesaVotacao(data, true);
+                    } else {
+                        displayStatus.textContent = "🕵️ Qual dessas é a carta do Narrador?";
+                        tituloMesa.textContent = "Escolha a carta do Narrador:";
+                        renderizarMesaVotacao(data, false);
+                    }
+
+                    if (data.status === "VOTACAO" && totalVotos >= totalVotantes) {
+                        if (jogadorData.isNarrador) {
+                            transicionarParaPontuacao();
+                        } else {
+                            fallbackTimer = setTimeout(() => transicionarParaPontuacao(), 3000);
+                        }
+                    }
+                } else if (data.status === "PONTUACAO" || data.status === "PREPARANDO_RODADA") {
+                    displayStatus.textContent = "🏆 Rodada finalizada! Confira os resultados.";
+                    btnReabrirResultados.classList.remove("hidden");
+                    if (data.resultados_rodada && !modalResultadosFechadoPeloUsuario) {
+                        exibirResultados(data);
+                    }
+                } else if (data.status === "FIM_JOGO") {
+                    displayStatus.textContent = "🎉 Partida encerrada!";
+                    exibirFimDeJogo(data);
+                }
+            };
+
+            listenerGlobalRef.on("value", listenerGlobalCallback);
+        }
+
+        // --- VOTAÇÃO E MESA ---
+        async function transicionarParaVotacao() {
+            try {
+                const txResult = await db.ref("dixit/status").transaction(curr => {
+                    return curr === "ESCOLHA_JOGADORES" ? "PREPARANDO_VOTACAO" : undefined;
+                });
+
+                if (!txResult.committed) return;
+
+                const mesaSnap = await db.ref("dixit/mesa").once("value");
+                const mesa = mesaSnap.val() || {};
+                const ordemEmbaralhada = embaralharArray(Object.keys(mesa));
+
+                await db.ref("dixit").update({
+                    ordem_mesa: ordemEmbaralhada,
+                    status: "VOTACAO"
+                });
+            } catch (err) {
+                console.error("Erro ao iniciar votação:", err);
+                await db.ref("dixit/status").set("ESCOLHA_JOGADORES").catch(() => {});
+            }
+        }
+
+        function renderizarMesaVotacao(data, somenteLeitura) {
+            const container = document.getElementById("cartas-na-mesa");
+            if (!container) return;
+
+            const mesaData = data.mesa || {};
+            const jogadorData = data.jogadores[loginJogador] || {};
+            const meuVoto = jogadorData.votouEm || "";
+            const ordem = (Array.isArray(data.ordem_mesa) && data.ordem_mesa.length > 0)
+                ? data.ordem_mesa
+                : Object.keys(mesaData);
+
+            const hashMesa = JSON.stringify({
+                ordem,
+                somenteLeitura,
+                meuVoto,
+                cartas: ordem.map(k => mesaData[k] ? mesaData[k].carta : null)
+            });
+
+            if (hashMesa === ultimaMesaHash) {
+                return;
+            }
+            ultimaMesaHash = hashMesa;
+
+            container.innerHTML = "";
+
+            ordem.forEach(chave => {
+                const item = mesaData[chave];
+                if (!item) return;
+
+                if (!somenteLeitura && item.donoReal === loginJogador) {
+                    return;
+                }
+
+                const ehMeuVoto = (somenteLeitura && meuVoto === chave);
+                const cardEl = criarElementoCarta(item.carta, {
+                    meuVoto: ehMeuVoto,
+                    onClick: () => {
+                        if (somenteLeitura) {
+                            abrirZoomVisualizacao(item.carta);
+                        } else {
+                            abrirZoomVotacao(item.carta, chave);
+                        }
+                    }
+                });
+
+                container.appendChild(cardEl);
+            });
+        }
+
+        async function confirmarVoto() {
+            if (!chaveMesaVotada || isProcessing) return;
+
+            isProcessing = true;
+            const btnVotar = document.getElementById("btn-modal-votar");
+            btnVotar.disabled = true;
+
+            try {
+                const snapshot = await db.ref("dixit").once("value");
+                const data = snapshot.val();
+                if (!data || !data.jogadores || !data.jogadores[loginJogador]) {
+                    mostrarToast("Partida não encontrada.", "erro");
+                    return;
+                }
+
+                const jogadorData = data.jogadores[loginJogador];
+                if (data.status !== "VOTACAO") {
+                    mostrarToast("A fase de votação já foi encerrada.", "info");
+                    fecharModal();
+                    return;
+                }
+
+                if (jogadorData.isNarrador) {
+                    mostrarToast("O narrador não vota.", "info");
+                    fecharModal();
+                    return;
+                }
+
+                if (jogadorData.votouEm) {
+                    mostrarToast("Você já votou nesta rodada!", "info");
+                    fecharModal();
+                    return;
+                }
+
+                const cartaMesa = data.mesa && data.mesa[chaveMesaVotada];
+                if (!cartaMesa || cartaMesa.donoReal === loginJogador) {
+                    mostrarToast("Carta inválida para votação.", "erro");
+                    fecharModal();
+                    return;
+                }
+
+                await db.ref(`dixit/jogadores/${loginJogador}/votouEm`).set(chaveMesaVotada);
+                fecharModal();
+                mostrarToast("Voto computado!", "sucesso");
+            } catch (err) {
+                console.error("Erro ao votar:", err);
+                mostrarToast("Erro ao registrar voto. Tente novamente.", "erro");
+            } finally {
+                isProcessing = false;
+                btnVotar.disabled = false;
+            }
+        }
+
+        // --- PONTUAÇÃO ---
+        async function transicionarParaPontuacao() {
+            try {
+                const txResult = await db.ref("dixit/status").transaction(curr => {
+                    return curr === "VOTACAO" ? "CALCULANDO_PONTUACAO" : undefined;
+                });
+
+                if (!txResult.committed) return;
+
+                const snapshot = await db.ref("dixit").once("value");
+                const freshData = snapshot.val();
+                if (!freshData) return;
+
+                await calcularEAtualizarPontuacao(freshData);
+            } catch (err) {
+                console.error("Erro ao calcular pontuação:", err);
+                await db.ref("dixit/status").set("VOTACAO").catch(() => {});
+                mostrarToast("Erro ao calcular pontuação. Tentando novamente...", "erro");
+            }
+        }
+
+        async function calcularEAtualizarPontuacao(data) {
+            const updates = {};
+            const jogadoresData = data.jogadores || {};
+            const mesaData = data.mesa || {};
+            const narradorKey = data.narrador_atual;
+            const jogadoresKeys = Object.keys(jogadoresData);
+            const totalVotantes = jogadoresKeys.length - 1;
+
+            // Fonte única da verdade: votouEm de cada jogador
+            const votantesPorCarta = {};
+            Object.keys(mesaData).forEach(chave => {
+                votantesPorCarta[chave] = [];
+            });
+
+            jogadoresKeys.forEach(jKey => {
+                const voto = jogadoresData[jKey].votouEm;
+                if (jKey !== narradorKey && voto && votantesPorCarta[voto]) {
+                    votantesPorCarta[voto].push(jKey);
+                }
+            });
+
+            const votosNoNarrador = (votantesPorCarta["NARRADOR"] || []).length;
+
+            const resumoJogadores = {};
+            jogadoresKeys.forEach(jKey => {
+                resumoJogadores[jKey] = {
+                    pontosGanhos: 0,
+                    pontosTotal: jogadoresData[jKey].pontos ?? 0,
+                    motivos: []
+                };
+            });
+
+            // Regra oficial Dixit: ninguém ou todos acertaram
+            if (votosNoNarrador === 0 || votosNoNarrador === totalVotantes) {
+                resumoJogadores[narradorKey].motivos.push("Ninguém ou todos acertaram sua carta (0 pts).");
+                jogadoresKeys.forEach(jKey => {
+                    if (jKey !== narradorKey) {
+                        resumoJogadores[jKey].pontosGanhos += 2;
+                        resumoJogadores[jKey].motivos.push("Bônus por todos/ninguém acertar (+2)");
+                    }
+                });
+            } else {
+                resumoJogadores[narradorKey].pontosGanhos += 3;
+                resumoJogadores[narradorKey].motivos.push("Alguns jogadores acertaram sua carta (+3)");
+
+                jogadoresKeys.forEach(jKey => {
+                    if (jKey !== narradorKey && jogadoresData[jKey].votouEm === "NARRADOR") {
+                        resumoJogadores[jKey].pontosGanhos += 3;
+                        resumoJogadores[jKey].motivos.push("Acertou a carta do narrador (+3)");
+                    }
+                });
+            }
+
+            // Bônus por votos recebidos nas cartas dos não-narradores
+            Object.keys(mesaData).forEach(chave => {
+                if (chave === "NARRADOR") return;
+                const dono = mesaData[chave].donoReal;
+                const qtdVotos = (votantesPorCarta[chave] || []).length;
+                if (qtdVotos > 0 && resumoJogadores[dono]) {
+                    resumoJogadores[dono].pontosGanhos += qtdVotos;
+                    resumoJogadores[dono].motivos.push(`+${qtdVotos} por voto(s) recebido(s)`);
+                }
+            });
+
+            // Soma aos pontos anteriores e verifica vencedores (>= 30)
+            let maxPontos = 0;
+            const jogadoresResultadoFinal = {};
+
+            jogadoresKeys.forEach(jKey => {
+                const pontosAntigos = jogadoresData[jKey].pontos ?? 0;
+                const ganhos = resumoJogadores[jKey].pontosGanhos;
+                const total = pontosAntigos + ganhos;
+
+                updates[`jogadores/${jKey}/pontos`] = total;
+                if (total > maxPontos) {
+                    maxPontos = total;
+                }
+
+                jogadoresResultadoFinal[jKey] = {
+                    pontosGanhos: ganhos,
+                    pontosTotal: total,
+                    motivo: resumoJogadores[jKey].motivos.join(" • ") || "Sem pontos nesta rodada."
+                };
+            });
+
+            const ordemMesa = (Array.isArray(data.ordem_mesa) && data.ordem_mesa.length > 0)
+                ? data.ordem_mesa
+                : Object.keys(mesaData);
+
+            const cartasMesa = ordemMesa
+                .filter(chave => Boolean(mesaData[chave]))
+                .map(chave => ({
+                    chave: chave,
+                    carta: mesaData[chave].carta,
+                    donoReal: mesaData[chave].donoReal,
+                    isNarrador: chave === "NARRADOR",
+                    votantes: votantesPorCarta[chave] || []
+                }));
+
+            const jogoEncerrado = maxPontos >= PONTOS_VITORIA;
+            if (jogoEncerrado) {
+                const vencedores = jogadoresKeys.filter(k => jogadoresResultadoFinal[k].pontosTotal === maxPontos);
+                updates["jogo_encerrado"] = true;
+                updates["vencedores"] = vencedores;
+                updates["vencedor"] = vencedores.join(", ");
+            } else {
+                updates["jogo_encerrado"] = false;
+                updates["vencedores"] = null;
+                updates["vencedor"] = null;
+            }
+
+            updates["resultados_rodada"] = {
+                frase: data.frase_rodada || "",
+                narrador: narradorKey,
+                cartasMesa: cartasMesa,
+                jogadores: jogadoresResultadoFinal
+            };
+            updates["status"] = "PONTUACAO";
+
+            await db.ref("dixit").update(updates);
+        }
+
+        function exibirResultados(data) {
+            const container = document.getElementById("resultados-rodada-container");
+            container.innerHTML = "";
+
+            const res = data.resultados_rodada;
+            const isNarrador = Boolean(data.jogadores[loginJogador] && data.jogadores[loginJogador].isNarrador);
+            const jogoEncerrado = Boolean(data.jogo_encerrado);
+
+            if (res && res.frase) {
+                const fraseEl = document.createElement("p");
+                fraseEl.style.fontWeight = "bold";
+                fraseEl.style.color = "#f1c40f";
+                fraseEl.style.marginTop = "0";
+                fraseEl.textContent = `Frase: "${res.frase}"`;
+                container.appendChild(fraseEl);
+            }
+
+            // Revelação visual das cartas
+            const cartasMesa = (res && Array.isArray(res.cartasMesa)) ? res.cartasMesa : [];
+            if (cartasMesa.length > 0) {
+                const grid = document.createElement("div");
+                grid.className = "revelacao-grid";
+
+                cartasMesa.forEach(item => {
+                    const cardWrap = document.createElement("div");
+                    cardWrap.className = "revelacao-item" + (item.isNarrador ? " narrador" : "");
+
+                    const imgWrap = document.createElement("div");
+                    imgWrap.className = "revelacao-img-wrap";
+                    const img = document.createElement("img");
+                    img.src = `cartas/${item.carta}.png`;
+                    img.alt = `Carta ${item.carta}`;
+                    img.onerror = function () {
+                        this.style.display = "none";
+                        imgWrap.textContent = `Carta ${item.carta}`;
+                    };
+                    imgWrap.appendChild(img);
+                    cardWrap.appendChild(imgWrap);
+
+                    const donoEl = document.createElement("div");
+                    donoEl.className = "revelacao-dono";
+                    donoEl.textContent = item.isNarrador
+                        ? `⭐ ${item.donoReal} (Narrador)`
+                        : item.donoReal;
+                    cardWrap.appendChild(donoEl);
+
+                    const votosEl = document.createElement("div");
+                    votosEl.className = "revelacao-votos";
+                    const votantes = normalizarArray(item.votantes);
+                    if (votantes.length > 0) {
+                        votantes.forEach(v => {
+                            const badge = document.createElement("span");
+                            badge.className = "voto-badge";
+                            badge.textContent = v;
+                            votosEl.appendChild(badge);
+                        });
+                    } else {
+                        const semVotos = document.createElement("span");
+                        semVotos.className = "voto-vazio";
+                        semVotos.textContent = "Sem votos";
+                        votosEl.appendChild(semVotos);
+                    }
+                    cardWrap.appendChild(votosEl);
+
+                    grid.appendChild(cardWrap);
+                });
+
+                container.appendChild(grid);
+            }
+
+            // Resumo de pontuação dos jogadores
+            const jogadoresRes = (res && res.jogadores) ? res.jogadores : {};
+            const listaJogadores = Object.keys(jogadoresRes).sort((a, b) => {
+                return (jogadoresRes[b].pontosTotal ?? 0) - (jogadoresRes[a].pontosTotal ?? 0);
+            });
+
+            listaJogadores.forEach(jKey => {
+                const info = jogadoresRes[jKey];
+                const linha = document.createElement("div");
+                linha.className = "resultado-linha";
+
+                const topo = document.createElement("div");
+                topo.className = "resultado-topo";
+
+                const nomeSpan = document.createElement("span");
+                nomeSpan.textContent = jKey === (res && res.narrador) ? `${jKey} (Narrador)` : jKey;
+
+                const ptsSpan = document.createElement("span");
+                ptsSpan.style.color = "#f1c40f";
+                ptsSpan.textContent = `+${info.pontosGanhos} pt(s) • Total: ${info.pontosTotal}`;
+
+                topo.appendChild(nomeSpan);
+                topo.appendChild(ptsSpan);
+                linha.appendChild(topo);
+
+                const motivoEl = document.createElement("small");
+                motivoEl.className = "resultado-motivo";
+                motivoEl.textContent = info.motivo || "";
+                linha.appendChild(motivoEl);
+
+                container.appendChild(linha);
+            });
+
+            const btnProxima = document.getElementById("btn-proxima-rodada");
+            const btnIrFim = document.getElementById("btn-ir-fim-jogo");
+            const btnFechar = document.getElementById("btn-fechar-resultados");
+            const btnForcar = document.getElementById("btn-forcar-proxima");
+
+            btnProxima.classList.add("hidden");
+            btnIrFim.classList.add("hidden");
+            btnFechar.classList.add("hidden");
+            btnForcar.classList.add("hidden");
+
+            if (jogoEncerrado) {
+                btnIrFim.classList.remove("hidden");
+                if (!isNarrador) {
+                    btnFechar.classList.remove("hidden");
+                }
+            } else if (isNarrador) {
+                btnProxima.classList.remove("hidden");
+            } else {
+                btnFechar.classList.remove("hidden");
+                btnForcar.classList.remove("hidden");
+            }
+
+            document.getElementById("modal-pontuacao").style.display = "flex";
+        }
+
+        function fecharModalPontuacao() {
+            modalResultadosFechadoPeloUsuario = true;
+            document.getElementById("modal-pontuacao").style.display = "none";
+        }
+
+        function reabrirModalPontuacao() {
+            modalResultadosFechadoPeloUsuario = false;
+            db.ref("dixit").once("value").then(snap => {
+                const data = snap.val();
+                if (data && data.resultados_rodada) {
+                    exibirResultados(data);
+                }
+            }).catch(() => {});
+        }
+
+        async function finalizarPartida() {
+            try {
+                await db.ref("dixit/status").set("FIM_JOGO");
+            } catch (err) {
+                console.error("Erro ao ir para o pódio final:", err);
+                mostrarToast("Erro ao exibir o pódio final.", "erro");
+            }
+        }
+
+        function exibirFimDeJogo(data) {
+            document.getElementById("modal-pontuacao").style.display = "none";
+
+            const jogadoresData = data.jogadores || {};
+            const lista = Object.keys(jogadoresData).map(k => ({
+                key: k,
+                nome: jogadoresData[k].nome || k,
+                pontos: jogadoresData[k].pontos ?? 0
+            }));
+            lista.sort((a, b) => b.pontos - a.pontos || a.key.localeCompare(b.key));
+
+            const vencedores = normalizarArray(data.vencedores);
+            const tituloVencedor = document.getElementById("texto-vencedor");
+            if (vencedores.length > 1) {
+                tituloVencedor.textContent = `Empate! Vencedores: ${vencedores.join(" e ")}`;
+            } else if (vencedores.length === 1) {
+                tituloVencedor.textContent = `Vencedor: ${vencedores[0]}`;
+            } else {
+                tituloVencedor.textContent = "Vencedor: " + (data.vencedor || (lista[0] ? lista[0].nome : "Alguém"));
+            }
+
+            const rankingContainer = document.getElementById("ranking-final-container");
+            rankingContainer.innerHTML = "";
+            lista.forEach((j, idx) => {
+                const linha = document.createElement("div");
+                linha.className = "resultado-linha";
+                const topo = document.createElement("div");
+                topo.className = "resultado-topo";
+
+                const pos = document.createElement("span");
+                pos.textContent = `${idx + 1}º ${j.nome}`;
+                const pts = document.createElement("span");
+                pts.style.color = "#f1c40f";
+                pts.textContent = `${j.pontos} pts`;
+
+                topo.appendChild(pos);
+                topo.appendChild(pts);
+                linha.appendChild(topo);
+                rankingContainer.appendChild(linha);
+            });
+
+            document.getElementById("modal-fim-jogo").style.display = "flex";
+        }
+
+        function forcarProximaRodada() {
+            if (confirm("Tem certeza de que o narrador desconectou e deseja avançar para a próxima rodada?")) {
+                iniciarProximaRodada();
+            }
+        }
+
+        async function iniciarProximaRodada() {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            const btnProxima = document.getElementById("btn-proxima-rodada");
+            btnProxima.disabled = true;
+
+            try {
+                const txResult = await db.ref("dixit/status").transaction(curr => {
+                    return curr === "PONTUACAO" ? "PREPARANDO_RODADA" : undefined;
+                });
+
+                if (!txResult.committed) {
+                    return;
+                }
+
+                const snapshot = await db.ref("dixit").once("value");
+                const data = snapshot.val();
+                if (!data || !data.jogadores) return;
+
+                const updates = {};
+                const jogadoresKeys = Object.keys(data.jogadores).sort();
+                const narradorAtualIndex = jogadoresKeys.indexOf(data.narrador_atual);
+                const novoNarradorIndex = (narradorAtualIndex + 1) % jogadoresKeys.length;
+                const novoNarradorKey = jogadoresKeys[novoNarradorIndex];
+
+                const tamanhoMao = data.modo_3_jogadores ? 7 : 6;
+
+                // Move cartas da mesa para o descarte
+                let descarte = normalizarArray(data.descarte);
+                if (data.mesa) {
+                    Object.values(data.mesa).forEach(item => {
+                        if (item && item.carta !== undefined && item.carta !== null) {
+                            descarte.push(item.carta);
+                        }
+                    });
+                }
+
+                let baralho = normalizarArray(data.baralho);
+
+                // Se baralho não existir (fallback defensivo), reconstrói com cartas fora das mãos/descarte
+                if (baralho.length === 0 && descarte.length === 0) {
+                    const emMaos = new Set();
+                    jogadoresKeys.forEach(k => {
+                        normalizarArray(data.jogadores[k].cartas).forEach(c => emMaos.add(Number(c)));
+                    });
+                    const restantes = [];
+                    for (let i = 1; i <= TOTAL_CARTAS; i++) {
+                        if (!emMaos.has(i)) restantes.push(i);
+                    }
+                    baralho = embaralharArray(restantes);
+                }
+
+                function comprarCarta() {
+                    if (baralho.length === 0 && descarte.length > 0) {
+                        baralho = embaralharArray(descarte);
+                        descarte = [];
+                    }
+                    if (baralho.length > 0) {
+                        return baralho.shift();
+                    }
+                    return null;
+                }
+
+                jogadoresKeys.forEach(key => {
+                    const maoAtual = normalizarArray(data.jogadores[key].cartas);
+                    while (maoAtual.length < tamanhoMao) {
+                        const novaCarta = comprarCarta();
+                        if (novaCarta === null) break;
+                        maoAtual.push(novaCarta);
+                    }
+
+                    updates[`jogadores/${key}/isNarrador`] = (key === novoNarradorKey);
+                    updates[`jogadores/${key}/escolhaRodada`] = null;
+                    updates[`jogadores/${key}/votouEm`] = "";
+                    updates[`jogadores/${key}/cartas`] = maoAtual;
+                });
+
+                updates["baralho"] = baralho;
+                updates["descarte"] = descarte;
+                updates["rodada"] = (data.rodada || 1) + 1;
+                updates["status"] = "ESCOLHA_NARRADOR";
+                updates["narrador_atual"] = novoNarradorKey;
+                updates["frase_rodada"] = "";
+                updates["mesa"] = null;
+                updates["ordem_mesa"] = null;
+                updates["resultados_rodada"] = null;
+                updates["jogo_encerrado"] = null;
+                updates["vencedores"] = null;
+                updates["vencedor"] = null;
+
+                await db.ref("dixit").update(updates);
+                document.getElementById("modal-pontuacao").style.display = "none";
+            } catch (err) {
+                console.error("Erro ao iniciar próxima rodada:", err);
+                await db.ref("dixit/status").set("PONTUACAO").catch(() => {});
+                mostrarToast("Erro ao iniciar próxima rodada. Tente novamente.", "erro");
+            } finally {
+                isProcessing = false;
+                btnProxima.disabled = false;
+            }
+        }
+
+        // --- HELPER DE REGRAS ---
+        function abrirModalAjuda() {
+            document.getElementById("modal-help").style.display = "flex";
+        }
+
+        function fecharModalAjuda() {
+            document.getElementById("modal-help").style.display = "none";
+        }
+
+        function clicarForaAjuda(event) {
+            if (event.target === document.getElementById("modal-help")) {
+                fecharModalAjuda();
+            }
+        }
+
+        function alternarAbaAjuda(aba) {
+            const isRegras = (aba === "regras");
+            document.getElementById("help-content-regras").classList.toggle("hidden", !isRegras);
+            document.getElementById("help-content-pontuacao").classList.toggle("hidden", isRegras);
+            document.getElementById("tab-help-regras").className = "help-tab-btn " + (isRegras ? "help-tab-ativo" : "help-tab-inativo");
+            document.getElementById("tab-help-pontuacao").className = "help-tab-btn " + (!isRegras ? "help-tab-ativo" : "help-tab-inativo");
+        }
+    </script>
+
+</body>
+
+</html>
