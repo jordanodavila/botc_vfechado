@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7 Wonders Duel — Jogo</title>
+  <style>
+    :root {
+      --bg:#12151f; --surface:#1b2030; --surface2:#242b40; --border:#303952; --text:#eef1f7; --muted:#9aa4bd; --gold:#e5b84b;
+      --brown:#6e472c; --grey:#5c6573; --blue:#275d9c; --green:#2c7a52; --yellow:#b08522; --red:#9c3333; --purple:#6b3b8c;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; padding:14px; }
+    .wrap { max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+    .bar { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .badge { padding:4px 10px; border-radius:999px; background:var(--surface2); border:1px solid var(--border); font-size:0.8rem; font-weight:600; }
+    .btn { padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font:inherit; font-weight:600; cursor:pointer; }
+    .btn-primary { background:var(--gold); border-color:var(--gold); color:#151821; }
+    .btn:disabled { opacity:0.4; cursor:not-allowed; }
+    input { padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:#0f131d; color:var(--text); font:inherit; }
+    .layout { display:grid; grid-template-columns:250px 1fr 250px; gap:12px; align-items:start; }
+    .panel { background:var(--surface); border:2px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+    .panel.active { border-color:var(--gold); }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:0.85rem; }
+    .stat { background:var(--surface2); border-radius:6px; padding:6px 8px; display:flex; justify-content:space-between; }
+    .chips { display:flex; flex-wrap:wrap; gap:5px; }
+    .chip { font-size:0.72rem; padding:3px 7px; border-radius:5px; color:#fff; font-weight:600; }
+    .board { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:14px; }
+    .mil { width:100%; max-width:620px; display:grid; grid-template-columns:repeat(19,1fr); gap:2px; }
+    .mil-c { height:14px; border-radius:3px; background:var(--surface2); border:1px solid var(--border); }
+    .mil-c.center { background:#3d4766; }
+    .mil-c.mark { background:#e05d5d; border-color:#fff; transform:scale(1.15); }
+    .pyramid { display:flex; flex-direction:column; gap:8px; align-items:center; width:100%; overflow-x:auto; }
+    .prow { display:flex; gap:8px; justify-content:center; }
+    .tile { width:118px; min-height:74px; border-radius:9px; border:2px solid rgba(255,255,255,0.22); padding:5px; font-size:0.72rem; color:#fff; display:flex; flex-direction:column; justify-content:space-between; gap:3px; overflow:hidden; }
+    .tile-img-wrap { position:relative; width:100%; border-radius:6px; overflow:hidden; background:#0f131d; }
+    .tile-img { width:100%; height:auto; aspect-ratio:2 / 3; object-fit:contain; object-position:top; display:block; }
+    .tile-name-badge { position:absolute; bottom:5px; left:4px; right:4px; background:rgba(242,246,251,0.95); color:#1a2030; font-weight:800; font-size:0.66rem; text-align:center; padding:2px 4px; border-radius:5px; box-shadow:0 2px 6px rgba(0,0,0,0.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:0.01em; }
+    .wonder-img-wrap { position:relative; width:100%; border-radius:5px; overflow:hidden; background:#0f131d; }
+    .wonder-name-badge { position:absolute; bottom:5px; left:50%; transform:translateX(-53%); width:68%; background:rgba(242,246,251,0.95); color:#1a2030; font-weight:800; font-size:0.64rem; text-align:center; padding:2px 6px; border-radius:5px; box-shadow:0 2px 6px rgba(0,0,0,0.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; padding:16px; z-index:100; }
+    .modal { width:100%; max-width:680px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px; max-height:90vh; overflow-y:auto; }
+    .modal-head { display:flex; align-items:center; justify-content:space-between; }
+    .wonder-pick-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; }
+    .wonder-pick-card { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px; }
+    .tile.covered { opacity:0.6; }
+    .tile.empty { visibility:hidden; border:none; }
+    .tile-actions { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+    .tile-actions .btn { padding:3px 6px; font-size:0.68rem; }
+    .color-brown { background:var(--brown); }
+    .color-grey { background:var(--grey); }
+    .color-blue { background:var(--blue); }
+    .color-green { background:var(--green); }
+    .color-yellow { background:var(--yellow); }
+    .color-red { background:var(--red); }
+    .color-purple { background:var(--purple); }
+    .color-hidden { background:#262c3d; border-style:dashed; }
+    .hidden { display:none !important; }
+    @media (max-width:900px) { .layout { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="connectBar" class="bar">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <strong>7 Wonders Duel</strong>
+        <input id="roomInput" maxlength="6" placeholder="Código da sala" style="width:130px;" />
+        <button id="loadBtn" class="btn btn-primary">Carregar Sala</button>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <span style="font-size:0.8rem; color:var(--muted);">Modo:</span>
+        <button class="btn roleBtn" data-role="tv">TV</button>
+        <button class="btn roleBtn" data-role="p1">P1</button>
+        <button class="btn roleBtn" data-role="p2">P2</button>
+      </div>
+    </div>
+
+    <div id="infoBar" class="bar hidden">
+      <div>Sala: <strong id="roomLabel" style="color:var(--gold);">----</strong> | <span id="eraLabel" class="badge">Era 1</span> <span id="turnLabel" class="badge">Turno 1</span></div>
+      <div id="turnMsg" style="font-weight:700;"></div>
+      <div id="roleBadge" class="badge">TV</div>
+    </div>
+
+    <div id="progressBar" class="bar hidden" style="justify-content:flex-start;">
+      <strong>Escolha uma ficha de progresso:</strong>
+      <div id="progressBtns" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+    </div>
+
+    <div id="gameArea" class="layout hidden">
+      <aside id="p1Panel" class="panel"></aside>
+      <section class="board">
+        <div style="width:100%; max-width:620px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); margin-bottom:4px;">
+            <span>P2 (-9)</span><span id="milLabel">Militar: 0</span><span>P1 (+9)</span>
+          </div>
+          <div id="milTrack" class="mil"></div>
+        </div>
+        <div id="tokenList" class="chips"></div>
+        <div id="pyramid" class="pyramid"></div>
+      </section>
+      <aside id="p2Panel" class="panel"></aside>
+    </div>
+  </div>
+
+  <div id="wonderModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Escolha qual maravilha construir</h3>
+        <button id="closeWonderModal" class="btn">Fechar</button>
+      </div>
+      <div id="wonderPickGrid" class="wonder-pick-grid"></div>
+    </div>
+  </div>
+
+  <div id="victoryModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:480px;text-align:center;">
+      <div style="font-size:2.6rem;">🏆</div>
+      <h2 id="victoryTitle" style="color:var(--gold);font-size:1.5rem;">Fim de Jogo!</h2>
+      <p id="victoryReason" style="color:var(--muted);font-size:0.95rem;"></p>
+      <div id="victoryScores" class="wonder-pick-grid" style="margin:6px 0;"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <a href="setup.html" class="btn btn-primary" style="text-decoration:none;">Nova Partida</a>
+        <button id="closeVictoryModal" class="btn">Ver Tabuleiro</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxCSYH31D5NjuvtTOpqs4XLUaee2fZ_iU",
+      authDomain: "werewolf-877af.firebaseapp.com",
+      projectId: "werewolf-877af",
+      storageBucket: "werewolf-877af.firebasestorage.app",
+      messagingSenderId: "177329283782",
+      databaseURL: "https://werewolf-877af-default-rtdb.firebaseio.com",
+      appId: "1:177329283782:web:30a6c6cf8732df0f802dc7"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const DB_ROOT = "seven_wonders_duel";
+
+    const CARDS = [{"id":"lumber_yard","name":"Madeireira","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":1}]},{"id":"logging_camp","name":"Acampamento Lenhador","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":1}]},{"id":"clay_pool","name":"Fosso de Argila","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":1}]},{"id":"clay_pit","name":"Poço de Argila","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":1}]},{"id":"quarry","name":"Pedreira","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":1}]},{"id":"stone_pit","name":"Poço de Pedra","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":1}]},{"id":"glassworks","name":"Vidraçaria","era":1,"color":"grey","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"glass","qty":1}]},{"id":"press","name":"Prensa","era":1,"color":"grey","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"papyrus","qty":1}]},{"id":"guard_tower","name":"Torre de Guarda","era":1,"color":"red","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":1}]},{"id":"garrison","name":"Guarnição","era":1,"color":"red","cost":{"resources":{"clay":1}},"chainFrom":null,"chainTo":"sword","effects":[{"type":"shields","value":1}]},{"id":"palisade","name":"Paliçada","era":1,"color":"red","cost":{"coins":2},"chainFrom":null,"chainTo":"tower","effects":[{"type":"shields","value":1}]},{"id":"workshop","name":"Oficina","era":1,"color":"green","cost":{"resources":{"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":1}]},{"id":"apothecary","name":"Boticário","era":1,"color":"green","cost":{"resources":{"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"wheel"},{"type":"vp","value":1}]},{"id":"scriptorium","name":"Scriptorium","era":1,"color":"green","cost":{"coins":2},"chainFrom":null,"chainTo":"book","effects":[{"type":"science","symbol":"quill"}]},{"id":"pharmacist","name":"Farmacêutico","era":1,"color":"green","cost":{"coins":2},"chainFrom":null,"chainTo":"mortar","effects":[{"type":"science","symbol":"mortar"}]},{"id":"theater","name":"Teatro","era":1,"color":"blue","cost":{},"chainFrom":null,"chainTo":"mask","effects":[{"type":"vp","value":3}]},{"id":"altar","name":"Altar","era":1,"color":"blue","cost":{},"chainFrom":null,"chainTo":"moon","effects":[{"type":"vp","value":3}]},{"id":"baths","name":"Termas","era":1,"color":"blue","cost":{"resources":{"stone":1}},"chainFrom":null,"chainTo":"drop","effects":[{"type":"vp","value":3}]},{"id":"tavern","name":"Taberna","era":1,"color":"yellow","cost":{},"chainFrom":null,"chainTo":"vase","effects":[{"type":"coins","value":4}]},{"id":"stone_reserve","name":"Reserva de Pedra","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["stone"]}]},{"id":"clay_reserve","name":"Reserva de Argila","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["clay"]}]},{"id":"wood_reserve","name":"Reserva de Madeira","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["wood"]}]},{"id":"sawmill","name":"Serraria","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":2}]},{"id":"brickyard","name":"Olaria","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":2}]},{"id":"shelf_quarry","name":"Pedreira de Bancada","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":2}]},{"id":"glass_blower","name":"Soprador de Vidro","era":2,"color":"grey","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"glass","qty":1}]},{"id":"drying_room","name":"Secador","era":2,"color":"grey","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"papyrus","qty":1}]},{"id":"walls","name":"Muralhas","era":2,"color":"red","cost":{"resources":{"stone":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"archery_range","name":"Campo de Tiro","era":2,"color":"red","cost":{"resources":{"stone":1,"wood":1,"papyrus":1}},"chainFrom":null,"chainTo":"target","effects":[{"type":"shields","value":2}]},{"id":"barracks","name":"Quartel","era":2,"color":"red","cost":{"coins":3},"chainFrom":"sword","chainTo":null,"effects":[{"type":"shields","value":1}]},{"id":"library","name":"Biblioteca","era":2,"color":"green","cost":{"resources":{"stone":1,"wood":1,"glass":1}},"chainFrom":"book","chainTo":null,"effects":[{"type":"science","symbol":"quill"},{"type":"vp","value":2}]},{"id":"dispensary","name":"Dispensário","era":2,"color":"green","cost":{"resources":{"clay":2,"stone":1}},"chainFrom":"mortar","chainTo":null,"effects":[{"type":"science","symbol":"mortar"},{"type":"vp","value":2}]},{"id":"school","name":"Escola","era":2,"color":"green","cost":{"resources":{"wood":1,"papyrus":2}},"chainFrom":null,"chainTo":"harp","effects":[{"type":"science","symbol":"wheel"},{"type":"vp","value":1}]},{"id":"laboratory","name":"Laboratório","era":2,"color":"green","cost":{"resources":{"wood":1,"glass":2}},"chainFrom":null,"chainTo":"lamp","effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":1}]},{"id":"forum","name":"Fórum","era":2,"color":"yellow","cost":{"coins":3,"resources":{"clay":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce_choice","resources":["glass","papyrus"],"qty":1}]},{"id":"caravansery","name":"Caravançará","era":2,"color":"yellow","cost":{"coins":2,"resources":{"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce_choice","resources":["wood","clay","stone"],"qty":1}]},{"id":"customs_house","name":"Alfândega","era":2,"color":"yellow","cost":{"coins":4},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["glass","papyrus"]}]},{"id":"brewery","name":"Cervejaria","era":2,"color":"yellow","cost":{},"chainFrom":null,"chainTo":"barrel","effects":[{"type":"coins","value":6}]},{"id":"aqueduct","name":"Aqueduto","era":2,"color":"blue","cost":{"resources":{"stone":3}},"chainFrom":"drop","chainTo":null,"effects":[{"type":"vp","value":5}]},{"id":"temple","name":"Templo","era":2,"color":"blue","cost":{"resources":{"wood":1,"papyrus":1}},"chainFrom":"moon","chainTo":"sun","effects":[{"type":"vp","value":4}]},{"id":"statue","name":"Estátua","era":2,"color":"blue","cost":{"resources":{"clay":2}},"chainFrom":"mask","chainTo":"pillar","effects":[{"type":"vp","value":4}]},{"id":"courthouse","name":"Tribunal","era":2,"color":"blue","cost":{"resources":{"wood":2,"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":5}]},{"id":"arsenal","name":"Arsenal","era":3,"color":"red","cost":{"resources":{"clay":3,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":3}]},{"id":"siege_workshop","name":"Oficina de Cerco","era":3,"color":"red","cost":{"resources":{"wood":3,"glass":1}},"chainFrom":"target","chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"fortifications","name":"Fortificações","era":3,"color":"red","cost":{"resources":{"stone":2,"clay":1,"papyrus":1}},"chainFrom":"tower","chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"academy","name":"Academia","era":3,"color":"green","cost":{"resources":{"stone":1,"wood":1,"glass":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":3}]},{"id":"study","name":"Estúdio","era":3,"color":"green","cost":{"resources":{"wood":2,"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":3}]},{"id":"university","name":"Universidade","era":3,"color":"green","cost":{"resources":{"clay":1,"glass":1,"papyrus":1}},"chainFrom":"harp","chainTo":null,"effects":[{"type":"science","symbol":"globe"},{"type":"vp","value":2}]},{"id":"observatory","name":"Observatório","era":3,"color":"green","cost":{"resources":{"stone":1,"papyrus":2}},"chainFrom":"lamp","chainTo":null,"effects":[{"type":"science","symbol":"globe"},{"type":"vp","value":2}]},{"id":"palace","name":"Palácio","era":3,"color":"blue","cost":{"resources":{"clay":1,"stone":1,"wood":1,"glass":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":7}]},{"id":"town_hall","name":"Prefeitura","era":3,"color":"blue","cost":{"resources":{"stone":3,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":7}]},{"id":"pantheon","name":"Panteão","era":3,"color":"blue","cost":{"resources":{"clay":1,"wood":1,"papyrus":2}},"chainFrom":"sun","chainTo":null,"effects":[{"type":"vp","value":6}]},{"id":"gardens","name":"Jardins","era":3,"color":"blue","cost":{"resources":{"clay":2,"wood":2}},"chainFrom":"pillar","chainTo":null,"effects":[{"type":"vp","value":6}]},{"id":"arena","name":"Arena","era":3,"color":"yellow","cost":{"resources":{"clay":1,"stone":1,"wood":1}},"chainFrom":"barrel","chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"wonder_built","value":2},{"type":"vp","value":3}]},{"id":"lighthouse","name":"Farol","era":3,"color":"yellow","cost":{"resources":{"clay":2,"glass":1}},"chainFrom":"vase","chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"yellow","value":1},{"type":"vp","value":3}]},{"id":"builders_guild","name":"Guilda dos Construtores","era":3,"color":"purple","cost":{"resources":{"stone":2,"clay":1,"wood":1,"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp_per","scope":"max","target":"wonder_built","value":2}]},{"id":"moneylenders_guild","name":"Guilda dos Agiotas","era":3,"color":"purple","cost":{"resources":{"stone":2,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp_per","scope":"max","target":"coins_3","value":1}]},{"id":"tacticians_guild","name":"Guilda dos Estrategistas","era":3,"color":"purple","cost":{"resources":{"stone":2,"clay":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"max","target":"red","value":1},{"type":"vp_per","scope":"max","target":"red","value":1}]}];
+    const WONDERS = [{"id":"appian_way","name":"Via Ápia","cost":{"resources":{"stone":2,"clay":2,"papyrus":1}},"effects":[{"type":"coins","value":3},{"type":"opponent_lose_coins","value":3},{"type":"extra_turn"},{"type":"vp","value":3}]},{"id":"circus_maximus","name":"Circo Máximo","cost":{"resources":{"stone":2,"wood":1,"glass":1}},"effects":[{"type":"destroy_opponent_card","color":"grey"},{"type":"shields","value":1},{"type":"vp","value":3}]},{"id":"colossus","name":"Colosso de Rodes","cost":{"resources":{"clay":3,"glass":1}},"effects":[{"type":"shields","value":2},{"type":"vp","value":3}]},{"id":"great_library","name":"Grande Biblioteca","cost":{"resources":{"wood":3,"glass":1,"papyrus":1}},"effects":[{"type":"pick_progress_from_discard","count":1},{"type":"vp","value":4}]},{"id":"great_lighthouse","name":"Grande Farol","cost":{"resources":{"wood":1,"stone":1,"papyrus":2}},"effects":[{"type":"produce_choice","resources":["wood","clay","stone"],"qty":1},{"type":"vp","value":4}]},{"id":"hanging_gardens","name":"Jardins Suspensos","cost":{"resources":{"wood":2,"glass":1,"papyrus":1}},"effects":[{"type":"coins","value":6},{"type":"extra_turn"},{"type":"vp","value":3}]},{"id":"mausoleum","name":"Mausoléu","cost":{"resources":{"clay":2,"glass":2,"papyrus":1}},"effects":[{"type":"build_from_discard","count":1},{"type":"vp","value":2}]},{"id":"piraeus","name":"Pireu","cost":{"resources":{"wood":2,"stone":1,"clay":1}},"effects":[{"type":"produce_choice","resources":["glass","papyrus"],"qty":1},{"type":"extra_turn"},{"type":"vp","value":2}]},{"id":"pyramids","name":"Pirâmides","cost":{"resources":{"stone":3,"papyrus":1}},"effects":[{"type":"vp","value":9}]},{"id":"sphinx","name":"Esfinge","cost":{"resources":{"stone":1,"clay":1,"glass":2}},"effects":[{"type":"extra_turn"},{"type":"vp","value":6}]},{"id":"statue_of_zeus","name":"Estátua de Zeus","cost":{"resources":{"stone":1,"wood":1,"clay":1,"papyrus":2}},"effects":[{"type":"destroy_opponent_card","color":"brown"},{"type":"shields","value":1},{"type":"vp","value":3}]},{"id":"temple_of_artemis","name":"Templo de Ártemis","cost":{"resources":{"wood":1,"stone":1,"glass":1,"papyrus":1}},"effects":[{"type":"coins","value":12},{"type":"extra_turn"}]}];
+    const PROGRESS_TOKENS = [{"id":"agriculture","name":"Agricultura","effects":[{"type":"coins","value":6},{"type":"vp","value":4}]},{"id":"architecture","name":"Arquitetura","effects":[{"type":"wonder_resource_discount","qty":2}]},{"id":"economy","name":"Economia","effects":[{"type":"receive_opponent_trade_coins"}]},{"id":"law","name":"Lei","effects":[{"type":"science","symbol":"scales"}]},{"id":"masonry","name":"Alvenaria","effects":[{"type":"blue_resource_discount","qty":2}]},{"id":"mathematics","name":"Matemática","effects":[{"type":"vp_per","scope":"self","target":"progress_token","value":3}]},{"id":"philosophy","name":"Filosofia","effects":[{"type":"vp","value":7}]},{"id":"strategy","name":"Estratégia","effects":[{"type":"bonus_shield_on_red","value":1}]},{"id":"theology","name":"Teologia","effects":[{"type":"extra_turn_on_all_wonders"}]},{"id":"urbanism","name":"Urbanismo","effects":[{"type":"coins","value":6},{"type":"coins_on_chain","value":4}]}];
+    const cardMap = Object.fromEntries(CARDS.map(c => [c.id, c]));
+    const wonderMap = Object.fromEntries(WONDERS.map(w => [w.id, w]));
+    const tokenMap = Object.fromEntries(PROGRESS_TOKENS.map(t => [t.id, t]));
+
+    function getOpp(pid) { return pid === "p1" ? "p2" : "p1"; }
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+    function buildPyramid(era, cardIds) {
+      const rowSizes = era === 1 ? [2,3,4,5,6] : era === 2 ? [6,5,4,3,2] : [2,3,4,2,4,3,2];
+      const slots = [];
+      let idx = 0;
+      for (let r = 0; r < rowSizes.length; r++) {
+        const size = rowSizes[r];
+        for (let c = 0; c < size; c++) {
+          if (idx >= cardIds.length) break;
+          slots.push({ id: "e"+era+"_r"+r+"_c"+c, row:r, col:c, faceUp:(r%2===0)||r===rowSizes.length-1, coveredBy:[], cardId:cardIds[idx++] });
+        }
+      }
+      const byRow = {};
+      slots.forEach(s => { (byRow[s.row] = byRow[s.row] || []).push(s); });
+      Object.keys(byRow).forEach(k => {
+        const cur = byRow[Number(k)];
+        const next = byRow[Number(k)+1];
+        if (!next) return;
+        const expanding = next.length >= cur.length;
+        cur.forEach(s => {
+          s.coveredBy = expanding
+            ? next.filter(n => n.col === s.col || n.col === s.col + 1).map(b => b.id)
+            : next.filter(n => n.col === s.col - 1 || n.col === s.col).map(b => b.id);
+        });
+      });
+      return slots;
+    }
+    function collectEffects(ps) {
+      const eff = [];
+      (ps.cards || []).forEach(id => { if (cardMap[id]?.effects) eff.push(...cardMap[id].effects); });
+      (ps.wonders || []).forEach(w => { if (w.built && wonderMap[w.wonderId]?.effects) eff.push(...wonderMap[w.wonderId].effects); });
+      (ps.progressTokens || []).forEach(id => { if (tokenMap[id]?.effects) eff.push(...tokenMap[id].effects); });
+      return eff;
+    }
+    function getProduction(ps) {
+      const fixed = { wood:0, clay:0, stone:0, glass:0, papyrus:0 };
+      const choices = [];
+      collectEffects(ps).forEach(e => {
+        if (e.type === "produce" && e.resource in fixed) fixed[e.resource] += (e.qty || 1);
+        if (e.type === "produce_choice" && Array.isArray(e.resources)) {
+          for (let i = 0; i < (e.qty || 1); i++) choices.push(e.resources);
+        }
+      });
+      return { fixed, choices };
+    }
+    function evaluateCost(ps, opp, target) {
+      const cost = target.cost || {};
+      const baseCoins = cost.coins || 0;
+      if (target.chainFrom) {
+        const chains = new Set((ps.cards || []).map(id => cardMap[id]?.chainTo).filter(Boolean));
+        if (chains.has(target.chainFrom)) return { canAfford:true, viaChain:true, tradeCost:0, totalCoins:0 };
+      }
+      const bProd = getProduction(ps);
+      const oProd = getProduction(opp);
+      const disc = Object.assign({}, ps.tradeDiscounts || {});
+      collectEffects(ps).forEach(e => { if (e.type === "trade_discount") (e.resources || []).forEach(r => disc[r] = true); });
+
+      const missing = {};
+      const unit = {};
+      Object.entries(cost.resources || {}).forEach(([r, need]) => {
+        const def = need - (bProd.fixed[r] || 0);
+        if (def > 0) { missing[r] = def; unit[r] = disc[r] ? 1 : 2 + (oProd.fixed[r] || 0); }
+      });
+
+      let best = Infinity;
+      function bt(i, m) {
+        if (i === bProd.choices.length) {
+          let sum = 0;
+          Object.entries(m).forEach(([r, q]) => { if (q > 0) sum += q * unit[r]; });
+          if (sum < best) best = sum;
+          return;
+        }
+        let used = false;
+        bProd.choices[i].forEach(r => {
+          if ((m[r] || 0) > 0) { used = true; m[r]--; bt(i+1, m); m[r]++; }
+        });
+        if (!used) bt(i+1, m);
+      }
+      bt(0, Object.assign({}, missing));
+      const tradeCost = best === Infinity ? 0 : best;
+      const totalCoins = baseCoins + tradeCost;
+      return { canAfford: (ps.coins || 0) >= totalCoins, viaChain:false, tradeCost, totalCoins };
+    }
+    function sciCounts(ps) {
+      const c = {};
+      collectEffects(ps).forEach(e => { if (e.type === "science" && e.symbol) c[e.symbol] = (c[e.symbol] || 0) + 1; });
+      return c;
+    }
+    function scoreOf(ps) {
+      let s = Math.floor((ps.coins || 0) / 3);
+      collectEffects(ps).forEach(e => { if (e.type === "vp") s += (e.value || 0); });
+      return s;
+    }
+
+    function applyAction(state, type, payload) {
+      const next = JSON.parse(JSON.stringify(state));
+      const pid = next.activePlayer;
+      const oppId = getOpp(pid);
+      const p = next.players[pid];
+      const o = next.players[oppId];
+      p.cards = p.cards || [];
+      p.progressTokens = p.progressTokens || [];
+      next.progressTokens = next.progressTokens || [];
+
+      function reveal(slotId) {
+        const s = next.pyramid.find(x => x.id === slotId);
+        if (s) s.cardId = null;
+        next.pyramid.forEach(x => {
+          if (!x.cardId || !x.coveredBy || !x.coveredBy.length) return;
+          x.coveredBy = x.coveredBy.filter(id => id !== slotId);
+          if (x.coveredBy.length === 0) x.faceUp = true;
+        });
+      }
+      function applyEff(effs) {
+        let extra = false;
+        (effs || []).forEach(e => {
+          if (e.type === "coins") p.coins += (e.value || 0);
+          else if (e.type === "opponent_lose_coins") o.coins = Math.max(0, o.coins - (e.value || 0));
+          else if (e.type === "shields") next.military = Math.max(-9, Math.min(9, next.military + (e.value || 0) * (pid === "p1" ? 1 : -1)));
+          else if (e.type === "trade_discount") { p.tradeDiscounts = p.tradeDiscounts || {}; (e.resources || []).forEach(r => p.tradeDiscounts[r] = true); }
+          else if (e.type === "extra_turn") extra = true;
+          else if (e.type === "science" && sciCounts(p)[e.symbol] === 2 && next.progressTokens.length > 0) next.phase = "pick_progress";
+        });
+        return extra;
+      }
+      function finishTurn(extra) {
+        if (next.military >= 9) { next.phase = "game_over"; next.winner = { playerId:"p1", reason:"militar" }; return; }
+        if (next.military <= -9) { next.phase = "game_over"; next.winner = { playerId:"p2", reason:"militar" }; return; }
+        if (Object.keys(sciCounts(p)).length >= 6) { next.phase = "game_over"; next.winner = { playerId:pid, reason:"científica" }; return; }
+        const left = next.pyramid.some(s => s.cardId);
+        if (!left) {
+          if (next.era < 3) {
+            next.era += 1;
+            const ids = shuffle(CARDS.filter(c => c.era === next.era).map(c => c.id)).slice(0, 20);
+            next.pyramid = buildPyramid(next.era, ids);
+            next.activePlayer = next.military < 0 ? "p1" : "p2";
+            return;
+          }
+          const s1 = scoreOf(next.players.p1), s2 = scoreOf(next.players.p2);
+          next.phase = "game_over";
+          next.winner = s1 > s2 ? { playerId:"p1", reason:"civil ("+s1+"x"+s2+")" } : s2 > s1 ? { playerId:"p2", reason:"civil ("+s2+"x"+s1+")" } : { playerId:"tie", reason:"empate" };
+          return;
+        }
+        next.turn += 1;
+        if (!extra) next.activePlayer = oppId;
+      }
+
+      if (type === "CHOOSE_PROGRESS") {
+        const idx = next.progressTokens.indexOf(payload.tokenId);
+        if (idx === -1) return null;
+        next.progressTokens.splice(idx, 1);
+        p.progressTokens.push(payload.tokenId);
+        next.phase = "draft";
+        const extra = applyEff(tokenMap[payload.tokenId]?.effects);
+        finishTurn(extra);
+        return next;
+      }
+
+      const slot = next.pyramid.find(s => s.id === payload.slotId);
+      if (!slot || !slot.cardId || (slot.coveredBy && slot.coveredBy.length > 0)) return null;
+      const card = cardMap[slot.cardId];
+      if (!card) return null;
+
+      if (type === "BUILD_CARD") {
+        const c = evaluateCost(p, o, card);
+        if (!c.canAfford) return null;
+        p.coins -= c.totalCoins;
+        if (c.tradeCost > 0 && (o.progressTokens || []).includes("economy")) o.coins += c.tradeCost;
+        p.cards.push(card.id);
+        reveal(slot.id);
+        const extra = applyEff(card.effects);
+        if (next.phase !== "pick_progress") finishTurn(extra);
+        return next;
+      }
+      if (type === "DISCARD_CARD") {
+        const yellow = p.cards.filter(id => cardMap[id]?.color === "yellow").length;
+        p.coins += 2 + yellow;
+        next.discardedCards = next.discardedCards || [];
+        next.discardedCards.push(card.id);
+        reveal(slot.id);
+        finishTurn(false);
+        return next;
+      }
+      if (type === "BUILD_WONDER") {
+        const w = (p.wonders || []).find(x => x.wonderId === payload.wonderId && !x.built);
+        if (!w) return null;
+        const def = wonderMap[w.wonderId];
+        const c = evaluateCost(p, o, def);
+        if (!c.canAfford) return null;
+        p.coins -= c.totalCoins;
+        if (c.tradeCost > 0 && (o.progressTokens || []).includes("economy")) o.coins += c.tradeCost;
+        w.built = true;
+        w.builtWithCardId = card.id;
+        reveal(slot.id);
+        const extra = applyEff(def.effects);
+        finishTurn(extra);
+        return next;
+      }
+      return null;
+    }
+
+    const params = new URLSearchParams(location.search);
+    let roomId = (params.get("room") || localStorage.getItem("7w_room") || "").toUpperCase();
+    let role = params.get("role") || localStorage.getItem("7w_role") || "tv";
+    let currentState = null;
+    let playerNames = { p1:"Jogador 1", p2:"Jogador 2" };
+    let unsubRef = null;
+    let victoryModalDismissed = false;
+
+    document.getElementById("roomInput").value = roomId;
+
+    function updateRoleButtons() {
+      document.querySelectorAll(".roleBtn").forEach(b => {
+        b.classList.toggle("btn-primary", b.dataset.role === role);
+      });
+      document.getElementById("roleBadge").textContent = role.toUpperCase();
+    }
+    document.querySelectorAll(".roleBtn").forEach(b => {
+      b.addEventListener("click", () => {
+        role = b.dataset.role;
+        localStorage.setItem("7w_role", role);
+        updateRoleButtons();
+        render();
+      });
+    });
+    updateRoleButtons();
+
+    async function dispatch(type, payload) {
+      if (!currentState || !roomId) return;
+      const next = applyAction(currentState, type, payload);
+      if (!next) return;
+      await db.ref(DB_ROOT + "/rooms/" + roomId + "/state").set(next);
+    }
+
+    const RES_ICON = { wood: "🪵", clay: "🧱", stone: "🪨", glass: "🧪", papyrus: "📜" };
+    const RES_NAME = { wood: "Madeira", clay: "Argila", stone: "Pedra", glass: "Vidro", papyrus: "Papiro" };
+
+    function formatEffects(effects) {
+      if (!effects || !effects.length) return "";
+      return effects.map(e => {
+        if (e.type === "produce") return `${RES_ICON[e.resource] || e.resource}${e.qty || 1}`;
+        if (e.type === "produce_choice") return (e.resources || []).map(r => RES_ICON[r] || r).join("/");
+        if (e.type === "vp") return `🏛${e.value}`;
+        if (e.type === "shields") return `🛡${e.value}`;
+        if (e.type === "coins") return `💰${e.value}`;
+        if (e.type === "science") return `🔬${e.symbol}`;
+        if (e.type === "trade_discount") return `1💰:${(e.resources || []).map(r => RES_ICON[r] || r).join("")}`;
+        if (e.type === "extra_turn") return "➕Turno";
+        if (e.type === "opponent_lose_coins") return `-${e.value}💰 op.`;
+        return e.type;
+      }).join(" ");
+    }
+
+    function formatCostBase(cost) {
+      if (!cost) return "Grátis";
+      const parts = [];
+      if (cost.coins) parts.push(`💰${cost.coins}`);
+      Object.entries(cost.resources || {}).forEach(([r, q]) => {
+        parts.push(`${RES_ICON[r] || r}${q}`);
+      });
+      return parts.length ? parts.join(" ") : "Grátis";
+    }
+
+    function renderPanel(id, pid, ps, isActive) {
+      const el = document.getElementById(id);
+      el.classList.toggle("active", isActive);
+      const prod = getProduction(ps);
+      const prodParts = [];
+      Object.entries(prod.fixed).forEach(([r, q]) => {
+        if (q > 0) prodParts.push(`<span class="chip" style="background:var(--surface2)" title="${RES_NAME[r]}">${RES_ICON[r]} ${q}</span>`);
+      });
+      prod.choices.forEach(opts => {
+        prodParts.push(`<span class="chip" style="background:var(--surface2)" title="Escolha 1">${opts.map(r => RES_ICON[r] || r).join("/")}</span>`);
+      });
+      const disc = Object.assign({}, ps.tradeDiscounts || {});
+      collectEffects(ps).forEach(e => { if (e.type === "trade_discount") (e.resources || []).forEach(r => disc[r] = true); });
+      Object.entries(disc).forEach(([r, on]) => {
+        if (on) prodParts.push(`<span class="chip" style="background:#5c4a1e" title="Comércio de ${RES_NAME[r]} por 1 moeda">1💰${RES_ICON[r]}</span>`);
+      });
+      const prodHtml = prodParts.length ? prodParts.join("") : `<span style="font-size:0.75rem;color:var(--muted);">Nenhuma ainda</span>`;
+
+      const cardsHtml = (ps.cards || []).map(cid => {
+        const c = cardMap[cid];
+        if (!c) return "";
+        const eff = formatEffects(c.effects);
+        return `<span class="chip color-${c.color}" title="${c.name}: ${eff}">${c.name}${eff ? " · " + eff : ""}</span>`;
+      }).join("");
+      const wondersHtml = (ps.wonders || []).map(w => {
+        const d = wonderMap[w.wonderId];
+        if (!d) return "";
+        const eff = formatEffects(d.effects);
+        const costTxt = formatCostBase(d.cost);
+        const bg = w.built ? "var(--gold);color:#111" : "var(--surface2)";
+        return `<div class="chip" style="width:100%;display:flex;flex-direction:column;gap:4px;padding:6px 8px;background:${bg}">` +
+          `<div class="wonder-img-wrap">` +
+            `<img src="cards/${d.id}.jpg" alt="${d.name}" style="width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;" onerror="this.style.display='none';" />` +
+            `<div class="wonder-name-badge">${w.built ? "✓ " : ""}${d.name}</div>` +
+          `</div>` +
+          `<span style="font-size:0.68rem;opacity:0.9;">Produz: ${eff || "—"}</span>` +
+          `<span style="font-size:0.68rem;opacity:0.85;">${w.built ? "Construída" : "Custo: " + costTxt}</span>` +
+          `</div>`;
+      }).join("");
+      const oppState = currentState.players[getOpp(pid)];
+      const oppProd = getProduction(oppState);
+      const bankHtml = Object.keys(RES_ICON).map(r => {
+        const price = disc[r] ? 1 : 2 + (oppProd.fixed[r] || 0);
+        return `<span class="chip" style="background:${disc[r] ? "#5c4a1e" : "#1f273b"}" title="Preço de compra no banco para ${RES_NAME[r]}">${RES_ICON[r]} ${price}💰</span>`;
+      }).join("");
+
+      el.innerHTML =
+        `<h3>${playerNames[pid] || pid.toUpperCase()}</h3>` +
+        `<div class="stats">` +
+        `<div class="stat"><span>Moedas</span><strong>${ps.coins}</strong></div>` +
+        `<div class="stat"><span>Pontos</span><strong>${scoreOf(ps)}</strong></div>` +
+        `<div class="stat"><span>Cartas</span><strong>${(ps.cards || []).length}</strong></div>` +
+        `<div class="stat"><span>Fichas</span><strong>${(ps.progressTokens || []).length}</strong></div>` +
+        `</div>` +
+        `<div style="font-size:0.75rem;color:var(--muted);">Preço no Banco (2 + op.)</div><div class="chips">${bankHtml}</div>` +
+        `<div style="font-size:0.75rem;color:var(--muted);">Produção e Descontos</div><div class="chips">${prodHtml}</div>` +
+        `<div style="font-size:0.75rem;color:var(--muted);">Maravilhas</div><div class="chips">${wondersHtml}</div>` +
+        `<div style="font-size:0.75rem;color:var(--muted);">Construídas</div><div class="chips">${cardsHtml}</div>`;
+    }
+
+    function render() {
+      if (!currentState) return;
+      document.getElementById("infoBar").classList.remove("hidden");
+      document.getElementById("gameArea").classList.remove("hidden");
+      document.getElementById("roomLabel").textContent = roomId;
+      document.getElementById("eraLabel").textContent = currentState.phase === "game_over" ? "Fim" : "Era " + currentState.era;
+      document.getElementById("turnLabel").textContent = "Turno " + currentState.turn;
+
+      const activeName = playerNames[currentState.activePlayer] || currentState.activePlayer.toUpperCase();
+      if (currentState.phase === "game_over" && currentState.winner) {
+        const wn = currentState.winner.playerId === "tie" ? "Empate" : (playerNames[currentState.winner.playerId] || currentState.winner.playerId);
+        document.getElementById("turnMsg").textContent = "Vencedor: " + wn + " (" + currentState.winner.reason + ")";
+        if (!victoryModalDismissed) showVictoryModal(wn, currentState.winner.reason);
+      } else {
+        victoryModalDismissed = false;
+        document.getElementById("victoryModal").classList.add("hidden");
+        document.getElementById("turnMsg").textContent = "Vez de " + activeName;
+      }
+
+      document.getElementById("milLabel").textContent = "Militar: " + (currentState.military > 0 ? "+" : "") + currentState.military;
+      let milHtml = "";
+      for (let i = -9; i <= 9; i++) {
+        milHtml += `<div class="mil-c${i===0?" center":""}${i===currentState.military?" mark":""}"></div>`;
+      }
+      document.getElementById("milTrack").innerHTML = milHtml;
+
+      document.getElementById("tokenList").innerHTML = (currentState.progressTokens || [])
+        .map(id => `<span class="badge">${tokenMap[id]?.name || id}</span>`).join("");
+
+      const canAct = currentState.phase !== "game_over" && (role === currentState.activePlayer || role === "tv");
+      const pBar = document.getElementById("progressBar");
+      if (currentState.phase === "pick_progress" && canAct) {
+        pBar.classList.remove("hidden");
+        const pBtns = document.getElementById("progressBtns");
+        pBtns.innerHTML = "";
+        (currentState.progressTokens || []).forEach(tid => {
+          const b = document.createElement("button");
+          b.className = "btn btn-primary";
+          b.textContent = tokenMap[tid]?.name || tid;
+          b.onclick = () => dispatch("CHOOSE_PROGRESS", { tokenId: tid });
+          pBtns.appendChild(b);
+        });
+      } else {
+        pBar.classList.add("hidden");
+      }
+
+      renderPanel("p1Panel", "p1", currentState.players.p1, currentState.activePlayer === "p1");
+      renderPanel("p2Panel", "p2", currentState.players.p2, currentState.activePlayer === "p2");
+
+      const byRow = {};
+      (currentState.pyramid || []).forEach(s => { (byRow[s.row] = byRow[s.row] || []).push(s); });
+      const pyrEl = document.getElementById("pyramid");
+      pyrEl.innerHTML = "";
+      const activeP = currentState.players[currentState.activePlayer];
+      const oppP = currentState.players[getOpp(currentState.activePlayer)];
+      const nextWonder = (activeP.wonders || []).find(w => !w.built);
+      const wonderDef = nextWonder ? wonderMap[nextWonder.wonderId] : null;
+      const wonderCost = wonderDef ? evaluateCost(activeP, oppP, wonderDef) : null;
+
+      Object.keys(byRow).map(Number).sort((a,b)=>a-b).forEach(r => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "prow";
+        byRow[r].sort((a,b)=>a.col-b.col).forEach(s => {
+          const tile = document.createElement("div");
+          if (!s.cardId) { tile.className = "tile empty"; rowEl.appendChild(tile); return; }
+          const covered = s.coveredBy && s.coveredBy.length > 0;
+          if (!s.faceUp) {
+            tile.className = "tile color-hidden" + (covered ? " covered" : "");
+            tile.innerHTML =
+              `<img class="tile-img" src="cards/verso_era${currentState.era}.jpg" alt="Verso" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />` +
+              `<div style="display:none;padding:8px 2px;"><strong>Era ${currentState.era}</strong><div>Virada</div></div>`;
+            rowEl.appendChild(tile); return;
+          }
+          const card = cardMap[s.cardId];
+          const cost = evaluateCost(activeP, oppP, card);
+          const effText = formatEffects(card.effects);
+          tile.className = "tile color-" + card.color + (covered ? " covered" : "");
+          tile.title = card.name + (effText ? " — Produz: " + effText : "");
+          tile.innerHTML =
+            `<div class="tile-img-wrap">` +
+              `<img class="tile-img" src="cards/${card.id}.jpg" alt="${card.name}" onerror="this.style.display='none';" />` +
+              `<div class="tile-name-badge">${card.name}</div>` +
+            `</div>` +
+            `<div style="font-size:0.74rem;font-weight:700;opacity:0.95;">Produz: ${effText || "—"}</div>` +
+            `<span style="font-size:0.68rem;opacity:0.9;">Custo: ${cost.viaChain ? "Corrente" : cost.totalCoins + "💰" + (cost.tradeCost > 0 ? " (b:" + cost.tradeCost + ")" : "")}</span>`;
+          if (!covered && canAct && currentState.phase === "draft") {
+            const acts = document.createElement("div");
+            acts.className = "tile-actions";
+            const bBuild = document.createElement("button");
+            bBuild.className = "btn btn-primary";
+            bBuild.textContent = "Comprar";
+            bBuild.disabled = !cost.canAfford;
+            bBuild.onclick = () => dispatch("BUILD_CARD", { slotId: s.id });
+            const bDisc = document.createElement("button");
+            bDisc.className = "btn";
+            bDisc.textContent = "Desc.";
+            bDisc.onclick = () => dispatch("DISCARD_CARD", { slotId: s.id });
+            acts.appendChild(bBuild);
+            acts.appendChild(bDisc);
+            const totalBuiltWonders =
+              (currentState.players.p1.wonders || []).filter(w => w.built).length +
+              (currentState.players.p2.wonders || []).filter(w => w.built).length;
+            const unbuiltWonders = (activeP.wonders || []).filter(w => !w.built);
+            if (totalBuiltWonders < 7 && unbuiltWonders.length > 0) {
+              const anyAffordable = unbuiltWonders.some(w => {
+                const wd = wonderMap[w.wonderId];
+                return wd && evaluateCost(activeP, oppP, wd).canAfford;
+              });
+              const bWon = document.createElement("button");
+              bWon.className = "btn";
+              bWon.textContent = "Marav.";
+              bWon.title = "Escolher qual maravilha construir";
+              bWon.disabled = !anyAffordable;
+              bWon.onclick = () => openWonderModal(s.id);
+              acts.appendChild(bWon);
+            }
+            tile.appendChild(acts);
+          }
+          rowEl.appendChild(tile);
+        });
+        pyrEl.appendChild(rowEl);
+      });
+    }
+
+    function showVictoryModal(winnerName, reason) {
+      const modal = document.getElementById("victoryModal");
+      const title = document.getElementById("victoryTitle");
+      const reasonEl = document.getElementById("victoryReason");
+      const scoresEl = document.getElementById("victoryScores");
+      title.textContent = winnerName === "Empate" ? "Empate!" : winnerName + " venceu!";
+      reasonEl.textContent = "Vitória " + reason;
+      scoresEl.innerHTML = ["p1", "p2"].map(pid => {
+        const ps = currentState.players[pid];
+        const isWinner = currentState.winner?.playerId === pid;
+        const builtW = (ps.wonders || []).filter(w => w.built).length;
+        return `<div class="wonder-pick-card" style="text-align:left;${isWinner ? "border-color:var(--gold);" : ""}">` +
+          `<strong>${isWinner ? "🏆 " : ""}${playerNames[pid] || pid.toUpperCase()}</strong>` +
+          `<div style="font-size:0.85rem;">Pontos: <strong>${scoreOf(ps)}</strong></div>` +
+          `<div style="font-size:0.78rem;color:var(--muted);">Moedas: ${ps.coins} · Cartas: ${(ps.cards || []).length}</div>` +
+          `<div style="font-size:0.78rem;color:var(--muted);">Maravilhas: ${builtW} · Fichas: ${(ps.progressTokens || []).length}</div>` +
+          `</div>`;
+      }).join("");
+      modal.classList.remove("hidden");
+    }
+
+    document.getElementById("closeVictoryModal").addEventListener("click", () => {
+      victoryModalDismissed = true;
+      document.getElementById("victoryModal").classList.add("hidden");
+    });
+    document.getElementById("victoryModal").addEventListener("click", (e) => {
+      if (e.target.id === "victoryModal") {
+        victoryModalDismissed = true;
+        e.target.classList.add("hidden");
+      }
+    });
+
+    function openWonderModal(slotId) {
+      if (!currentState) return;
+      const modal = document.getElementById("wonderModal");
+      const grid = document.getElementById("wonderPickGrid");
+      const activeP = currentState.players[currentState.activePlayer];
+      const oppP = currentState.players[getOpp(currentState.activePlayer)];
+      const unbuilt = (activeP.wonders || []).filter(w => !w.built);
+      grid.innerHTML = "";
+      unbuilt.forEach(w => {
+        const d = wonderMap[w.wonderId];
+        if (!d) return;
+        const c = evaluateCost(activeP, oppP, d);
+        const eff = formatEffects(d.effects);
+        const card = document.createElement("div");
+        card.className = "wonder-pick-card";
+        card.innerHTML =
+          `<div class="wonder-img-wrap">` +
+            `<img src="cards/${d.id}.jpg" alt="${d.name}" style="width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;" onerror="this.style.display='none';" />` +
+            `<div class="wonder-name-badge">${d.name}</div>` +
+          `</div>` +
+          `<div style="font-size:0.75rem;opacity:0.92;">Produz: <strong>${eff || "—"}</strong></div>` +
+          `<div style="font-size:0.73rem;opacity:0.85;">Custo: <strong>${c.totalCoins}💰</strong>${c.tradeCost > 0 ? " (banco " + c.tradeCost + "💰)" : ""}</div>`;
+        const btn = document.createElement("button");
+        btn.className = "btn btn-primary";
+        btn.textContent = c.canAfford ? "Construir esta" : "Moedas insuficientes";
+        btn.disabled = !c.canAfford;
+        btn.onclick = () => {
+          modal.classList.add("hidden");
+          dispatch("BUILD_WONDER", { slotId, wonderId: d.id });
+        };
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+      modal.classList.remove("hidden");
+    }
+
+    document.getElementById("closeWonderModal").addEventListener("click", () => {
+      document.getElementById("wonderModal").classList.add("hidden");
+    });
+    document.getElementById("wonderModal").addEventListener("click", (e) => {
+      if (e.target.id === "wonderModal") e.target.classList.add("hidden");
+    });
+
+    function connect(code) {
+      code = code.trim().toUpperCase();
+      if (!code) return;
+      if (unsubRef) unsubRef.off();
+      roomId = code;
+      localStorage.setItem("7w_room", roomId);
+      unsubRef = db.ref(DB_ROOT + "/rooms/" + roomId);
+      unsubRef.on("value", snap => {
+        const val = snap.val();
+        if (!val || !val.state) {
+          document.getElementById("turnMsg").textContent = "Sala não encontrada!";
+          return;
+        }
+        playerNames = {
+          p1: val.players?.p1?.name || "Jogador 1",
+          p2: val.players?.p2?.name || "Jogador 2"
+        };
+        currentState = val.state;
+        render();
+      });
+    }
+
+    document.getElementById("loadBtn").addEventListener("click", () => {
+      connect(document.getElementById("roomInput").value);
+    });
+    if (roomId) connect(roomId);
+  </script>
+</body>
+</html>

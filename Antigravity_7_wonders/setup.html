@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7 Wonders Duel — Setup da Partida</title>
+  <style>
+    :root { --bg:#12151f; --surface:#1b2030; --surface2:#242b40; --border:#303952; --text:#eef1f7; --muted:#9aa4bd; --gold:#e5b84b; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; padding:24px; }
+    .wrap { max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:14px; }
+    h1 { font-size:1.6rem; }
+    h2 { font-size:1.1rem; color:var(--gold); }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    label { font-size:0.85rem; color:var(--muted); display:flex; flex-direction:column; gap:6px; }
+    input { padding:11px 12px; border-radius:9px; border:1px solid var(--border); background:#0f131d; color:var(--text); font:inherit; }
+    input:focus { outline:none; border-color:var(--gold); }
+    button, a.btn { padding:12px 18px; border-radius:10px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font:inherit; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .btn-primary { background:var(--gold); border-color:var(--gold); color:#151821; }
+    .btn-primary:hover { background:#f0c965; }
+    .status { font-size:0.9rem; color:var(--muted); min-height:20px; }
+    .status.ok { color:#8ee5b6; }
+    .status.err { color:#f3a1a1; }
+    .links { display:flex; flex-wrap:wrap; gap:10px; }
+    .qr-box { background:#fff; padding:10px; border-radius:12px; display:inline-flex; }
+    .qr-box img { width:190px; height:190px; }
+    .hidden { display:none !important; }
+    @media (max-width:600px) { .grid2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>7 Wonders Duel — Setup da Partida</h1>
+      <p style="color:var(--muted); font-size:0.95rem;">Cria uma nova partida no Firebase RTDB (nó isolado <code>seven_wonders_duel/</code>). Funciona direto por <code>file://</code> sem servidor local.</p>
+      <div class="grid2">
+        <label>Código da sala
+          <input id="roomCode" maxlength="6" placeholder="Ex.: K7P2" />
+        </label>
+        <label style="justify-content:flex-end;">
+          <button type="button" id="randCodeBtn">Gerar código aleatório</button>
+        </label>
+      </div>
+      <div class="grid2">
+        <label>Nome Jogador 1
+          <input id="p1Name" maxlength="20" value="Jogador 1" />
+        </label>
+        <label>Nome Jogador 2
+          <input id="p2Name" maxlength="20" value="Jogador 2" />
+        </label>
+      </div>
+      <button id="createBtn" class="btn-primary">Criar Partida no Firebase</button>
+      <div id="status" class="status"></div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <h2>Partida criada!</h2>
+      <p>Sala: <strong id="createdRoom" style="color:var(--gold); font-size:1.2rem; letter-spacing:0.1em;"></strong></p>
+      <div class="links">
+        <a id="openTvLink" class="btn btn-primary" href="#">Abrir TV (game.html)</a>
+        <a id="openP1Link" class="btn" href="#">Abrir como Jogador 1</a>
+        <a id="openP2Link" class="btn" href="#">Abrir como Jogador 2</a>
+      </div>
+      <div>
+        <p style="color:var(--muted); font-size:0.85rem; margin-bottom:8px;">QR Code para entrar no jogo:</p>
+        <div class="qr-box"><img id="qrImg" alt="QR Code" /></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxCSYH31D5NjuvtTOpqs4XLUaee2fZ_iU",
+      authDomain: "werewolf-877af.firebaseapp.com",
+      projectId: "werewolf-877af",
+      storageBucket: "werewolf-877af.firebasestorage.app",
+      messagingSenderId: "177329283782",
+      databaseURL: "https://werewolf-877af-default-rtdb.firebaseio.com",
+      appId: "1:177329283782:web:30a6c6cf8732df0f802dc7"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const DB_ROOT = "seven_wonders_duel";
+
+    const CARDS = [{"id":"lumber_yard","name":"Madeireira","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":1}]},{"id":"logging_camp","name":"Acampamento Lenhador","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":1}]},{"id":"clay_pool","name":"Fosso de Argila","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":1}]},{"id":"clay_pit","name":"Poço de Argila","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":1}]},{"id":"quarry","name":"Pedreira","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":1}]},{"id":"stone_pit","name":"Poço de Pedra","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":1}]},{"id":"glassworks","name":"Vidraçaria","era":1,"color":"grey","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"glass","qty":1}]},{"id":"press","name":"Prensa","era":1,"color":"grey","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"papyrus","qty":1}]},{"id":"guard_tower","name":"Torre de Guarda","era":1,"color":"red","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":1}]},{"id":"garrison","name":"Guarnição","era":1,"color":"red","cost":{"resources":{"clay":1}},"chainFrom":null,"chainTo":"sword","effects":[{"type":"shields","value":1}]},{"id":"palisade","name":"Paliçada","era":1,"color":"red","cost":{"coins":2},"chainFrom":null,"chainTo":"tower","effects":[{"type":"shields","value":1}]},{"id":"workshop","name":"Oficina","era":1,"color":"green","cost":{"resources":{"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":1}]},{"id":"apothecary","name":"Boticário","era":1,"color":"green","cost":{"resources":{"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"wheel"},{"type":"vp","value":1}]},{"id":"scriptorium","name":"Scriptorium","era":1,"color":"green","cost":{"coins":2},"chainFrom":null,"chainTo":"book","effects":[{"type":"science","symbol":"quill"}]},{"id":"pharmacist","name":"Farmacêutico","era":1,"color":"green","cost":{"coins":2},"chainFrom":null,"chainTo":"mortar","effects":[{"type":"science","symbol":"mortar"}]},{"id":"theater","name":"Teatro","era":1,"color":"blue","cost":{},"chainFrom":null,"chainTo":"mask","effects":[{"type":"vp","value":3}]},{"id":"altar","name":"Altar","era":1,"color":"blue","cost":{},"chainFrom":null,"chainTo":"moon","effects":[{"type":"vp","value":3}]},{"id":"baths","name":"Termas","era":1,"color":"blue","cost":{"resources":{"stone":1}},"chainFrom":null,"chainTo":"drop","effects":[{"type":"vp","value":3}]},{"id":"tavern","name":"Taberna","era":1,"color":"yellow","cost":{},"chainFrom":null,"chainTo":"vase","effects":[{"type":"coins","value":4}]},{"id":"stone_reserve","name":"Reserva de Pedra","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["stone"]}]},{"id":"clay_reserve","name":"Reserva de Argila","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["clay"]}]},{"id":"wood_reserve","name":"Reserva de Madeira","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["wood"]}]},{"id":"sawmill","name":"Serraria","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":2}]},{"id":"brickyard","name":"Olaria","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":2}]},{"id":"shelf_quarry","name":"Pedreira de Bancada","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":2}]},{"id":"glass_blower","name":"Soprador de Vidro","era":2,"color":"grey","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"glass","qty":1}]},{"id":"drying_room","name":"Secador","era":2,"color":"grey","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"papyrus","qty":1}]},{"id":"walls","name":"Muralhas","era":2,"color":"red","cost":{"resources":{"stone":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"archery_range","name":"Campo de Tiro","era":2,"color":"red","cost":{"resources":{"stone":1,"wood":1,"papyrus":1}},"chainFrom":null,"chainTo":"target","effects":[{"type":"shields","value":2}]},{"id":"barracks","name":"Quartel","era":2,"color":"red","cost":{"coins":3},"chainFrom":"sword","chainTo":null,"effects":[{"type":"shields","value":1}]},{"id":"library","name":"Biblioteca","era":2,"color":"green","cost":{"resources":{"stone":1,"wood":1,"glass":1}},"chainFrom":"book","chainTo":null,"effects":[{"type":"science","symbol":"quill"},{"type":"vp","value":2}]},{"id":"dispensary","name":"Dispensário","era":2,"color":"green","cost":{"resources":{"clay":2,"stone":1}},"chainFrom":"mortar","chainTo":null,"effects":[{"type":"science","symbol":"mortar"},{"type":"vp","value":2}]},{"id":"school","name":"Escola","era":2,"color":"green","cost":{"resources":{"wood":1,"papyrus":2}},"chainFrom":null,"chainTo":"harp","effects":[{"type":"science","symbol":"wheel"},{"type":"vp","value":1}]},{"id":"laboratory","name":"Laboratório","era":2,"color":"green","cost":{"resources":{"wood":1,"glass":2}},"chainFrom":null,"chainTo":"lamp","effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":1}]},{"id":"forum","name":"Fórum","era":2,"color":"yellow","cost":{"coins":3,"resources":{"clay":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce_choice","resources":["glass","papyrus"],"qty":1}]},{"id":"caravansery","name":"Caravançará","era":2,"color":"yellow","cost":{"coins":2,"resources":{"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce_choice","resources":["wood","clay","stone"],"qty":1}]},{"id":"customs_house","name":"Alfândega","era":2,"color":"yellow","cost":{"coins":4},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["glass","papyrus"]}]},{"id":"brewery","name":"Cervejaria","era":2,"color":"yellow","cost":{},"chainFrom":null,"chainTo":"barrel","effects":[{"type":"coins","value":6}]},{"id":"aqueduct","name":"Aqueduto","era":2,"color":"blue","cost":{"resources":{"stone":3}},"chainFrom":"drop","chainTo":null,"effects":[{"type":"vp","value":5}]},{"id":"temple","name":"Templo","era":2,"color":"blue","cost":{"resources":{"wood":1,"papyrus":1}},"chainFrom":"moon","chainTo":"sun","effects":[{"type":"vp","value":4}]},{"id":"statue","name":"Estátua","era":2,"color":"blue","cost":{"resources":{"clay":2}},"chainFrom":"mask","chainTo":"pillar","effects":[{"type":"vp","value":4}]},{"id":"courthouse","name":"Tribunal","era":2,"color":"blue","cost":{"resources":{"wood":2,"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":5}]},{"id":"arsenal","name":"Arsenal","era":3,"color":"red","cost":{"resources":{"clay":3,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":3}]},{"id":"siege_workshop","name":"Oficina de Cerco","era":3,"color":"red","cost":{"resources":{"wood":3,"glass":1}},"chainFrom":"target","chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"fortifications","name":"Fortificações","era":3,"color":"red","cost":{"resources":{"stone":2,"clay":1,"papyrus":1}},"chainFrom":"tower","chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"academy","name":"Academia","era":3,"color":"green","cost":{"resources":{"stone":1,"wood":1,"glass":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":3}]},{"id":"study","name":"Estúdio","era":3,"color":"green","cost":{"resources":{"wood":2,"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":3}]},{"id":"university","name":"Universidade","era":3,"color":"green","cost":{"resources":{"clay":1,"glass":1,"papyrus":1}},"chainFrom":"harp","chainTo":null,"effects":[{"type":"science","symbol":"globe"},{"type":"vp","value":2}]},{"id":"observatory","name":"Observatório","era":3,"color":"green","cost":{"resources":{"stone":1,"papyrus":2}},"chainFrom":"lamp","chainTo":null,"effects":[{"type":"science","symbol":"globe"},{"type":"vp","value":2}]},{"id":"palace","name":"Palácio","era":3,"color":"blue","cost":{"resources":{"clay":1,"stone":1,"wood":1,"glass":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":7}]},{"id":"town_hall","name":"Prefeitura","era":3,"color":"blue","cost":{"resources":{"stone":3,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":7}]},{"id":"pantheon","name":"Panteão","era":3,"color":"blue","cost":{"resources":{"clay":1,"wood":1,"papyrus":2}},"chainFrom":"sun","chainTo":null,"effects":[{"type":"vp","value":6}]},{"id":"gardens","name":"Jardins","era":3,"color":"blue","cost":{"resources":{"clay":2,"wood":2}},"chainFrom":"pillar","chainTo":null,"effects":[{"type":"vp","value":6}]},{"id":"arena","name":"Arena","era":3,"color":"yellow","cost":{"resources":{"clay":1,"stone":1,"wood":1}},"chainFrom":"barrel","chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"wonder_built","value":2},{"type":"vp","value":3}]},{"id":"lighthouse","name":"Farol","era":3,"color":"yellow","cost":{"resources":{"clay":2,"glass":1}},"chainFrom":"vase","chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"yellow","value":1},{"type":"vp","value":3}]},{"id":"builders_guild","name":"Guilda dos Construtores","era":3,"color":"purple","cost":{"resources":{"stone":2,"clay":1,"wood":1,"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp_per","scope":"max","target":"wonder_built","value":2}]},{"id":"moneylenders_guild","name":"Guilda dos Agiotas","era":3,"color":"purple","cost":{"resources":{"stone":2,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp_per","scope":"max","target":"coins_3","value":1}]},{"id":"tacticians_guild","name":"Guilda dos Estrategistas","era":3,"color":"purple","cost":{"resources":{"stone":2,"clay":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"max","target":"red","value":1},{"type":"vp_per","scope":"max","target":"red","value":1}]}];
+    const WONDERS = [{"id":"appian_way","name":"Via Ápia","cost":{"resources":{"stone":2,"clay":2,"papyrus":1}},"effects":[{"type":"coins","value":3},{"type":"opponent_lose_coins","value":3},{"type":"extra_turn"},{"type":"vp","value":3}]},{"id":"circus_maximus","name":"Circo Máximo","cost":{"resources":{"stone":2,"wood":1,"glass":1}},"effects":[{"type":"destroy_opponent_card","color":"grey"},{"type":"shields","value":1},{"type":"vp","value":3}]},{"id":"colossus","name":"Colosso de Rodes","cost":{"resources":{"clay":3,"glass":1}},"effects":[{"type":"shields","value":2},{"type":"vp","value":3}]},{"id":"great_library","name":"Grande Biblioteca","cost":{"resources":{"wood":3,"glass":1,"papyrus":1}},"effects":[{"type":"pick_progress_from_discard","count":1},{"type":"vp","value":4}]},{"id":"great_lighthouse","name":"Grande Farol","cost":{"resources":{"wood":1,"stone":1,"papyrus":2}},"effects":[{"type":"produce_choice","resources":["wood","clay","stone"],"qty":1},{"type":"vp","value":4}]},{"id":"hanging_gardens","name":"Jardins Suspensos","cost":{"resources":{"wood":2,"glass":1,"papyrus":1}},"effects":[{"type":"coins","value":6},{"type":"extra_turn"},{"type":"vp","value":3}]},{"id":"mausoleum","name":"Mausoléu","cost":{"resources":{"clay":2,"glass":2,"papyrus":1}},"effects":[{"type":"build_from_discard","count":1},{"type":"vp","value":2}]},{"id":"piraeus","name":"Pireu","cost":{"resources":{"wood":2,"stone":1,"clay":1}},"effects":[{"type":"produce_choice","resources":["glass","papyrus"],"qty":1},{"type":"extra_turn"},{"type":"vp","value":2}]},{"id":"pyramids","name":"Pirâmides","cost":{"resources":{"stone":3,"papyrus":1}},"effects":[{"type":"vp","value":9}]},{"id":"sphinx","name":"Esfinge","cost":{"resources":{"stone":1,"clay":1,"glass":2}},"effects":[{"type":"extra_turn"},{"type":"vp","value":6}]},{"id":"statue_of_zeus","name":"Estátua de Zeus","cost":{"resources":{"stone":1,"wood":1,"clay":1,"papyrus":2}},"effects":[{"type":"destroy_opponent_card","color":"brown"},{"type":"shields","value":1},{"type":"vp","value":3}]},{"id":"temple_of_artemis","name":"Templo de Ártemis","cost":{"resources":{"wood":1,"stone":1,"glass":1,"papyrus":1}},"effects":[{"type":"coins","value":12},{"type":"extra_turn"}]}];
+    const PROGRESS_TOKENS = [{"id":"agriculture","name":"Agricultura","effects":[{"type":"coins","value":6},{"type":"vp","value":4}]},{"id":"architecture","name":"Arquitetura","effects":[{"type":"wonder_resource_discount","qty":2}]},{"id":"economy","name":"Economia","effects":[{"type":"receive_opponent_trade_coins"}]},{"id":"law","name":"Lei","effects":[{"type":"science","symbol":"scales"}]},{"id":"masonry","name":"Alvenaria","effects":[{"type":"blue_resource_discount","qty":2}]},{"id":"mathematics","name":"Matemática","effects":[{"type":"vp_per","scope":"self","target":"progress_token","value":3}]},{"id":"philosophy","name":"Filosofia","effects":[{"type":"vp","value":7}]},{"id":"strategy","name":"Estratégia","effects":[{"type":"bonus_shield_on_red","value":1}]},{"id":"theology","name":"Teologia","effects":[{"type":"extra_turn_on_all_wonders"}]},{"id":"urbanism","name":"Urbanismo","effects":[{"type":"coins","value":6},{"type":"coins_on_chain","value":4}]}];
+
+    function randomCode(len = 4) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function buildPyramid(era, cardIds) {
+      const rowSizes = era === 1 ? [2,3,4,5,6] : era === 2 ? [6,5,4,3,2] : [2,3,4,2,4,3,2];
+      const slots = [];
+      let idx = 0;
+      for (let r = 0; r < rowSizes.length; r++) {
+        const size = rowSizes[r];
+        for (let c = 0; c < size; c++) {
+          if (idx >= cardIds.length) break;
+          const isLast = r === rowSizes.length - 1;
+          slots.push({
+            id: "e" + era + "_r" + r + "_c" + c,
+            row: r, col: c,
+            faceUp: (r % 2 === 0) || isLast,
+            coveredBy: [],
+            cardId: cardIds[idx++]
+          });
+        }
+      }
+      const byRow = {};
+      slots.forEach(s => { (byRow[s.row] = byRow[s.row] || []).push(s); });
+      Object.keys(byRow).forEach(k => {
+        const r = Number(k);
+        const cur = byRow[r];
+        const next = byRow[r + 1];
+        if (!next) return;
+        const expanding = next.length >= cur.length;
+        cur.forEach(s => {
+          s.coveredBy = expanding
+            ? next.filter(n => n.col === s.col || n.col === s.col + 1).map(b => b.id)
+            : next.filter(n => n.col === s.col - 1 || n.col === s.col).map(b => b.id);
+        });
+      });
+      return slots;
+    }
+
+    function makePlayer(wonderIds) {
+      return {
+        coins: 7,
+        cards: [],
+        wonders: wonderIds.map(id => ({ wonderId: id, built: false, builtWithCardId: null })),
+        progressTokens: [],
+        tradeDiscounts: { wood:false, clay:false, stone:false, glass:false, papyrus:false }
+      };
+    }
+
+    const roomInput = document.getElementById("roomCode");
+    const statusEl = document.getElementById("status");
+    roomInput.value = randomCode(4);
+
+    document.getElementById("randCodeBtn").addEventListener("click", () => {
+      roomInput.value = randomCode(4);
+    });
+
+    document.getElementById("createBtn").addEventListener("click", async () => {
+      const code = roomInput.value.trim().toUpperCase();
+      const p1Name = document.getElementById("p1Name").value.trim() || "Jogador 1";
+      const p2Name = document.getElementById("p2Name").value.trim() || "Jogador 2";
+      if (!code) {
+        statusEl.textContent = "Informe um código de sala.";
+        statusEl.className = "status err";
+        return;
+      }
+
+      statusEl.textContent = "Criando partida no Firebase...";
+      statusEl.className = "status";
+
+      const wonderPool = shuffle(WONDERS.map(w => w.id));
+      const tokenPool = shuffle(PROGRESS_TOKENS.map(p => p.id)).slice(0, 5);
+      const era1Cards = shuffle(CARDS.filter(c => c.era === 1).map(c => c.id)).slice(0, 20);
+
+      const initialState = {
+        era: 1,
+        turn: 1,
+        activePlayer: "p1",
+        phase: "draft",
+        military: 0,
+        players: {
+          p1: makePlayer(wonderPool.slice(0, 4)),
+          p2: makePlayer(wonderPool.slice(4, 8))
+        },
+        pyramid: buildPyramid(1, era1Cards),
+        progressTokens: tokenPool,
+        discardedCards: [],
+        winner: null
+      };
+
+      const payload = {
+        meta: { status: "playing", createdAt: Date.now(), version: 1 },
+        players: {
+          p1: { name: p1Name },
+          p2: { name: p2Name }
+        },
+        state: initialState
+      };
+
+      try {
+        await db.ref(DB_ROOT + "/rooms/" + code).set(payload);
+        statusEl.textContent = "Partida salva com sucesso no Firebase!";
+        statusEl.className = "status ok";
+
+        document.getElementById("createdRoom").textContent = code;
+        const base = location.href.replace(/[^/]*$/, "");
+        document.getElementById("openTvLink").href = "game.html?room=" + encodeURIComponent(code) + "&role=tv";
+        document.getElementById("openP1Link").href = "game.html?room=" + encodeURIComponent(code) + "&role=p1";
+        document.getElementById("openP2Link").href = "game.html?room=" + encodeURIComponent(code) + "&role=p2";
+        const joinUrl = base + "game.html?room=" + encodeURIComponent(code);
+        document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(joinUrl);
+        document.getElementById("resultCard").classList.remove("hidden");
+      } catch (err) {
+        statusEl.textContent = "Erro ao salvar: " + err.message;
+        statusEl.className = "status err";
+      }
+    });
+  </script>
+</body>
+</html>
