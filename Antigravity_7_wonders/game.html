@@ -36,6 +36,9 @@
     .tile-img-wrap { position:relative; width:100%; border-radius:6px; overflow:hidden; background:#0f131d; }
     .tile-img { width:100%; height:auto; aspect-ratio:2 / 3; object-fit:contain; object-position:top; display:block; }
     .tile-name-badge { position:absolute; bottom:5px; left:4px; right:4px; background:rgba(242,246,251,0.95); color:#1a2030; font-weight:800; font-size:0.66rem; text-align:center; padding:2px 4px; border-radius:5px; box-shadow:0 2px 6px rgba(0,0,0,0.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:0.01em; }
+    .tile-help-btn { position:absolute; top:4px; right:4px; width:18px; height:18px; border-radius:999px; border:1px solid rgba(255,255,255,0.45); background:rgba(15,19,29,0.82); color:#fff; font-size:0.68rem; font-weight:800; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; z-index:2; }
+    .tile-help-btn:hover { background:var(--gold); color:#151821; border-color:var(--gold); }
+    .tile-img-wrap { cursor:pointer; }
     .wonder-img-wrap { position:relative; width:100%; border-radius:5px; overflow:hidden; background:#0f131d; }
     .wonder-name-badge { position:absolute; bottom:5px; left:50%; transform:translateX(-53%); width:68%; background:rgba(242,246,251,0.95); color:#1a2030; font-weight:800; font-size:0.64rem; text-align:center; padding:2px 6px; border-radius:5px; box-shadow:0 2px 6px rgba(0,0,0,0.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; padding:16px; z-index:100; }
@@ -139,6 +142,40 @@
     </div>
   </div>
 
+  <div id="cardHelpModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="cardHelpTitle" style="margin-bottom:2px;"></h3>
+          <div id="cardHelpMeta" style="font-size:0.8rem;color:var(--muted);"></div>
+        </div>
+        <button id="closeCardHelpModal" class="btn">Fechar</button>
+      </div>
+      <div id="cardHelpBody" style="display:flex;flex-direction:column;gap:8px;font-size:0.92rem;line-height:1.45;"></div>
+    </div>
+  </div>
+
+  <div id="wonderBuiltPop" class="modal-backdrop hidden" style="z-index:120;cursor:pointer;">
+    <div class="modal" style="max-width:420px;text-align:center;border-color:var(--gold);">
+      <div style="font-size:0.85rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--gold);font-weight:800;">Maravilha Construída!</div>
+      <img id="wonderBuiltImg" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:#0f131d;" onerror="this.style.display='none';" />
+      <h2 id="wonderBuiltTitle" style="font-size:1.35rem;"></h2>
+      <p id="wonderBuiltMeta" style="color:var(--muted);font-size:0.92rem;"></p>
+    </div>
+  </div>
+
+  <div id="progressModal" class="modal-backdrop hidden" style="z-index:115;">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:var(--gold);">Escolha uma ficha de progresso</h3>
+          <div id="progressModalMeta" style="font-size:0.82rem;color:var(--muted);"></div>
+        </div>
+      </div>
+      <div id="progressModalGrid" class="wonder-pick-grid"></div>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-database-compat.js"></script>
   <script>
@@ -185,14 +222,23 @@
       const byRow = {};
       slots.forEach(s => { (byRow[s.row] = byRow[s.row] || []).push(s); });
       Object.keys(byRow).forEach(k => {
-        const cur = byRow[Number(k)];
-        const next = byRow[Number(k)+1];
+        const r = Number(k);
+        const cur = byRow[r];
+        const next = byRow[r + 1];
         if (!next) return;
         const expanding = next.length >= cur.length;
         cur.forEach(s => {
-          s.coveredBy = expanding
-            ? next.filter(n => n.col === s.col || n.col === s.col + 1).map(b => b.id)
-            : next.filter(n => n.col === s.col - 1 || n.col === s.col).map(b => b.id);
+          if (era === 3 && r === 2) {
+            const targetCol = s.col < 2 ? 0 : 1;
+            s.coveredBy = next.filter(n => n.col === targetCol).map(b => b.id);
+          } else if (era === 3 && r === 3) {
+            const cStart = s.col === 0 ? 0 : 2;
+            s.coveredBy = next.filter(n => n.col === cStart || n.col === cStart + 1).map(b => b.id);
+          } else {
+            s.coveredBy = expanding
+              ? next.filter(n => n.col === s.col || n.col === s.col + 1).map(b => b.id)
+              : next.filter(n => n.col === s.col - 1 || n.col === s.col).map(b => b.id);
+          }
         });
       });
       return slots;
@@ -378,6 +424,8 @@
     let playerNames = { p1:"Jogador 1", p2:"Jogador 2" };
     let unsubRef = null;
     let victoryModalDismissed = false;
+    const collapsedWonders = { p1: false, p2: false };
+    window.toggleWonders = (pid) => { collapsedWonders[pid] = !collapsedWonders[pid]; render(); };
 
     document.getElementById("roomInput").value = roomId;
 
@@ -431,9 +479,113 @@
         if (e.type === "trade_discount") return `1${ICON.coin}:${(e.resources || []).map(r => RES_ICON[r] || r).join("")}`;
         if (e.type === "extra_turn") return "+Turno";
         if (e.type === "opponent_lose_coins") return `-${e.value}${ICON.coin} op.`;
+        if (e.type === "wonder_resource_discount") return `-${e.qty} rec. Marav.`;
+        if (e.type === "blue_resource_discount") return `-${e.qty} rec. Azul`;
+        if (e.type === "receive_opponent_trade_coins") return `Recebe banco op.`;
+        if (e.type === "bonus_shield_on_red") return `+${e.value}${ICON.shield} por verm.`;
+        if (e.type === "extra_turn_on_all_wonders") return `+Turno todas Marav.`;
+        if (e.type === "coins_on_chain") return `+${e.value}${ICON.coin} por corrente`;
+        if (e.type === "coins_per") return `${ICON.coin}+${e.value}/${e.target === "wonder_built" ? "marav." : e.target}`;
+        if (e.type === "vp_per") return `${ICON.vp}+${e.value}/${e.target === "progress_token" ? "ficha" : (e.target === "wonder_built" ? "marav." : e.target)}`;
         return e.type;
       }).join(" ");
     }
+
+    const RES_LABEL = {
+      wood: "Madeira",
+      clay: "Argila",
+      stone: "Pedra",
+      glass: "Vidro",
+      papyrus: "Papiro"
+    };
+
+    const COLOR_LABEL = {
+      brown: "Marrom (Matéria-prima)",
+      grey: "Cinza (Manufatura)",
+      blue: "Azul (Civil)",
+      green: "Verde (Ciência)",
+      yellow: "Amarela (Comércio)",
+      red: "Vermelha (Militar)",
+      purple: "Roxa (Guilda)"
+    };
+
+    const TARGET_LABEL = {
+      red: "carta vermelha (militar)",
+      yellow: "carta amarela (comércio)",
+      blue: "carta azul (civil)",
+      green: "carta verde (ciência)",
+      brown: "carta marrom",
+      grey: "carta cinza",
+      wonder_built: "maravilha construída",
+      coins_3: "conjunto de 3 moedas",
+      progress_token: "ficha de progresso"
+    };
+
+    function describeEffect(e) {
+      if (!e) return "";
+      const qty = e.qty || 1;
+      const val = e.value || 1;
+      if (e.type === "produce") {
+        const res = RES_LABEL[e.resource] || e.resource;
+        return `Produz ${qty} ${res}.`;
+      }
+      if (e.type === "produce_choice") {
+        const list = (e.resources || []).map(r => RES_LABEL[r] || r).join(" ou ");
+        return `Produz ${qty} recurso à escolha: ${list}.`;
+      }
+      if (e.type === "vp") {
+        return `Concede ${val} ${val === 1 ? "ponto de vitória (PV)" : "pontos de vitória (PV)"}.`;
+      }
+      if (e.type === "shields") {
+        return `Concede ${val} ${val === 1 ? "escudo militar" : "escudos militares"}.`;
+      }
+      if (e.type === "coins") {
+        return `Ganha ${val} ${val === 1 ? "moeda" : "moedas"}.`;
+      }
+      if (e.type === "science") {
+        return `Concede o símbolo científico "${e.symbol}".`;
+      }
+      if (e.type === "trade_discount") {
+        const list = (e.resources || []).map(r => RES_LABEL[r] || r).join(", ");
+        return `Permite comprar ${list} por apenas 1 moeda no comércio.`;
+      }
+      if (e.type === "coins_per") {
+        const target = TARGET_LABEL[e.target] || e.target;
+        const scope = e.scope === "max"
+          ? "do jogador que tiver mais"
+          : (e.scope === "self" ? "que você tiver" : "dos dois jogadores");
+        return `Ganha ${val} ${val === 1 ? "moeda" : "moedas"} por cada ${target} ${scope}.`;
+      }
+      if (e.type === "vp_per") {
+        const target = TARGET_LABEL[e.target] || e.target;
+        const scope = e.scope === "max"
+          ? "do jogador que tiver mais"
+          : (e.scope === "self" ? "que você tiver" : "dos dois jogadores");
+        return `Ganha ${val} ${val === 1 ? "PV" : "PV"} por cada ${target} ${scope}.`;
+      }
+      return e.type;
+    }
+
+    function openCardHelpModal(card) {
+      if (!card) return;
+      document.getElementById("cardHelpTitle").textContent = card.name;
+      const colorText = COLOR_LABEL[card.color] || card.color;
+      document.getElementById("cardHelpMeta").textContent = `Era ${card.era} · ${colorText}`;
+      const body = document.getElementById("cardHelpBody");
+      const costText = formatCostBase(card.cost);
+      const descList = (card.effects || []).map(e => `<li>${describeEffect(e)}</li>`).join("");
+      body.innerHTML =
+        `<div><strong>Custo base:</strong> ${costText}</div>` +
+        `<div><strong>Efeitos:</strong><ul style="margin:6px 0 0 18px;display:flex;flex-direction:column;gap:4px;">${descList || "<li>Sem efeito.</li>"}</ul></div>`;
+      document.getElementById("cardHelpModal").classList.remove("hidden");
+    }
+
+    document.getElementById("closeCardHelpModal").addEventListener("click", () => {
+      document.getElementById("cardHelpModal").classList.add("hidden");
+    });
+    document.getElementById("cardHelpModal").addEventListener("click", (e) => {
+      if (e.target.id === "cardHelpModal") e.target.classList.add("hidden");
+    });
 
     function formatCostBase(cost) {
       if (!cost) return "Grátis";
@@ -491,6 +643,20 @@
         return `<span class="chip" style="background:${disc[r] ? "#5c4a1e" : "#1f273b"}" title="Preço de compra no banco para ${RES_NAME[r]}">${RES_ICON[r]} ${price}${ICON.coin}</span>`;
       }).join("");
 
+      const sci = sciCounts(ps);
+      const sciKeys = Object.keys(sci);
+      const sciHtml = sciKeys.length
+        ? sciKeys.map(sym => `<span class="chip" style="background:#1e4d37">${ICON.science} ${sym}${sci[sym] > 1 ? " ×" + sci[sym] : ""}</span>`).join("")
+        : `<span style="font-size:0.75rem;color:var(--muted);">Nenhum símbolo</span>`;
+
+      const ownedTokensHtml = (ps.progressTokens || []).length
+        ? (ps.progressTokens || []).map(tid => {
+            const t = tokenMap[tid];
+            const eff = t ? formatEffects(t.effects) : "";
+            return `<span class="chip" style="background:#2f3c5a">${t ? t.name : tid}${eff ? " · " + eff : ""}</span>`;
+          }).join("")
+        : "";
+
       el.innerHTML =
         `<h3>${playerNames[pid] || pid.toUpperCase()}</h3>` +
         `<div class="stats">` +
@@ -501,7 +667,13 @@
         `</div>` +
         `<div style="font-size:0.75rem;color:var(--muted);">Preço no Banco (2 + op.)</div><div class="chips">${bankHtml}</div>` +
         `<div style="font-size:0.75rem;color:var(--muted);">Produção e Descontos</div><div class="chips">${prodHtml}</div>` +
-        `<div style="font-size:0.75rem;color:var(--muted);">Maravilhas</div><div class="chips">${wondersHtml}</div>` +
+        `<div style="font-size:0.75rem;color:var(--muted);">Ciência (${sciKeys.length}/6)</div><div class="chips">${sciHtml}</div>` +
+        (ownedTokensHtml ? `<div style="font-size:0.75rem;color:var(--muted);">Fichas de Progresso</div><div class="chips">${ownedTokensHtml}</div>` : "") +
+        `<div style="display:flex;align-items:center;justify-content:space-between;font-size:0.75rem;color:var(--muted);">` +
+          `<span>Maravilhas (${(ps.wonders || []).filter(w => w.built).length}/${(ps.wonders || []).length})</span>` +
+          `<button type="button" class="btn" style="padding:2px 6px;font-size:0.65rem;" onclick="toggleWonders('${pid}')">${collapsedWonders[pid] ? "▸ Mostrar" : "▾ Ocultar"}</button>` +
+        `</div>` +
+        `<div class="chips${collapsedWonders[pid] ? " hidden" : ""}">${wondersHtml}</div>` +
         `<div style="font-size:0.75rem;color:var(--muted);">Construídas</div><div class="chips">${cardsHtml}</div>`;
     }
 
@@ -532,23 +704,51 @@
       document.getElementById("milTrack").innerHTML = milHtml;
 
       document.getElementById("tokenList").innerHTML = (currentState.progressTokens || [])
-        .map(id => `<span class="badge">${tokenMap[id]?.name || id}</span>`).join("");
+        .map(id => {
+          const t = tokenMap[id];
+          const eff = t ? formatEffects(t.effects) : "";
+          return `<span class="badge" title="${t ? t.name : id}">${t ? t.name : id}${eff ? " · " + eff : ""}</span>`;
+        }).join("");
 
       const canAct = currentState.phase !== "game_over" && (role === currentState.activePlayer || role === "tv");
       const pBar = document.getElementById("progressBar");
+      const pModal = document.getElementById("progressModal");
       if (currentState.phase === "pick_progress" && canAct) {
         pBar.classList.remove("hidden");
         const pBtns = document.getElementById("progressBtns");
+        const pGrid = document.getElementById("progressModalGrid");
+        const activeName = playerNames[currentState.activePlayer] || currentState.activePlayer.toUpperCase();
+        document.getElementById("progressModalMeta").textContent = `Vez de ${activeName} escolher uma ficha.`;
         pBtns.innerHTML = "";
+        pGrid.innerHTML = "";
         (currentState.progressTokens || []).forEach(tid => {
+          const t = tokenMap[tid];
+          const eff = t ? formatEffects(t.effects) : "";
           const b = document.createElement("button");
           b.className = "btn btn-primary";
-          b.textContent = tokenMap[tid]?.name || tid;
+          b.innerHTML = `<strong>${t ? t.name : tid}</strong>${eff ? " · " + eff : ""}`;
           b.onclick = () => dispatch("CHOOSE_PROGRESS", { tokenId: tid });
           pBtns.appendChild(b);
+
+          const cardEl = document.createElement("div");
+          cardEl.className = "wonder-pick-card";
+          cardEl.innerHTML =
+            `<strong>${t ? t.name : tid}</strong>` +
+            `<div style="font-size:0.82rem;color:var(--muted);">${eff || "Sem efeito."}</div>`;
+          const pickBtn = document.createElement("button");
+          pickBtn.className = "btn btn-primary";
+          pickBtn.textContent = "Escolher";
+          pickBtn.onclick = () => {
+            pModal.classList.add("hidden");
+            dispatch("CHOOSE_PROGRESS", { tokenId: tid });
+          };
+          cardEl.appendChild(pickBtn);
+          pGrid.appendChild(cardEl);
         });
+        pModal.classList.remove("hidden");
       } else {
         pBar.classList.add("hidden");
+        pModal.classList.add("hidden");
       }
 
       renderPanel("p1Panel", "p1", currentState.players.p1, currentState.activePlayer === "p1");
@@ -585,11 +785,19 @@
           tile.title = card.name + (effText ? " — Produz: " + effText : "");
           tile.innerHTML =
             `<div class="tile-img-wrap">` +
+              `<button type="button" class="tile-help-btn" title="Ver efeito da carta">?</button>` +
               `<img class="tile-img" src="cards/${card.id}.jpg" alt="${card.name}" onerror="this.style.display='none';" />` +
               `<div class="tile-name-badge">${card.name}</div>` +
             `</div>` +
             `<div style="font-size:0.74rem;font-weight:700;opacity:0.95;">Produz: ${effText || "—"}</div>` +
             `<span style="font-size:0.68rem;opacity:0.9;">Custo: ${cost.viaChain ? "Corrente" : cost.totalCoins + ICON.coin + (cost.tradeCost > 0 ? " (b:" + cost.tradeCost + ")" : "")}</span>`;
+          const imgWrap = tile.querySelector(".tile-img-wrap");
+          if (imgWrap) {
+            imgWrap.onclick = (e) => {
+              e.stopPropagation();
+              openCardHelpModal(card);
+            };
+          }
           if (!covered && canAct && currentState.phase === "draft") {
             const acts = document.createElement("div");
             acts.className = "tile-actions";
@@ -704,11 +912,38 @@
       if (e.target.id === "wonderModal") e.target.classList.add("hidden");
     });
 
+    let prevBuiltWonders = null;
+    let wonderPopTimer = null;
+
+    function showWonderBuiltPop(playerName, wonder) {
+      const modal = document.getElementById("wonderBuiltPop");
+      const img = document.getElementById("wonderBuiltImg");
+      img.style.display = "block";
+      img.src = `wonders/${wonder.id}.jpg`;
+      img.alt = wonder.name;
+      document.getElementById("wonderBuiltTitle").textContent = wonder.name;
+      const effText = formatEffects(wonder.effects);
+      document.getElementById("wonderBuiltMeta").textContent =
+        `${playerName} construiu esta maravilha` + (effText ? ` (${effText})` : "");
+      modal.classList.remove("hidden");
+      if (wonderPopTimer) clearTimeout(wonderPopTimer);
+      wonderPopTimer = setTimeout(() => {
+        modal.classList.add("hidden");
+        wonderPopTimer = null;
+      }, 5000);
+    }
+
+    document.getElementById("wonderBuiltPop").addEventListener("click", () => {
+      document.getElementById("wonderBuiltPop").classList.add("hidden");
+      if (wonderPopTimer) { clearTimeout(wonderPopTimer); wonderPopTimer = null; }
+    });
+
     function connect(code) {
       code = code.trim().toUpperCase();
       if (!code) return;
       if (unsubRef) unsubRef.off();
       roomId = code;
+      prevBuiltWonders = null;
       localStorage.setItem("7w_room", roomId);
       unsubRef = db.ref(DB_ROOT + "/rooms/" + roomId);
       unsubRef.on("value", snap => {
@@ -721,8 +956,26 @@
           p1: val.players?.p1?.name || "Jogador 1",
           p2: val.players?.p2?.name || "Jogador 2"
         };
+        const builtNow = new Set();
+        let newlyBuilt = null;
+        ["p1", "p2"].forEach(pid => {
+          const list = (val.state.players?.[pid]?.wonders) || [];
+          list.forEach(w => {
+            if (w.built) {
+              const key = `${pid}:${w.wonderId}`;
+              builtNow.add(key);
+              if (prevBuiltWonders !== null && !prevBuiltWonders.has(key)) {
+                newlyBuilt = { pid, wonder: wonderMap[w.wonderId] };
+              }
+            }
+          });
+        });
+        prevBuiltWonders = builtNow;
         currentState = val.state;
         render();
+        if (newlyBuilt && newlyBuilt.wonder) {
+          showWonderBuiltPop(playerNames[newlyBuilt.pid] || newlyBuilt.pid.toUpperCase(), newlyBuilt.wonder);
+        }
       });
     }
 
