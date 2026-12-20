@@ -404,7 +404,19 @@
       await db.ref(DB_ROOT + "/rooms/" + roomId + "/state").set(next);
     }
 
-    const RES_ICON = { wood: "🪵", clay: "🧱", stone: "🪨", glass: "🧪", papyrus: "📜" };
+    const SVG_WRAP = (inner, label) => `<svg viewBox="0 0 16 16" width="13" height="13" aria-label="${label}" style="vertical-align:-2px;display:inline-block;">${inner}</svg>`;
+    const ICON = {
+      wood: SVG_WRAP('<rect x="2" y="5" width="12" height="6" rx="2" fill="#8b5a2b"/><circle cx="3.5" cy="8" r="2.2" fill="#c9975c"/><line x1="6" y1="6.5" x2="12" y2="6.5" stroke="#5a3616" stroke-width="1"/>', "Madeira"),
+      clay: SVG_WRAP('<rect x="1.5" y="4" width="6" height="4" rx="0.8" fill="#c85a32"/><rect x="8.5" y="4" width="6" height="4" rx="0.8" fill="#d96b43"/><rect x="4" y="9" width="8" height="4" rx="0.8" fill="#b34a24"/>', "Argila"),
+      stone: SVG_WRAP('<polygon points="2,11 4,5 9,3 14,6 13,12 6,13" fill="#9aa4b2" stroke="#5e6875" stroke-width="1"/><polygon points="4,5 9,3 11,7 6,8" fill="#cfd6df" opacity="0.6"/>', "Pedra"),
+      glass: SVG_WRAP('<path d="M6 2h4v2l3 8a2 2 0 0 1-1.9 2.6H4.9A2 2 0 0 1 3 12l3-8V2z" fill="#5cc8ff" stroke="#1f7ea8" stroke-width="1"/><path d="M5.2 9.5h5.6l1 2.8H4.2z" fill="#b8ecff" opacity="0.8"/>', "Vidro"),
+      papyrus: SVG_WRAP('<rect x="3" y="2" width="10" height="12" rx="1.5" fill="#e8cfa0" stroke="#9e7f47" stroke-width="1"/><line x1="5" y1="5.5" x2="11" y2="5.5" stroke="#9e7f47" stroke-width="1"/><line x1="5" y1="8" x2="11" y2="8" stroke="#9e7f47" stroke-width="1"/><line x1="5" y1="10.5" x2="9" y2="10.5" stroke="#9e7f47" stroke-width="1"/>', "Papiro"),
+      coin: SVG_WRAP('<circle cx="8" cy="8" r="6.5" fill="#f0c24b" stroke="#9e7412" stroke-width="1.2"/><text x="8" y="11" text-anchor="middle" font-size="8" font-weight="800" fill="#5c3e00">$</text>', "Moeda"),
+      vp: SVG_WRAP('<path d="M2 13h12M3 13V7l5-4 5 4v6" fill="none" stroke="#8fd19e" stroke-width="1.6" stroke-linecap="round"/><rect x="6.5" y="8.5" width="3" height="4.5" fill="#8fd19e"/>', "PV"),
+      shield: SVG_WRAP('<path d="M8 1.8l5.5 2v4.3c0 3.3-2.3 5.5-5.5 6.4-3.2-.9-5.5-3.1-5.5-6.4V3.8L8 1.8z" fill="#e05d5d" stroke="#fff" stroke-width="0.9"/>', "Escudo"),
+      science: SVG_WRAP('<circle cx="8" cy="8" r="5.5" fill="none" stroke="#6ee7b7" stroke-width="1.5"/><circle cx="8" cy="8" r="2" fill="#6ee7b7"/><line x1="8" y1="1.5" x2="8" y2="4.5" stroke="#6ee7b7" stroke-width="1.2"/>', "Ciência")
+    };
+    const RES_ICON = { wood: ICON.wood, clay: ICON.clay, stone: ICON.stone, glass: ICON.glass, papyrus: ICON.papyrus };
     const RES_NAME = { wood: "Madeira", clay: "Argila", stone: "Pedra", glass: "Vidro", papyrus: "Papiro" };
 
     function formatEffects(effects) {
@@ -412,13 +424,13 @@
       return effects.map(e => {
         if (e.type === "produce") return `${RES_ICON[e.resource] || e.resource}${e.qty || 1}`;
         if (e.type === "produce_choice") return (e.resources || []).map(r => RES_ICON[r] || r).join("/");
-        if (e.type === "vp") return `🏛${e.value}`;
-        if (e.type === "shields") return `🛡${e.value}`;
-        if (e.type === "coins") return `💰${e.value}`;
-        if (e.type === "science") return `🔬${e.symbol}`;
-        if (e.type === "trade_discount") return `1💰:${(e.resources || []).map(r => RES_ICON[r] || r).join("")}`;
-        if (e.type === "extra_turn") return "➕Turno";
-        if (e.type === "opponent_lose_coins") return `-${e.value}💰 op.`;
+        if (e.type === "vp") return `${ICON.vp}${e.value}`;
+        if (e.type === "shields") return `${ICON.shield}${e.value}`;
+        if (e.type === "coins") return `${ICON.coin}${e.value}`;
+        if (e.type === "science") return `${ICON.science}${e.symbol}`;
+        if (e.type === "trade_discount") return `1${ICON.coin}:${(e.resources || []).map(r => RES_ICON[r] || r).join("")}`;
+        if (e.type === "extra_turn") return "+Turno";
+        if (e.type === "opponent_lose_coins") return `-${e.value}${ICON.coin} op.`;
         return e.type;
       }).join(" ");
     }
@@ -426,7 +438,7 @@
     function formatCostBase(cost) {
       if (!cost) return "Grátis";
       const parts = [];
-      if (cost.coins) parts.push(`💰${cost.coins}`);
+      if (cost.coins) parts.push(`${ICON.coin}${cost.coins}`);
       Object.entries(cost.resources || {}).forEach(([r, q]) => {
         parts.push(`${RES_ICON[r] || r}${q}`);
       });
@@ -447,7 +459,7 @@
       const disc = Object.assign({}, ps.tradeDiscounts || {});
       collectEffects(ps).forEach(e => { if (e.type === "trade_discount") (e.resources || []).forEach(r => disc[r] = true); });
       Object.entries(disc).forEach(([r, on]) => {
-        if (on) prodParts.push(`<span class="chip" style="background:#5c4a1e" title="Comércio de ${RES_NAME[r]} por 1 moeda">1💰${RES_ICON[r]}</span>`);
+        if (on) prodParts.push(`<span class="chip" style="background:#5c4a1e" title="Comércio de ${RES_NAME[r]} por 1 moeda">1${ICON.coin}${RES_ICON[r]}</span>`);
       });
       const prodHtml = prodParts.length ? prodParts.join("") : `<span style="font-size:0.75rem;color:var(--muted);">Nenhuma ainda</span>`;
 
@@ -476,7 +488,7 @@
       const oppProd = getProduction(oppState);
       const bankHtml = Object.keys(RES_ICON).map(r => {
         const price = disc[r] ? 1 : 2 + (oppProd.fixed[r] || 0);
-        return `<span class="chip" style="background:${disc[r] ? "#5c4a1e" : "#1f273b"}" title="Preço de compra no banco para ${RES_NAME[r]}">${RES_ICON[r]} ${price}💰</span>`;
+        return `<span class="chip" style="background:${disc[r] ? "#5c4a1e" : "#1f273b"}" title="Preço de compra no banco para ${RES_NAME[r]}">${RES_ICON[r]} ${price}${ICON.coin}</span>`;
       }).join("");
 
       el.innerHTML =
@@ -577,7 +589,7 @@
               `<div class="tile-name-badge">${card.name}</div>` +
             `</div>` +
             `<div style="font-size:0.74rem;font-weight:700;opacity:0.95;">Produz: ${effText || "—"}</div>` +
-            `<span style="font-size:0.68rem;opacity:0.9;">Custo: ${cost.viaChain ? "Corrente" : cost.totalCoins + "💰" + (cost.tradeCost > 0 ? " (b:" + cost.tradeCost + ")" : "")}</span>`;
+            `<span style="font-size:0.68rem;opacity:0.9;">Custo: ${cost.viaChain ? "Corrente" : cost.totalCoins + ICON.coin + (cost.tradeCost > 0 ? " (b:" + cost.tradeCost + ")" : "")}</span>`;
           if (!covered && canAct && currentState.phase === "draft") {
             const acts = document.createElement("div");
             acts.className = "tile-actions";
@@ -670,7 +682,7 @@
             `<div class="wonder-name-badge">${d.name}</div>` +
           `</div>` +
           `<div style="font-size:0.75rem;opacity:0.92;">Produz: <strong>${eff || "—"}</strong></div>` +
-          `<div style="font-size:0.73rem;opacity:0.85;">Custo: <strong>${c.totalCoins}💰</strong>${c.tradeCost > 0 ? " (banco " + c.tradeCost + "💰)" : ""}</div>`;
+          `<div style="font-size:0.73rem;opacity:0.85;">Custo: <strong>${c.totalCoins}${ICON.coin}</strong>${c.tradeCost > 0 ? " (banco " + c.tradeCost + ICON.coin + ")" : ""}</div>`;
         const btn = document.createElement("button");
         btn.className = "btn btn-primary";
         btn.textContent = c.canAfford ? "Construir esta" : "Moedas insuficientes";
