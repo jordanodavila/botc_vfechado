@@ -132,9 +132,17 @@
         if (!next) return;
         const expanding = next.length >= cur.length;
         cur.forEach(s => {
-          s.coveredBy = expanding
-            ? next.filter(n => n.col === s.col || n.col === s.col + 1).map(b => b.id)
-            : next.filter(n => n.col === s.col - 1 || n.col === s.col).map(b => b.id);
+          if (era === 3 && r === 2) {
+            const targetCol = s.col < 2 ? 0 : 1;
+            s.coveredBy = next.filter(n => n.col === targetCol).map(b => b.id);
+          } else if (era === 3 && r === 3) {
+            const cStart = s.col === 0 ? 0 : 2;
+            s.coveredBy = next.filter(n => n.col === cStart || n.col === cStart + 1).map(b => b.id);
+          } else {
+            s.coveredBy = expanding
+              ? next.filter(n => n.col === s.col || n.col === s.col + 1).map(b => b.id)
+              : next.filter(n => n.col === s.col - 1 || n.col === s.col).map(b => b.id);
+          }
         });
       });
       return slots;
