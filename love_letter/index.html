@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Love Letter — Mobile</title>
+  <style>
+    :root {
+      --bg: #12151f;
+      --surface: #1b2030;
+      --surface2: #242b40;
+      --border: #303952;
+      --text: #eef1f7;
+      --muted: #9aa4bd;
+      --gold: #e5b84b;
+      --gold-dim: rgba(229, 184, 75, 0.16);
+      --danger: #d9534f;
+      --ok: #3ca374;
+      --shield: #4e8df5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { display: flex; justify-content: center; overflow-x: hidden; }
+    .app { width: 100%; max-width: 520px; min-height: 100dvh; display: flex; flex-direction: column; padding: 10px 10px 14px; gap: 10px; }
+
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn-primary { background: var(--gold); border-color: var(--gold); color: #151821; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f131d;
+      color: var(--text);
+      font: inherit;
+      font-size: 1rem;
+    }
+    input:focus { outline: 2px solid var(--gold); border-color: transparent; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-gold { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .badge-shield { background: rgba(78, 141, 245, 0.18); border-color: var(--shield); color: #8cb6ff; }
+    .badge-dead { background: rgba(217, 83, 79, 0.18); border-color: var(--danger); color: #ff8f8b; }
+    .hidden { display: none !important; }
+
+    /* Lobby */
+    .lobby-wrap { display: flex; flex-direction: column; gap: 12px; margin: auto 0; padding: 6px 0; }
+    .lobby-hero {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      height: 170px;
+      background: #0f131d;
+    }
+    .lobby-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; opacity: 0.55; }
+    .lobby-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(18,21,31,0.96), rgba(18,21,31,0.2));
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+    .lobby-hero-overlay h1 { font-size: 1.7rem; color: var(--gold); letter-spacing: 0.02em; }
+    .lobby-hero-overlay p { font-size: 0.85rem; color: var(--muted); }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+    .player-list { display: flex; flex-direction: column; gap: 6px; }
+    .player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--surface2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .err-msg { color: #ff8f8b; font-size: 0.84rem; min-height: 1.1em; }
+
+    /* Game Layout */
+    #gameScreen { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+    }
+    .turn-banner {
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .turn-banner.my-turn {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .opponents { display: flex; flex-direction: column; gap: 6px; }
+    .opp-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .opp-card.active { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(229,184,75,0.25); }
+    .opp-card.eliminated { opacity: 0.55; }
+    .opp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .opp-name { font-weight: 800; font-size: 0.94rem; display: flex; align-items: center; gap: 6px; }
+    .discard-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .mini-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .face-up-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .log-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      max-height: 92px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .log-box .latest { color: var(--text); font-weight: 600; }
+
+    /* Player Hand Area (bottom) */
+    .hand-area {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .my-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .hand-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .hand-cards.single { grid-template-columns: 1fr; max-width: 240px; width: 100%; margin: 0 auto; }
+    .play-card {
+      position: relative;
+      border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.22);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #0f131d;
+      text-align: center;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .play-card:active:not(:disabled) { transform: translateY(-2px) scale(0.98); }
+    .play-card.playable { border-color: var(--gold); }
+    .play-card.locked { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.45); }
+    .play-card-img {
+      width: 100%;
+      aspect-ratio: 240 / 336;
+      object-fit: cover;
+      display: block;
+    }
+    .card-cta {
+      padding: 7px 6px;
+      background: rgba(15,19,29,0.92);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--gold);
+    }
+    .play-card.locked .card-cta { color: var(--muted); }
+    .ref-thumb {
+      width: 38px;
+      height: 53px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+    .reveal-card-img {
+      width: 180px;
+      max-width: 100%;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      margin: 0 auto;
+      display: block;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    }
+
+    /* Card colors by value */
+    .c1 { background: linear-gradient(155deg, #6d4c41, #3e2723); }
+    .c2 { background: linear-gradient(155deg, #455a64, #263238); }
+    .c3 { background: linear-gradient(155deg, #8e44ad, #4a235a); }
+    .c4 { background: linear-gradient(155deg, #2e7d32, #1b5e20); }
+    .c5 { background: linear-gradient(155deg, #1565c0, #0d47a1); }
+    .c6 { background: linear-gradient(155deg, #b8860b, #6e4e04); }
+    .c7 { background: linear-gradient(155deg, #ad1457, #6a0b34); }
+    .c8 { background: linear-gradient(155deg, #c62828, #7b1414); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-head h3 { font-size: 1.1rem; color: var(--gold); }
+    .pick-list { display: flex; flex-direction: column; gap: 8px; }
+    .guess-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .ref-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .ref-val {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .reveal-box {
+      padding: 14px;
+      border-radius: 12px;
+      text-align: center;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.3);
+    }
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--surface2);
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .score-row.winner { border-color: var(--gold); background: var(--gold-dim); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LOBBY SCREEN -->
+    <div id="lobbyScreen" class="lobby-wrap">
+      <div class="lobby-hero">
+        <img src="cards/love_letter.jpg" alt="Love Letter" onerror="this.style.display='none';" />
+        <div class="lobby-hero-overlay">
+          <h1>Love Letter</h1>
+          <p>2 a 4 jogadores · Cada celular é uma tela</p>
+        </div>
+      </div>
+
+      <div id="lobbyForm" class="card-box" style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Seu nome</label>
+          <input id="nameInput" maxlength="16" placeholder="Ex: João" />
+        </div>
+        <div>
+          <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Código da sala (para entrar)</label>
+          <input id="roomInput" maxlength="6" placeholder="Ex: A7K2" style="text-transform:uppercase;" />
+        </div>
+        <div class="row">
+          <button id="joinBtn" class="btn">Entrar na Sala</button>
+          <button id="createBtn" class="btn btn-primary">Criar Sala</button>
+        </div>
+        <div id="lobbyErr" class="err-msg"></div>
+      </div>
+
+      <div id="lobbyRoom" class="card-box hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <div style="font-size:0.74rem; color:var(--muted);">Código da sala</div>
+            <div id="lobbyRoomCode" style="font-size:1.5rem; font-weight:900; color:var(--gold); letter-spacing:0.12em;">----</div>
+          </div>
+          <button id="leaveBtn" class="btn btn-sm">Sair</button>
+        </div>
+        <div style="font-size:0.8rem; color:var(--muted);">Jogadores (<span id="lobbyCount">0</span>/4):</div>
+        <div id="lobbyPlayers" class="player-list"></div>
+        <button id="startBtn" class="btn btn-primary hidden">Iniciar Partida</button>
+        <div id="lobbyWaitMsg" style="font-size:0.82rem; color:var(--muted); text-align:center;"></div>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen" class="hidden">
+      <div class="card-box top-bar">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong id="roomLabel" style="color:var(--gold); letter-spacing:0.08em;">----</strong>
+          <span id="roundBadge" class="badge">Rodada 1</span>
+          <span id="deckBadge" class="badge">Baralho: 0</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="helpBtn" class="btn btn-sm">? Cartas</button>
+          <button id="exitGameBtn" class="btn btn-sm">Sair</button>
+        </div>
+      </div>
+
+      <div id="turnBanner" class="turn-banner">Aguardando...</div>
+
+      <div id="faceUpBar" class="card-box face-up-bar hidden">
+        <span>Cartas fora (2 jog.):</span>
+        <div id="faceUpCards" class="discard-row"></div>
+      </div>
+
+      <div id="opponentsArea" class="opponents"></div>
+
+      <div id="logBox" class="log-box"></div>
+
+      <div class="hand-area">
+        <div class="my-status">
+          <span id="myNameLabel">Você</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span id="myTokensBadge" class="badge badge-gold">♥ 0/4</span>
+            <span id="myStateBadge" class="badge hidden"></span>
+          </div>
+        </div>
+        <div id="myDiscardRow" class="discard-row" style="padding:0 4px;"></div>
+        <div id="myHand" class="hand-cards"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TARGET MODAL -->
+  <div id="targetModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="targetTitle">Escolha um alvo</h3>
+        <button id="closeTargetModal" class="btn btn-sm">Cancelar</button>
+      </div>
+      <div id="targetSub" style="font-size:0.84rem; color:var(--muted);"></div>
+      <div id="targetList" class="pick-list"></div>
+    </div>
+  </div>
+
+  <!-- GUESS MODAL (Guard) -->
+  <div id="guessModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="guessTitle">Adivinhe a carta</h3>
+        <button id="closeGuessModal" class="btn btn-sm">Voltar</button>
+      </div>
+      <div id="guessGrid" class="guess-grid"></div>
+    </div>
+  </div>
+
+  <!-- PRIVATE ALERT MODAL (Priest / Baron) -->
+  <div id="privateModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="privateTitle">Segredo</h3>
+      </div>
+      <div id="privateBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <button id="closePrivateModal" class="btn btn-primary">Entendi</button>
+    </div>
+  </div>
+
+  <!-- ROUND / GAME OVER MODAL -->
+  <div id="endModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="endTitle">Fim da Rodada</h3>
+      </div>
+      <div id="endReason" style="font-size:0.88rem; color:var(--muted);"></div>
+      <div id="endReveals" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <div id="endScores" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <button id="nextRoundBtn" class="btn btn-primary hidden">Próxima Rodada</button>
+      <div id="endWaitMsg" style="font-size:0.82rem; color:var(--muted); text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- CARD REFERENCE MODAL -->
+  <div id="helpModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Cartas (16 no baralho)</h3>
+        <button id="closeHelpModal" class="btn btn-sm">Fechar</button>
+      </div>
+      <div id="helpList" style="display:flex; flex-direction:column; gap:6px;"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxCSYH31D5NjuvtTOpqs4XLUaee2fZ_iU",
+      authDomain: "werewolf-877af.firebaseapp.com",
+      projectId: "werewolf-877af",
+      storageBucket: "werewolf-877af.firebasestorage.app",
+      messagingSenderId: "177329283782",
+      databaseURL: "https://werewolf-877af-default-rtdb.firebaseio.com",
+      appId: "1:177329283782:web:30a6c6cf8732df0f802dc7"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const DB_ROOT = "love_letter";
+
+    const CARDS = {
+      1: { val: 1, name: "Guarda", emoji: "🛡️", img: "cards/guarda.jpg", count: 5, desc: "Adivinhe a carta (2–8) de um oponente. Se acertar, ele é eliminado." },
+      2: { val: 2, name: "Padre", emoji: "🙏", img: "cards/padre.jpg", count: 2, desc: "Veja em segredo a carta na mão de um oponente." },
+      3: { val: 3, name: "Barão", emoji: "⚔️", img: "cards/barao.jpg", count: 2, desc: "Compare sua outra carta com a de um oponente. Menor valor é eliminado." },
+      4: { val: 4, name: "Aia", emoji: "✨", img: "cards/aia.jpg", count: 2, desc: "Protegido contra efeitos de outros jogadores até o seu próximo turno." },
+      5: { val: 5, name: "Príncipe", emoji: "🤴", img: "cards/principe.jpg", count: 2, desc: "Escolha um jogador (ou você) para descartar a mão e comprar outra carta." },
+      6: { val: 6, name: "Rei", emoji: "👑", img: "cards/rei.jpg", count: 1, desc: "Troque sua outra carta com a carta na mão de um oponente." },
+      7: { val: 7, name: "Condessa", emoji: "💃", img: "cards/condessa.jpg", count: 1, desc: "Obrigatório descartar se sua outra carta for Rei (6) ou Príncipe (5)." },
+      8: { val: 8, name: "Princesa", emoji: "👸", img: "cards/princesa.jpg", count: 1, desc: "Se você descartar esta carta, é eliminado da rodada imediatamente." }
+    };
+
+    function buildDeck() {
+      const d = [];
+      Object.values(CARDS).forEach(c => {
+        for (let i = 0; i < c.count; i++) d.push(c.val);
+      });
+      for (let i = d.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [d[i], d[j]] = [d[j], d[i]];
+      }
+      return d;
+    }
+
+    function genRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function genPlayerId() {
+      return "p_" + Math.random().toString(36).slice(2, 9);
+    }
+
+    let roomId = localStorage.getItem("ll_room") || "";
+    let myId = localStorage.getItem("ll_playerId") || "";
+    let myName = localStorage.getItem("ll_name") || "";
+    let roomRef = null;
+    let roomData = null;
+    let lastAlertTs = Number(localStorage.getItem("ll_lastAlertTs") || "0");
+    let pendingAction = null;
+
+    if (myName) document.getElementById("nameInput").value = myName;
+    if (roomId) document.getElementById("roomInput").value = roomId;
+
+    function setErr(msg) {
+      document.getElementById("lobbyErr").textContent = msg || "";
+    }
+
+    function targetTokensFor(n) {
+      if (n <= 2) return 7;
+      if (n === 3) return 5;
+      return 4;
+    }
+
+    function initRoundState(playersObj, prevTokens, roundNum, startPlayerId) {
+      const ids = Object.keys(playersObj).sort((a, b) => (playersObj[a].seat || 0) - (playersObj[b].seat || 0));
+      const deck = buildDeck();
+      const burnedCard = deck.pop();
+      const faceUpRemoved = ids.length === 2 ? [deck.pop(), deck.pop(), deck.pop()] : [];
+      const hands = {};
+      const discards = {};
+      const eliminated = {};
+      const protectedMap = {};
+      const tokens = {};
+      ids.forEach(id => {
+        hands[id] = [deck.pop()];
+        discards[id] = [];
+        eliminated[id] = false;
+        protectedMap[id] = false;
+        tokens[id] = (prevTokens && prevTokens[id]) ? prevTokens[id] : 0;
+      });
+      let activeIndex = startPlayerId ? ids.indexOf(startPlayerId) : 0;
+      if (activeIndex < 0) activeIndex = 0;
+      // Active player starts turn by drawing a card
+      const starter = ids[activeIndex];
+      if (deck.length > 0) hands[starter].push(deck.pop());
+
+      return {
+        round: roundNum,
+        targetTokens: targetTokensFor(ids.length),
+        deck,
+        burnedCard,
+        faceUpRemoved,
+        turnOrder: ids,
+        activeIndex,
+        hands,
+        discards,
+        eliminated,
+        protected: protectedMap,
+        tokens,
+        privateAlerts: {},
+        logs: [{ text: `Rodada ${roundNum} iniciada! Vez de ${playersObj[starter].name}.`, ts: Date.now() }],
+        roundWinner: null
+      };
+    }
+
+    function getPlayersSorted() {
+      if (!roomData || !roomData.players) return [];
+      return Object.entries(roomData.players)
+        .map(([id, p]) => ({ id, ...p }))
+        .sort((a, b) => (a.seat || 0) - (b.seat || 0));
+    }
+
+    function connectRoom(code) {
+      code = code.trim().toUpperCase();
+      if (!code) return;
+      if (roomRef) roomRef.off();
+      roomId = code;
+      localStorage.setItem("ll_room", roomId);
+      roomRef = db.ref(`${DB_ROOT}/rooms/${roomId}`);
+      roomRef.on("value", snap => {
+        const val = snap.val();
+        if (!val) {
+          roomData = null;
+          showLobbyForm();
+          setErr("Sala não encontrada.");
+          return;
+        }
+        roomData = val;
+        if (!myId || !val.players || !val.players[myId]) {
+          showLobbyForm();
+          return;
+        }
+        if (val.status === "lobby") {
+          showLobbyRoom();
+        } else {
+          showGameScreen();
+          checkPrivateAlert();
+        }
+      });
+    }
+
+    function showLobbyForm() {
+      document.getElementById("lobbyScreen").classList.remove("hidden");
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("lobbyForm").classList.remove("hidden");
+      document.getElementById("lobbyRoom").classList.add("hidden");
+      document.getElementById("endModal").classList.add("hidden");
+    }
+
+    function showLobbyRoom() {
+      document.getElementById("lobbyScreen").classList.remove("hidden");
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("lobbyForm").classList.add("hidden");
+      document.getElementById("lobbyRoom").classList.remove("hidden");
+      document.getElementById("endModal").classList.add("hidden");
+
+      document.getElementById("lobbyRoomCode").textContent = roomId;
+      const list = getPlayersSorted();
+      document.getElementById("lobbyCount").textContent = list.length;
+      document.getElementById("lobbyPlayers").innerHTML = list.map(p =>
+        `<div class="player-item">` +
+          `<span>${escapeHtml(p.name)}${p.id === myId ? " (você)" : ""}</span>` +
+          `${p.id === roomData.hostId ? `<span class="badge badge-gold">Host</span>` : `<span class="badge">Pronto</span>`}` +
+        `</div>`
+      ).join("");
+
+      const isHost = roomData.hostId === myId;
+      const startBtn = document.getElementById("startBtn");
+      const waitMsg = document.getElementById("lobbyWaitMsg");
+      if (isHost) {
+        startBtn.classList.remove("hidden");
+        startBtn.disabled = list.length < 2 || list.length > 4;
+        waitMsg.textContent = list.length < 2 ? "Aguardando pelo menos 2 jogadores..." : "Todos prontos? Toque em Iniciar Partida.";
+      } else {
+        startBtn.classList.add("hidden");
+        waitMsg.textContent = "Aguardando o host iniciar a partida...";
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function miniCardHtml(val) {
+      const c = CARDS[val];
+      if (!c) return "";
+      return `<span class="mini-card c${c.val}">${c.val} ${c.name}</span>`;
+    }
+
+    function showGameScreen() {
+      const st = roomData.state;
+      if (!st) return;
+      document.getElementById("lobbyScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+
+      const activeId = st.turnOrder[st.activeIndex];
+      const isMyTurn = roomData.status === "playing" && activeId === myId && !st.eliminated[myId];
+      const targetTok = st.targetTokens || 4;
+
+      document.getElementById("roomLabel").textContent = roomId;
+      document.getElementById("roundBadge").textContent = `Rodada ${st.round}`;
+      document.getElementById("deckBadge").textContent = `Baralho: ${(st.deck || []).length}`;
+
+      const banner = document.getElementById("turnBanner");
+      if (roomData.status === "playing") {
+        if (isMyTurn) {
+          banner.className = "turn-banner my-turn";
+          banner.textContent = "É a sua vez! Escolha uma carta para jogar.";
+        } else {
+          banner.className = "turn-banner";
+          banner.textContent = `Vez de ${roomData.players[activeId]?.name || "..."}`;
+        }
+      } else {
+        banner.className = "turn-banner";
+        banner.textContent = roomData.status === "game_over" ? "Fim de Jogo!" : "Fim da Rodada!";
+      }
+
+      // Face-up removed cards (2 players)
+      const faceUpBar = document.getElementById("faceUpBar");
+      const faceUp = st.faceUpRemoved || [];
+      if (faceUp.length > 0) {
+        faceUpBar.classList.remove("hidden");
+        document.getElementById("faceUpCards").innerHTML = faceUp.map(miniCardHtml).join("");
+      } else {
+        faceUpBar.classList.add("hidden");
+      }
+
+      // Opponents
+      const oppArea = document.getElementById("opponentsArea");
+      oppArea.innerHTML = st.turnOrder
+        .filter(id => id !== myId)
+        .map(id => {
+          const name = roomData.players[id]?.name || id;
+          const isAct = roomData.status === "playing" && activeId === id;
+          const isDead = !!(st.eliminated && st.eliminated[id]);
+          const isProt = !!(st.protected && st.protected[id]);
+          const tok = (st.tokens && st.tokens[id]) || 0;
+          const disc = (st.discards && st.discards[id]) || [];
+          return `<div class="opp-card ${isAct ? "active" : ""} ${isDead ? "eliminated" : ""}">` +
+            `<div class="opp-head">` +
+              `<div class="opp-name">${isAct ? "▶ " : ""}${escapeHtml(name)}</div>` +
+              `<div style="display:flex; gap:5px; align-items:center;">` +
+                (isDead ? `<span class="badge badge-dead">💀 Fora</span>` : "") +
+                (!isDead && isProt ? `<span class="badge badge-shield">✨ Aia</span>` : "") +
+                `<span class="badge badge-gold">♥ ${tok}/${targetTok}</span>` +
+              `</div>` +
+            `</div>` +
+            `<div class="discard-row">${disc.length ? disc.map(miniCardHtml).join("") : `<span style="font-size:0.72rem;color:var(--muted);">Sem descarte</span>`}</div>` +
+          `</div>`;
+        }).join("");
+
+      // Logs
+      const logs = (st.logs || []).slice(-6).reverse();
+      document.getElementById("logBox").innerHTML = logs.map((l, i) =>
+        `<div class="${i === 0 ? "latest" : ""}">${escapeHtml(l.text)}</div>`
+      ).join("");
+
+      // My status & discard
+      const myDead = !!(st.eliminated && st.eliminated[myId]);
+      const myProt = !!(st.protected && st.protected[myId]);
+      const myTok = (st.tokens && st.tokens[myId]) || 0;
+      document.getElementById("myNameLabel").textContent = roomData.players[myId]?.name || "Você";
+      document.getElementById("myTokensBadge").textContent = `♥ ${myTok}/${targetTok}`;
+      const myStateBadge = document.getElementById("myStateBadge");
+      if (myDead) {
+        myStateBadge.className = "badge badge-dead";
+        myStateBadge.textContent = "💀 Eliminado";
+        myStateBadge.classList.remove("hidden");
+      } else if (myProt) {
+        myStateBadge.className = "badge badge-shield";
+        myStateBadge.textContent = "✨ Protegido";
+        myStateBadge.classList.remove("hidden");
+      } else {
+        myStateBadge.classList.add("hidden");
+      }
+
+      const myDisc = (st.discards && st.discards[myId]) || [];
+      document.getElementById("myDiscardRow").innerHTML = myDisc.length
+        ? `<span style="font-size:0.72rem;color:var(--muted);margin-right:2px;">Descarte:</span>` + myDisc.map(miniCardHtml).join("")
+        : "";
+
+      // My Hand
+      const hand = (st.hands && st.hands[myId]) || [];
+      const handEl = document.getElementById("myHand");
+      handEl.className = "hand-cards" + (hand.length <= 1 ? " single" : "");
+      if (myDead) {
+        handEl.innerHTML = `<div class="card-box" style="text-align:center;color:var(--muted);grid-column:1/-1;">Você foi eliminado desta rodada. Aguarde o fim para a próxima!</div>`;
+      } else {
+        const mustPlayCountess = hand.includes(7) && (hand.includes(5) || hand.includes(6));
+        handEl.innerHTML = hand.map((val, idx) => {
+          const c = CARDS[val];
+          const blockedByCountess = isMyTurn && mustPlayCountess && val !== 7;
+          const canPlay = isMyTurn && !blockedByCountess;
+          const cta = !isMyTurn
+            ? "Aguarde sua vez"
+            : blockedByCountess
+              ? "Jogue a Condessa (7)"
+              : "Toque para jogar";
+          return `<button type="button" class="play-card ${canPlay ? "playable" : "locked"}" data-idx="${idx}" ${canPlay ? "" : "disabled"} title="${c.name} (${c.val}) — ${c.desc}">` +
+            `<img class="play-card-img" src="${c.img}" alt="${c.name} (${c.val})" />` +
+            `<div class="card-cta">${cta}</div>` +
+          `</button>`;
+        }).join("");
+
+        handEl.querySelectorAll(".play-card").forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.idx);
+            onPlayCard(idx, hand[idx]);
+          };
+        });
+      }
+
+      // End Modal
+      if (roomData.status === "round_over" || roomData.status === "game_over") {
+        showEndModal();
+      } else {
+        document.getElementById("endModal").classList.add("hidden");
+      }
+    }
+
+    function checkPrivateAlert() {
+      const alert = roomData?.state?.privateAlerts?.[myId];
+      if (!alert || !alert.ts || alert.ts <= lastAlertTs) return;
+      lastAlertTs = alert.ts;
+      localStorage.setItem("ll_lastAlertTs", String(lastAlertTs));
+      document.getElementById("privateTitle").textContent = alert.title || "Informação Secreta";
+      let html = `<div style="font-size:0.9rem; color:var(--muted);">${escapeHtml(alert.text || "")}</div>`;
+      if (alert.cardVal && CARDS[alert.cardVal]) {
+        const c = CARDS[alert.cardVal];
+        html += `<img class="reveal-card-img" src="${c.img}" alt="${c.name} (${c.val})" />` +
+          `<div style="text-align:center; font-weight:800; font-size:1.05rem;">${c.val} — ${c.name}</div>`;
+      }
+      document.getElementById("privateBody").innerHTML = html;
+      document.getElementById("privateModal").classList.remove("hidden");
+    }
+
+    function getValidTargets(allowSelf) {
+      const st = roomData.state;
+      return st.turnOrder.filter(id => {
+        if (st.eliminated && st.eliminated[id]) return false;
+        if (!allowSelf && id === myId) return false;
+        if (id !== myId && st.protected && st.protected[id]) return false;
+        return true;
+      });
+    }
+
+    function onPlayCard(handIndex, cardVal) {
+      const c = CARDS[cardVal];
+      if (!c) return;
+      if (cardVal === 4 || cardVal === 7 || cardVal === 8) {
+        executePlay(handIndex, cardVal, null, null);
+        return;
+      }
+      const allowSelf = (cardVal === 5);
+      const targets = getValidTargets(allowSelf);
+      if (targets.length === 0) {
+        // All other alive players are protected -> card has no effect
+        executePlay(handIndex, cardVal, null, null);
+        return;
+      }
+      openTargetModal(handIndex, cardVal, targets);
+    }
+
+    function openTargetModal(handIndex, cardVal, targets) {
+      pendingAction = { handIndex, cardVal };
+      const c = CARDS[cardVal];
+      document.getElementById("targetTitle").textContent = `${c.emoji} ${c.name} (${c.val})`;
+      document.getElementById("targetSub").textContent = cardVal === 5
+        ? "Escolha quem vai descartar a mão e comprar nova carta:"
+        : "Escolha um oponente como alvo:";
+      const listEl = document.getElementById("targetList");
+      listEl.innerHTML = targets.map(id => {
+        const name = roomData.players[id]?.name || id;
+        return `<button type="button" class="btn" data-id="${id}">${escapeHtml(name)}${id === myId ? " (Eu mesmo)" : ""}</button>`;
+      }).join("");
+      listEl.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          const targetId = btn.dataset.id;
+          document.getElementById("targetModal").classList.add("hidden");
+          if (cardVal === 1) {
+            openGuessModal(handIndex, cardVal, targetId);
+          } else {
+            executePlay(handIndex, cardVal, targetId, null);
+          }
+        };
+      });
+      document.getElementById("targetModal").classList.remove("hidden");
+    }
+
+    function openGuessModal(handIndex, cardVal, targetId) {
+      const tName = roomData.players[targetId]?.name || targetId;
+      document.getElementById("guessTitle").textContent = `Qual carta ${tName} tem?`;
+      const grid = document.getElementById("guessGrid");
+      grid.innerHTML = [2, 3, 4, 5, 6, 7, 8].map(v => {
+        const c = CARDS[v];
+        return `<button type="button" class="btn c${v}" style="color:#fff; border-color:rgba(255,255,255,0.28);" data-val="${v}">${c.emoji} ${v} · ${c.name}</button>`;
+      }).join("");
+      grid.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          const guessVal = Number(btn.dataset.val);
+          document.getElementById("guessModal").classList.add("hidden");
+          executePlay(handIndex, cardVal, targetId, guessVal);
+        };
+      });
+      document.getElementById("guessModal").classList.remove("hidden");
+    }
+
+    function executePlay(handIndex, cardVal, targetId, guessVal) {
+      const st = JSON.parse(JSON.stringify(roomData.state));
+      const actorName = roomData.players[myId]?.name || "Jogador";
+      const targetName = targetId ? (roomData.players[targetId]?.name || "Alvo") : "";
+      st.discards = st.discards || {};
+      st.hands = st.hands || {};
+      st.eliminated = st.eliminated || {};
+      st.protected = st.protected || {};
+      st.privateAlerts = st.privateAlerts || {};
+      st.logs = st.logs || [];
+      st.deck = st.deck || [];
+
+      const myHand = st.hands[myId] || [];
+      const [played] = myHand.splice(handIndex, 1);
+      st.discards[myId] = (st.discards[myId] || []).concat(played);
+
+      // Playing a card clears own protection (already cleared at start of turn, safe guard)
+      st.protected[myId] = false;
+
+      let logMsg = "";
+      const now = Date.now();
+
+      if (played === 1) {
+        if (!targetId) {
+          logMsg = `${actorName} jogou Guarda (sem alvo válido).`;
+        } else {
+          const tCard = (st.hands[targetId] || [])[0];
+          const gName = CARDS[guessVal]?.name || guessVal;
+          if (tCard === guessVal) {
+            st.eliminated[targetId] = true;
+            st.discards[targetId] = (st.discards[targetId] || []).concat(st.hands[targetId].splice(0));
+            logMsg = `${actorName} jogou Guarda em ${targetName}, chutou ${gName} e ACERTOU! ${targetName} foi eliminado.`;
+          } else {
+            logMsg = `${actorName} jogou Guarda em ${targetName}, chutou ${gName} e errou.`;
+          }
+        }
+      } else if (played === 2) {
+        if (!targetId) {
+          logMsg = `${actorName} jogou Padre (sem alvo válido).`;
+        } else {
+          const tCard = (st.hands[targetId] || [])[0];
+          st.privateAlerts[myId] = {
+            ts: now,
+            title: `Padre — Carta de ${targetName}`,
+            text: `Apenas você está vendo esta informação:`,
+            cardVal: tCard
+          };
+          logMsg = `${actorName} jogou Padre e espiou a carta de ${targetName}.`;
+        }
+      } else if (played === 3) {
+        if (!targetId) {
+          logMsg = `${actorName} jogou Barão (sem alvo válido).`;
+        } else {
+          const myCard = myHand[0];
+          const tCard = (st.hands[targetId] || [])[0];
+          if (myCard > tCard) {
+            st.eliminated[targetId] = true;
+            st.discards[targetId] = (st.discards[targetId] || []).concat(st.hands[targetId].splice(0));
+            logMsg = `${actorName} comparou (Barão) com ${targetName}. ${targetName} tinha carta menor e foi eliminado!`;
+          } else if (tCard > myCard) {
+            st.eliminated[myId] = true;
+            st.discards[myId] = (st.discards[myId] || []).concat(myHand.splice(0));
+            logMsg = `${actorName} comparou (Barão) com ${targetName}. ${actorName} tinha carta menor e foi eliminado!`;
+          } else {
+            logMsg = `${actorName} comparou (Barão) com ${targetName}: empate! Ninguém foi eliminado.`;
+          }
+          st.privateAlerts[myId] = {
+            ts: now,
+            title: `Barão vs ${targetName}`,
+            text: `${targetName} tinha ${tCard} (${CARDS[tCard].name}). Você tinha ${myCard} (${CARDS[myCard].name}).`,
+            cardVal: tCard
+          };
+          st.privateAlerts[targetId] = {
+            ts: now + 1,
+            title: `Barão vs ${actorName}`,
+            text: `${actorName} tinha ${myCard} (${CARDS[myCard].name}). Você tinha ${tCard} (${CARDS[tCard].name}).`,
+            cardVal: myCard
+          };
+        }
+      } else if (played === 4) {
+        st.protected[myId] = true;
+        logMsg = `${actorName} jogou Aia e está protegido até o próximo turno.`;
+      } else if (played === 5) {
+        const tHand = st.hands[targetId] || [];
+        const dropped = tHand.pop();
+        st.discards[targetId] = (st.discards[targetId] || []).concat(dropped);
+        if (dropped === 8) {
+          st.eliminated[targetId] = true;
+          logMsg = `${actorName} jogou Príncipe em ${targetName}, que descartou a PRINCESA e foi eliminado!`;
+        } else {
+          const drawn = st.deck.length > 0 ? st.deck.pop() : st.burnedCard;
+          if (st.deck.length === 0 && drawn === st.burnedCard) st.burnedCard = null;
+          st.hands[targetId] = drawn ? [drawn] : [];
+          logMsg = `${actorName} jogou Príncipe em ${targetName}, que descartou ${CARDS[dropped].name} (${dropped}) e comprou nova carta.`;
+        }
+      } else if (played === 6) {
+        if (!targetId) {
+          logMsg = `${actorName} jogou Rei (sem alvo válido).`;
+        } else {
+          const temp = st.hands[myId];
+          st.hands[myId] = st.hands[targetId];
+          st.hands[targetId] = temp;
+          logMsg = `${actorName} jogou Rei e trocou de carta com ${targetName}.`;
+        }
+      } else if (played === 7) {
+        logMsg = `${actorName} jogou Condessa.`;
+      } else if (played === 8) {
+        st.eliminated[myId] = true;
+        st.discards[myId] = (st.discards[myId] || []).concat(myHand.splice(0));
+        logMsg = `${actorName} descartou a PRINCESA e foi eliminado!`;
+      }
+
+      st.logs.push({ text: logMsg, ts: now });
+      if (st.logs.length > 30) st.logs = st.logs.slice(-30);
+
+      // Check round end
+      const alive = st.turnOrder.filter(id => !st.eliminated[id]);
+      let newStatus = "playing";
+
+      if (alive.length <= 1) {
+        newStatus = finishRound(st, alive, "Último jogador restante na rodada!");
+      } else if (st.deck.length === 0) {
+        // Compare remaining hand values, tiebreak by discard sum
+        let bestCard = -1;
+        alive.forEach(id => {
+          const v = (st.hands[id] || [0])[0];
+          if (v > bestCard) bestCard = v;
+        });
+        let top = alive.filter(id => (st.hands[id] || [0])[0] === bestCard);
+        let reason = `Baralho vazio — maior carta (${bestCard} · ${CARDS[bestCard].name})!`;
+        if (top.length > 1) {
+          let bestSum = -1;
+          top.forEach(id => {
+            const sum = (st.discards[id] || []).reduce((a, b) => a + b, 0);
+            if (sum > bestSum) bestSum = sum;
+          });
+          top = top.filter(id => (st.discards[id] || []).reduce((a, b) => a + b, 0) === bestSum);
+          reason = `Empate na maior carta (${bestCard}) — desempate pela soma do descarte (${bestSum})!`;
+        }
+        newStatus = finishRound(st, top, reason);
+      } else {
+        // Advance to next alive player
+        let nextIdx = st.activeIndex;
+        for (let step = 0; step < st.turnOrder.length; step++) {
+          nextIdx = (nextIdx + 1) % st.turnOrder.length;
+          if (!st.eliminated[st.turnOrder[nextIdx]]) break;
+        }
+        st.activeIndex = nextIdx;
+        const nextId = st.turnOrder[nextIdx];
+        st.protected[nextId] = false;
+        st.hands[nextId] = st.hands[nextId] || [];
+        st.hands[nextId].push(st.deck.pop());
+      }
+
+      db.ref(`${DB_ROOT}/rooms/${roomId}`).update({
+        status: newStatus,
+        state: st
+      });
+    }
+
+    function finishRound(st, winnerIds, reason) {
+      st.tokens = st.tokens || {};
+      const revealedHands = {};
+      st.turnOrder.forEach(id => {
+        if (!st.eliminated[id] && st.hands[id] && st.hands[id].length) {
+          revealedHands[id] = st.hands[id][0];
+        }
+      });
+      winnerIds.forEach(id => {
+        st.tokens[id] = (st.tokens[id] || 0) + 1;
+      });
+      st.roundWinner = { ids: winnerIds, reason, revealedHands };
+      const names = winnerIds.map(id => roomData.players[id]?.name || id).join(" e ");
+      st.logs.push({ text: `🏆 ${names} venceu a rodada ${st.round}!`, ts: Date.now() });
+
+      const gameWinner = st.turnOrder.find(id => (st.tokens[id] || 0) >= st.targetTokens);
+      return gameWinner ? "game_over" : "round_over";
+    }
+
+    function showEndModal() {
+      const st = roomData.state;
+      const rw = st.roundWinner || { ids: [], reason: "", revealedHands: {} };
+      const isGameOver = roomData.status === "game_over";
+      const winnerNames = rw.ids.map(id => roomData.players[id]?.name || id).join(" e ");
+
+      document.getElementById("endTitle").textContent = isGameOver
+        ? `🏆 Fim de Jogo — ${winnerNames} venceu!`
+        : `🏆 ${winnerNames} venceu a Rodada ${st.round}!`;
+      document.getElementById("endReason").textContent = rw.reason || "";
+
+      const reveals = Object.entries(rw.revealedHands || {});
+      document.getElementById("endReveals").innerHTML = reveals.length
+        ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Cartas reveladas:</div>` +
+          reveals.map(([id, v]) => {
+            const name = roomData.players[id]?.name || id;
+            const c = CARDS[v];
+            return `<div class="score-row ${rw.ids.includes(id) ? "winner" : ""}">` +
+              `<span>${escapeHtml(name)}</span>` +
+              `<span>${c ? `${c.emoji} ${c.val} · ${c.name}` : "-"}</span>` +
+            `</div>`;
+          }).join("")
+        : "";
+
+      document.getElementById("endScores").innerHTML =
+        `<div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Placar (meta: ${st.targetTokens} ♥):</div>` +
+        st.turnOrder.map(id => {
+          const name = roomData.players[id]?.name || id;
+          const tok = (st.tokens && st.tokens[id]) || 0;
+          return `<div class="score-row ${rw.ids.includes(id) ? "winner" : ""}">` +
+            `<strong>${escapeHtml(name)}</strong>` +
+            `<strong style="color:var(--gold);">♥ ${tok} / ${st.targetTokens}</strong>` +
+          `</div>`;
+        }).join("");
+
+      const isHost = roomData.hostId === myId;
+      const nextBtn = document.getElementById("nextRoundBtn");
+      const waitMsg = document.getElementById("endWaitMsg");
+      if (isHost) {
+        nextBtn.classList.remove("hidden");
+        nextBtn.textContent = isGameOver ? "Nova Partida" : "Próxima Rodada";
+        waitMsg.textContent = "";
+      } else {
+        nextBtn.classList.add("hidden");
+        waitMsg.textContent = isGameOver
+          ? "Aguardando o host iniciar uma nova partida..."
+          : "Aguardando o host iniciar a próxima rodada...";
+      }
+      document.getElementById("endModal").classList.remove("hidden");
+    }
+
+    function openHelpModal() {
+      const st = roomData?.state;
+      const used = {};
+      if (st) {
+        Object.values(st.discards || {}).forEach(arr => arr.forEach(v => used[v] = (used[v] || 0) + 1));
+        (st.faceUpRemoved || []).forEach(v => used[v] = (used[v] || 0) + 1);
+      }
+      document.getElementById("helpList").innerHTML = Object.values(CARDS).map(c => {
+        const left = Math.max(0, c.count - (used[c.val] || 0));
+        return `<div class="ref-row">` +
+          `<img class="ref-thumb" src="${c.img}" alt="${c.name}" />` +
+          `<div style="flex:1;">` +
+            `<div><strong>${c.val} · ${c.name}</strong> <span style="color:var(--muted);font-size:0.74rem;">(${left}/${c.count} restando)</span></div>` +
+            `<div style="color:var(--muted);font-size:0.74rem;line-height:1.25;">${c.desc}</div>` +
+          `</div>` +
+        `</div>`;
+      }).join("");
+      document.getElementById("helpModal").classList.remove("hidden");
+    }
+
+    // Event bindings
+    document.getElementById("createBtn").addEventListener("click", async () => {
+      const name = document.getElementById("nameInput").value.trim();
+      if (!name) { setErr("Digite seu nome."); return; }
+      setErr("");
+      myName = name;
+      myId = myId || genPlayerId();
+      const code = genRoomCode();
+      localStorage.setItem("ll_name", myName);
+      localStorage.setItem("ll_playerId", myId);
+      await db.ref(`${DB_ROOT}/rooms/${code}`).set({
+        hostId: myId,
+        status: "lobby",
+        createdAt: Date.now(),
+        players: {
+          [myId]: { name: myName, seat: 0, joinedAt: Date.now() }
+        }
+      });
+      connectRoom(code);
+    });
+
+    document.getElementById("joinBtn").addEventListener("click", async () => {
+      const name = document.getElementById("nameInput").value.trim();
+      const code = document.getElementById("roomInput").value.trim().toUpperCase();
+      if (!name) { setErr("Digite seu nome."); return; }
+      if (!code) { setErr("Digite o código da sala."); return; }
+      setErr("");
+      const snap = await db.ref(`${DB_ROOT}/rooms/${code}`).once("value");
+      const val = snap.val();
+      if (!val) { setErr("Sala não encontrada."); return; }
+      myName = name;
+      myId = myId || genPlayerId();
+      localStorage.setItem("ll_name", myName);
+      localStorage.setItem("ll_playerId", myId);
+      const players = val.players || {};
+      if (!players[myId]) {
+        if (val.status !== "lobby") { setErr("A partida já começou."); return; }
+        if (Object.keys(players).length >= 4) { setErr("Sala cheia (máx. 4 jogadores)."); return; }
+        const seat = Object.keys(players).length;
+        await db.ref(`${DB_ROOT}/rooms/${code}/players/${myId}`).set({
+          name: myName, seat, joinedAt: Date.now()
+        });
+      }
+      connectRoom(code);
+    });
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      if (!roomData || roomData.hostId !== myId) return;
+      const list = getPlayersSorted();
+      if (list.length < 2) return;
+      const state = initRoundState(roomData.players, {}, 1, list[0].id);
+      db.ref(`${DB_ROOT}/rooms/${roomId}`).update({ status: "playing", state });
+    });
+
+    document.getElementById("nextRoundBtn").addEventListener("click", () => {
+      if (!roomData || roomData.hostId !== myId) return;
+      const st = roomData.state;
+      if (roomData.status === "game_over") {
+        const list = getPlayersSorted();
+        const fresh = initRoundState(roomData.players, {}, 1, list[0].id);
+        db.ref(`${DB_ROOT}/rooms/${roomId}`).update({ status: "playing", state: fresh });
+      } else {
+        const starter = (st.roundWinner && st.roundWinner.ids && st.roundWinner.ids[0]) || st.turnOrder[0];
+        const nextSt = initRoundState(roomData.players, st.tokens, (st.round || 1) + 1, starter);
+        db.ref(`${DB_ROOT}/rooms/${roomId}`).update({ status: "playing", state: nextSt });
+      }
+    });
+
+    function leaveRoom() {
+      if (roomRef) roomRef.off();
+      roomRef = null;
+      roomData = null;
+      roomId = "";
+      localStorage.removeItem("ll_room");
+      showLobbyForm();
+    }
+
+    document.getElementById("leaveBtn").addEventListener("click", leaveRoom);
+    document.getElementById("exitGameBtn").addEventListener("click", leaveRoom);
+    document.getElementById("helpBtn").addEventListener("click", openHelpModal);
+    document.getElementById("closeHelpModal").addEventListener("click", () => document.getElementById("helpModal").classList.add("hidden"));
+    document.getElementById("closeTargetModal").addEventListener("click", () => document.getElementById("targetModal").classList.add("hidden"));
+    document.getElementById("closeGuessModal").addEventListener("click", () => {
+      document.getElementById("guessModal").classList.add("hidden");
+      if (pendingAction) {
+        const targets = getValidTargets(pendingAction.cardVal === 5);
+        openTargetModal(pendingAction.handIndex, pendingAction.cardVal, targets);
+      }
+    });
+    document.getElementById("closePrivateModal").addEventListener("click", () => document.getElementById("privateModal").classList.add("hidden"));
+
+    // Auto-reconnect on refresh
+    if (roomId && myId) {
+      connectRoom(roomId);
+    }
+  </script>
+</body>
+</html>
