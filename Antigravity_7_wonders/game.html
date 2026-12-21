@@ -39,7 +39,7 @@
     .tile-help-btn { position:absolute; top:4px; right:4px; width:18px; height:18px; border-radius:999px; border:1px solid rgba(255,255,255,0.45); background:rgba(15,19,29,0.82); color:#fff; font-size:0.68rem; font-weight:800; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; z-index:2; }
     .tile-help-btn:hover { background:var(--gold); color:#151821; border-color:var(--gold); }
     .tile-img-wrap { cursor:pointer; }
-    .wonder-img-wrap { position:relative; width:100%; border-radius:5px; overflow:hidden; background:#0f131d; }
+    .wonder-img-wrap { position:relative; width:100%; border-radius:5px; overflow:hidden; background:#0f131d; cursor:pointer; }
     .wonder-name-badge { position:absolute; bottom:5px; left:50%; transform:translateX(-53%); width:68%; background:rgba(242,246,251,0.95); color:#1a2030; font-weight:800; font-size:0.64rem; text-align:center; padding:2px 6px; border-radius:5px; box-shadow:0 2px 6px rgba(0,0,0,0.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; padding:16px; z-index:100; }
     .modal { width:100%; max-width:680px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px; max-height:90vh; overflow-y:auto; }
@@ -142,7 +142,7 @@
     </div>
   </div>
 
-  <div id="cardHelpModal" class="modal-backdrop hidden">
+  <div id="cardHelpModal" class="modal-backdrop hidden" style="z-index:130;">
     <div class="modal" style="max-width:420px;">
       <div class="modal-head">
         <div>
@@ -176,6 +176,42 @@
     </div>
   </div>
 
+  <div id="destroyCardModal" class="modal-backdrop hidden" style="z-index:116;">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="destroyCardModalTitle" style="color:var(--gold);">Escolha uma carta do oponente para destruir</h3>
+          <div id="destroyCardModalMeta" style="font-size:0.82rem;color:var(--muted);"></div>
+        </div>
+      </div>
+      <div id="destroyCardModalGrid" class="wonder-pick-grid"></div>
+    </div>
+  </div>
+
+  <div id="buildDiscardModal" class="modal-backdrop hidden" style="z-index:117;">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:var(--gold);">Construir uma carta do descarte (grátis)</h3>
+          <div id="buildDiscardModalMeta" style="font-size:0.82rem;color:var(--muted);"></div>
+        </div>
+      </div>
+      <div id="buildDiscardModalGrid" class="wonder-pick-grid"></div>
+    </div>
+  </div>
+
+  <div id="progressDiscardModal" class="modal-backdrop hidden" style="z-index:118;">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="color:var(--gold);">Escolha uma ficha de progresso descartada</h3>
+          <div id="progressDiscardModalMeta" style="font-size:0.82rem;color:var(--muted);"></div>
+        </div>
+      </div>
+      <div id="progressDiscardModalGrid" class="wonder-pick-grid"></div>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-database-compat.js"></script>
   <script>
@@ -192,7 +228,7 @@
     const db = firebase.database();
     const DB_ROOT = "seven_wonders_duel";
 
-    const CARDS = [{"id":"lumber_yard","name":"Madeireira","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":1}]},{"id":"logging_camp","name":"Acampamento Lenhador","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":1}]},{"id":"clay_pool","name":"Fosso de Argila","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":1}]},{"id":"clay_pit","name":"Poço de Argila","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":1}]},{"id":"quarry","name":"Pedreira","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":1}]},{"id":"stone_pit","name":"Poço de Pedra","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":1}]},{"id":"glassworks","name":"Vidraçaria","era":1,"color":"grey","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"glass","qty":1}]},{"id":"press","name":"Prensa","era":1,"color":"grey","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"papyrus","qty":1}]},{"id":"guard_tower","name":"Torre de Guarda","era":1,"color":"red","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":1}]},{"id":"garrison","name":"Guarnição","era":1,"color":"red","cost":{"resources":{"clay":1}},"chainFrom":null,"chainTo":"sword","effects":[{"type":"shields","value":1}]},{"id":"palisade","name":"Paliçada","era":1,"color":"red","cost":{"coins":2},"chainFrom":null,"chainTo":"tower","effects":[{"type":"shields","value":1}]},{"id":"workshop","name":"Oficina","era":1,"color":"green","cost":{"resources":{"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":1}]},{"id":"apothecary","name":"Boticário","era":1,"color":"green","cost":{"resources":{"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"wheel"},{"type":"vp","value":1}]},{"id":"scriptorium","name":"Scriptorium","era":1,"color":"green","cost":{"coins":2},"chainFrom":null,"chainTo":"book","effects":[{"type":"science","symbol":"quill"}]},{"id":"pharmacist","name":"Farmacêutico","era":1,"color":"green","cost":{"coins":2},"chainFrom":null,"chainTo":"mortar","effects":[{"type":"science","symbol":"mortar"}]},{"id":"theater","name":"Teatro","era":1,"color":"blue","cost":{},"chainFrom":null,"chainTo":"mask","effects":[{"type":"vp","value":3}]},{"id":"altar","name":"Altar","era":1,"color":"blue","cost":{},"chainFrom":null,"chainTo":"moon","effects":[{"type":"vp","value":3}]},{"id":"baths","name":"Termas","era":1,"color":"blue","cost":{"resources":{"stone":1}},"chainFrom":null,"chainTo":"drop","effects":[{"type":"vp","value":3}]},{"id":"tavern","name":"Taberna","era":1,"color":"yellow","cost":{},"chainFrom":null,"chainTo":"vase","effects":[{"type":"coins","value":4}]},{"id":"stone_reserve","name":"Reserva de Pedra","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["stone"]}]},{"id":"clay_reserve","name":"Reserva de Argila","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["clay"]}]},{"id":"wood_reserve","name":"Reserva de Madeira","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["wood"]}]},{"id":"sawmill","name":"Serraria","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":2}]},{"id":"brickyard","name":"Olaria","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":2}]},{"id":"shelf_quarry","name":"Pedreira de Bancada","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":2}]},{"id":"glass_blower","name":"Soprador de Vidro","era":2,"color":"grey","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"glass","qty":1}]},{"id":"drying_room","name":"Secador","era":2,"color":"grey","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"papyrus","qty":1}]},{"id":"walls","name":"Muralhas","era":2,"color":"red","cost":{"resources":{"stone":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"archery_range","name":"Campo de Tiro","era":2,"color":"red","cost":{"resources":{"stone":1,"wood":1,"papyrus":1}},"chainFrom":null,"chainTo":"target","effects":[{"type":"shields","value":2}]},{"id":"barracks","name":"Quartel","era":2,"color":"red","cost":{"coins":3},"chainFrom":"sword","chainTo":null,"effects":[{"type":"shields","value":1}]},{"id":"library","name":"Biblioteca","era":2,"color":"green","cost":{"resources":{"stone":1,"wood":1,"glass":1}},"chainFrom":"book","chainTo":null,"effects":[{"type":"science","symbol":"quill"},{"type":"vp","value":2}]},{"id":"dispensary","name":"Dispensário","era":2,"color":"green","cost":{"resources":{"clay":2,"stone":1}},"chainFrom":"mortar","chainTo":null,"effects":[{"type":"science","symbol":"mortar"},{"type":"vp","value":2}]},{"id":"school","name":"Escola","era":2,"color":"green","cost":{"resources":{"wood":1,"papyrus":2}},"chainFrom":null,"chainTo":"harp","effects":[{"type":"science","symbol":"wheel"},{"type":"vp","value":1}]},{"id":"laboratory","name":"Laboratório","era":2,"color":"green","cost":{"resources":{"wood":1,"glass":2}},"chainFrom":null,"chainTo":"lamp","effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":1}]},{"id":"forum","name":"Fórum","era":2,"color":"yellow","cost":{"coins":3,"resources":{"clay":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce_choice","resources":["glass","papyrus"],"qty":1}]},{"id":"caravansery","name":"Caravançará","era":2,"color":"yellow","cost":{"coins":2,"resources":{"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce_choice","resources":["wood","clay","stone"],"qty":1}]},{"id":"customs_house","name":"Alfândega","era":2,"color":"yellow","cost":{"coins":4},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["glass","papyrus"]}]},{"id":"brewery","name":"Cervejaria","era":2,"color":"yellow","cost":{},"chainFrom":null,"chainTo":"barrel","effects":[{"type":"coins","value":6}]},{"id":"aqueduct","name":"Aqueduto","era":2,"color":"blue","cost":{"resources":{"stone":3}},"chainFrom":"drop","chainTo":null,"effects":[{"type":"vp","value":5}]},{"id":"temple","name":"Templo","era":2,"color":"blue","cost":{"resources":{"wood":1,"papyrus":1}},"chainFrom":"moon","chainTo":"sun","effects":[{"type":"vp","value":4}]},{"id":"statue","name":"Estátua","era":2,"color":"blue","cost":{"resources":{"clay":2}},"chainFrom":"mask","chainTo":"pillar","effects":[{"type":"vp","value":4}]},{"id":"courthouse","name":"Tribunal","era":2,"color":"blue","cost":{"resources":{"wood":2,"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":5}]},{"id":"arsenal","name":"Arsenal","era":3,"color":"red","cost":{"resources":{"clay":3,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":3}]},{"id":"siege_workshop","name":"Oficina de Cerco","era":3,"color":"red","cost":{"resources":{"wood":3,"glass":1}},"chainFrom":"target","chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"fortifications","name":"Fortificações","era":3,"color":"red","cost":{"resources":{"stone":2,"clay":1,"papyrus":1}},"chainFrom":"tower","chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"academy","name":"Academia","era":3,"color":"green","cost":{"resources":{"stone":1,"wood":1,"glass":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":3}]},{"id":"study","name":"Estúdio","era":3,"color":"green","cost":{"resources":{"wood":2,"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":3}]},{"id":"university","name":"Universidade","era":3,"color":"green","cost":{"resources":{"clay":1,"glass":1,"papyrus":1}},"chainFrom":"harp","chainTo":null,"effects":[{"type":"science","symbol":"globe"},{"type":"vp","value":2}]},{"id":"observatory","name":"Observatório","era":3,"color":"green","cost":{"resources":{"stone":1,"papyrus":2}},"chainFrom":"lamp","chainTo":null,"effects":[{"type":"science","symbol":"globe"},{"type":"vp","value":2}]},{"id":"palace","name":"Palácio","era":3,"color":"blue","cost":{"resources":{"clay":1,"stone":1,"wood":1,"glass":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":7}]},{"id":"town_hall","name":"Prefeitura","era":3,"color":"blue","cost":{"resources":{"stone":3,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":7}]},{"id":"pantheon","name":"Panteão","era":3,"color":"blue","cost":{"resources":{"clay":1,"wood":1,"papyrus":2}},"chainFrom":"sun","chainTo":null,"effects":[{"type":"vp","value":6}]},{"id":"gardens","name":"Jardins","era":3,"color":"blue","cost":{"resources":{"clay":2,"wood":2}},"chainFrom":"pillar","chainTo":null,"effects":[{"type":"vp","value":6}]},{"id":"arena","name":"Arena","era":3,"color":"yellow","cost":{"resources":{"clay":1,"stone":1,"wood":1}},"chainFrom":"barrel","chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"wonder_built","value":2},{"type":"vp","value":3}]},{"id":"lighthouse","name":"Farol","era":3,"color":"yellow","cost":{"resources":{"clay":2,"glass":1}},"chainFrom":"vase","chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"yellow","value":1},{"type":"vp","value":3}]},{"id":"builders_guild","name":"Guilda dos Construtores","era":3,"color":"purple","cost":{"resources":{"stone":2,"clay":1,"wood":1,"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp_per","scope":"max","target":"wonder_built","value":2}]},{"id":"moneylenders_guild","name":"Guilda dos Agiotas","era":3,"color":"purple","cost":{"resources":{"stone":2,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp_per","scope":"max","target":"coins_3","value":1}]},{"id":"tacticians_guild","name":"Guilda dos Estrategistas","era":3,"color":"purple","cost":{"resources":{"stone":2,"clay":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"max","target":"red","value":1},{"type":"vp_per","scope":"max","target":"red","value":1}]}];
+    const CARDS = [{"id":"lumber_yard","name":"Madeireira","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":1}]},{"id":"logging_camp","name":"Acampamento Lenhador","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":1}]},{"id":"clay_pool","name":"Fosso de Argila","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":1}]},{"id":"clay_pit","name":"Poço de Argila","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":1}]},{"id":"quarry","name":"Pedreira","era":1,"color":"brown","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":1}]},{"id":"stone_pit","name":"Poço de Pedra","era":1,"color":"brown","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":1}]},{"id":"glassworks","name":"Vidraçaria","era":1,"color":"grey","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"glass","qty":1}]},{"id":"press","name":"Prensa","era":1,"color":"grey","cost":{"coins":1},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"papyrus","qty":1}]},{"id":"guard_tower","name":"Torre de Guarda","era":1,"color":"red","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":1}]},{"id":"garrison","name":"Guarnição","era":1,"color":"red","cost":{"resources":{"clay":1}},"chainFrom":null,"chainTo":"sword","effects":[{"type":"shields","value":1}]},{"id":"palisade","name":"Paliçada","era":1,"color":"red","cost":{"coins":2},"chainFrom":null,"chainTo":"tower","effects":[{"type":"shields","value":1}]},{"id":"workshop","name":"Oficina","era":1,"color":"green","cost":{"resources":{"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":1}]},{"id":"apothecary","name":"Boticário","era":1,"color":"green","cost":{"resources":{"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"wheel"},{"type":"vp","value":1}]},{"id":"scriptorium","name":"Scriptorium","era":1,"color":"green","cost":{"coins":2},"chainFrom":null,"chainTo":"book","effects":[{"type":"science","symbol":"quill"}]},{"id":"pharmacist","name":"Farmacêutico","era":1,"color":"green","cost":{"coins":2},"chainFrom":null,"chainTo":"mortar","effects":[{"type":"science","symbol":"mortar"}]},{"id":"theater","name":"Teatro","era":1,"color":"blue","cost":{},"chainFrom":null,"chainTo":"mask","effects":[{"type":"vp","value":3}]},{"id":"altar","name":"Altar","era":1,"color":"blue","cost":{},"chainFrom":null,"chainTo":"moon","effects":[{"type":"vp","value":3}]},{"id":"baths","name":"Termas","era":1,"color":"blue","cost":{"resources":{"stone":1}},"chainFrom":null,"chainTo":"drop","effects":[{"type":"vp","value":3}]},{"id":"tavern","name":"Taberna","era":1,"color":"yellow","cost":{},"chainFrom":null,"chainTo":"vase","effects":[{"type":"coins","value":4}]},{"id":"stone_reserve","name":"Reserva de Pedra","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["stone"]}]},{"id":"clay_reserve","name":"Reserva de Argila","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["clay"]}]},{"id":"wood_reserve","name":"Reserva de Madeira","era":1,"color":"yellow","cost":{"coins":3},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["wood"]}]},{"id":"sawmill","name":"Serraria","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"wood","qty":2}]},{"id":"brickyard","name":"Olaria","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"clay","qty":2}]},{"id":"shelf_quarry","name":"Pedreira de Bancada","era":2,"color":"brown","cost":{"coins":2},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"stone","qty":2}]},{"id":"glass_blower","name":"Soprador de Vidro","era":2,"color":"grey","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"glass","qty":1}]},{"id":"drying_room","name":"Secador","era":2,"color":"grey","cost":{},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce","resource":"papyrus","qty":1}]},{"id":"walls","name":"Muralhas","era":2,"color":"red","cost":{"resources":{"stone":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"archery_range","name":"Campo de Tiro","era":2,"color":"red","cost":{"resources":{"stone":1,"wood":1,"papyrus":1}},"chainFrom":null,"chainTo":"target","effects":[{"type":"shields","value":2}]},{"id":"barracks","name":"Quartel","era":2,"color":"red","cost":{"coins":3},"chainFrom":"sword","chainTo":null,"effects":[{"type":"shields","value":1}]},{"id":"library","name":"Biblioteca","era":2,"color":"green","cost":{"resources":{"stone":1,"wood":1,"glass":1}},"chainFrom":"book","chainTo":null,"effects":[{"type":"science","symbol":"quill"},{"type":"vp","value":2}]},{"id":"dispensary","name":"Dispensário","era":2,"color":"green","cost":{"resources":{"clay":2,"stone":1}},"chainFrom":"mortar","chainTo":null,"effects":[{"type":"science","symbol":"mortar"},{"type":"vp","value":2}]},{"id":"school","name":"Escola","era":2,"color":"green","cost":{"resources":{"wood":1,"papyrus":2}},"chainFrom":null,"chainTo":"harp","effects":[{"type":"science","symbol":"wheel"},{"type":"vp","value":1}]},{"id":"laboratory","name":"Laboratório","era":2,"color":"green","cost":{"resources":{"wood":1,"glass":2}},"chainFrom":null,"chainTo":"lamp","effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":1}]},{"id":"forum","name":"Fórum","era":2,"color":"yellow","cost":{"coins":3,"resources":{"clay":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce_choice","resources":["glass","papyrus"],"qty":1}]},{"id":"caravansery","name":"Caravançará","era":2,"color":"yellow","cost":{"coins":2,"resources":{"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"produce_choice","resources":["wood","clay","stone"],"qty":1}]},{"id":"customs_house","name":"Alfândega","era":2,"color":"yellow","cost":{"coins":4},"chainFrom":null,"chainTo":null,"effects":[{"type":"trade_discount","resources":["glass","papyrus"]}]},{"id":"brewery","name":"Cervejaria","era":2,"color":"yellow","cost":{},"chainFrom":null,"chainTo":"barrel","effects":[{"type":"coins","value":6}]},{"id":"aqueduct","name":"Aqueduto","era":2,"color":"blue","cost":{"resources":{"stone":3}},"chainFrom":"drop","chainTo":null,"effects":[{"type":"vp","value":5}]},{"id":"temple","name":"Templo","era":2,"color":"blue","cost":{"resources":{"wood":1,"papyrus":1}},"chainFrom":"moon","chainTo":"sun","effects":[{"type":"vp","value":4}]},{"id":"statue","name":"Estátua","era":2,"color":"blue","cost":{"resources":{"clay":2}},"chainFrom":"mask","chainTo":"pillar","effects":[{"type":"vp","value":4}]},{"id":"courthouse","name":"Tribunal","era":2,"color":"blue","cost":{"resources":{"wood":2,"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":5}]},{"id":"arsenal","name":"Arsenal","era":3,"color":"red","cost":{"resources":{"clay":3,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":3}]},{"id":"siege_workshop","name":"Oficina de Cerco","era":3,"color":"red","cost":{"resources":{"wood":3,"glass":1}},"chainFrom":"target","chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"fortifications","name":"Fortificações","era":3,"color":"red","cost":{"resources":{"stone":2,"clay":1,"papyrus":1}},"chainFrom":"tower","chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"academy","name":"Academia","era":3,"color":"green","cost":{"resources":{"stone":1,"wood":1,"glass":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":3}]},{"id":"study","name":"Estúdio","era":3,"color":"green","cost":{"resources":{"wood":2,"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"science","symbol":"sundial"},{"type":"vp","value":3}]},{"id":"university","name":"Universidade","era":3,"color":"green","cost":{"resources":{"clay":1,"glass":1,"papyrus":1}},"chainFrom":"harp","chainTo":null,"effects":[{"type":"science","symbol":"globe"},{"type":"vp","value":2}]},{"id":"observatory","name":"Observatório","era":3,"color":"green","cost":{"resources":{"stone":1,"papyrus":2}},"chainFrom":"lamp","chainTo":null,"effects":[{"type":"science","symbol":"globe"},{"type":"vp","value":2}]},{"id":"palace","name":"Palácio","era":3,"color":"blue","cost":{"resources":{"clay":1,"stone":1,"wood":1,"glass":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":7}]},{"id":"town_hall","name":"Prefeitura","era":3,"color":"blue","cost":{"resources":{"stone":3,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":7}]},{"id":"pantheon","name":"Panteão","era":3,"color":"blue","cost":{"resources":{"clay":1,"wood":1,"papyrus":2}},"chainFrom":"sun","chainTo":null,"effects":[{"type":"vp","value":6}]},{"id":"gardens","name":"Jardins","era":3,"color":"blue","cost":{"resources":{"clay":2,"wood":2}},"chainFrom":"pillar","chainTo":null,"effects":[{"type":"vp","value":6}]},{"id":"arena","name":"Arena","era":3,"color":"yellow","cost":{"resources":{"clay":1,"stone":1,"wood":1}},"chainFrom":"barrel","chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"wonder_built","value":2},{"type":"vp","value":3}]},{"id":"lighthouse","name":"Farol","era":3,"color":"yellow","cost":{"resources":{"clay":2,"glass":1}},"chainFrom":"vase","chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"yellow","value":1},{"type":"vp","value":3}]},{"id":"builders_guild","name":"Guilda dos Construtores","era":3,"color":"purple","cost":{"resources":{"stone":2,"clay":1,"wood":1,"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp_per","scope":"max","target":"wonder_built","value":2}]},{"id":"moneylenders_guild","name":"Guilda dos Agiotas","era":3,"color":"purple","cost":{"resources":{"stone":2,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp_per","scope":"max","target":"coins_3","value":1}]},{"id":"tacticians_guild","name":"Guilda dos Estrategistas","era":3,"color":"purple","cost":{"resources":{"stone":2,"clay":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"max","target":"red","value":1},{"type":"vp_per","scope":"max","target":"red","value":1}]},{"id":"stable","name":"Estábulo","era":1,"color":"red","cost":{"resources":{"wood":1}},"chainFrom":null,"chainTo":"horseshoe","effects":[{"type":"shields","value":1}]},{"id":"horse_breeders","name":"Criadores de Cavalos","era":2,"color":"red","cost":{"resources":{"clay":1,"wood":1}},"chainFrom":"horseshoe","chainTo":null,"effects":[{"type":"shields","value":1}]},{"id":"rostrum","name":"Rostro","era":2,"color":"blue","cost":{"resources":{"stone":1,"wood":1}},"chainFrom":null,"chainTo":"pillar","effects":[{"type":"vp","value":4}]},{"id":"armory","name":"Armaria","era":3,"color":"yellow","cost":{"resources":{"stone":2,"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"red","value":1},{"type":"vp","value":3}]},{"id":"chamber_of_commerce","name":"Câmara de Comércio","era":3,"color":"yellow","cost":{"resources":{"papyrus":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"grey","value":3},{"type":"vp","value":3}]},{"id":"port","name":"Porto","era":3,"color":"yellow","cost":{"resources":{"wood":1,"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"self","target":"brown","value":2},{"type":"vp","value":3}]},{"id":"circus","name":"Circo","era":3,"color":"red","cost":{"resources":{"clay":2,"stone":2}},"chainFrom":"helmet","chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"parade_ground","name":"Campo de Desfile","era":3,"color":"red","cost":{"resources":{"clay":2,"glass":1}},"chainFrom":"helmet","chainTo":null,"effects":[{"type":"shields","value":2}]},{"id":"pretorium","name":"Pretório","era":3,"color":"red","cost":{"coins":8},"chainFrom":null,"chainTo":null,"effects":[{"type":"shields","value":3}]},{"id":"obelisk","name":"Obelisco","era":3,"color":"blue","cost":{"resources":{"stone":2,"glass":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"vp","value":5}]},{"id":"senate","name":"Senado","era":3,"color":"blue","cost":{"resources":{"clay":2,"stone":1,"papyrus":1}},"chainFrom":"rostrum","chainTo":null,"effects":[{"type":"vp","value":5}]},{"id":"magistrates_guild","name":"Guilda dos Magistrados","era":3,"color":"purple","cost":{"resources":{"wood":2,"clay":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"max","target":"blue","value":1},{"type":"vp_per","scope":"max","target":"blue","value":1}]},{"id":"merchants_guild","name":"Guilda dos Mercadores","era":3,"color":"purple","cost":{"resources":{"clay":1,"wood":1,"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"max","target":"yellow","value":1},{"type":"vp_per","scope":"max","target":"yellow","value":1}]},{"id":"scientists_guild","name":"Guilda dos Cientistas","era":3,"color":"purple","cost":{"resources":{"clay":2,"wood":2}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"max","target":"green","value":1},{"type":"vp_per","scope":"max","target":"green","value":1}]},{"id":"shipowners_guild","name":"Guilda dos Armadores","era":3,"color":"purple","cost":{"resources":{"clay":1,"stone":1,"glass":1,"papyrus":1}},"chainFrom":null,"chainTo":null,"effects":[{"type":"coins_per","scope":"max","target":"brown_grey","value":1},{"type":"vp_per","scope":"max","target":"brown_grey","value":1}]}];
     const WONDERS = [{"id":"appian_way","name":"Via Ápia","cost":{"resources":{"stone":2,"clay":2,"papyrus":1}},"effects":[{"type":"coins","value":3},{"type":"opponent_lose_coins","value":3},{"type":"extra_turn"},{"type":"vp","value":3}]},{"id":"circus_maximus","name":"Circo Máximo","cost":{"resources":{"stone":2,"wood":1,"glass":1}},"effects":[{"type":"destroy_opponent_card","color":"grey"},{"type":"shields","value":1},{"type":"vp","value":3}]},{"id":"colossus","name":"Colosso de Rodes","cost":{"resources":{"clay":3,"glass":1}},"effects":[{"type":"shields","value":2},{"type":"vp","value":3}]},{"id":"great_library","name":"Grande Biblioteca","cost":{"resources":{"wood":3,"glass":1,"papyrus":1}},"effects":[{"type":"pick_progress_from_discard","count":1},{"type":"vp","value":4}]},{"id":"great_lighthouse","name":"Grande Farol","cost":{"resources":{"wood":1,"stone":1,"papyrus":2}},"effects":[{"type":"produce_choice","resources":["wood","clay","stone"],"qty":1},{"type":"vp","value":4}]},{"id":"hanging_gardens","name":"Jardins Suspensos","cost":{"resources":{"wood":2,"glass":1,"papyrus":1}},"effects":[{"type":"coins","value":6},{"type":"extra_turn"},{"type":"vp","value":3}]},{"id":"mausoleum","name":"Mausoléu","cost":{"resources":{"clay":2,"glass":2,"papyrus":1}},"effects":[{"type":"build_from_discard","count":1},{"type":"vp","value":2}]},{"id":"piraeus","name":"Pireu","cost":{"resources":{"wood":2,"stone":1,"clay":1}},"effects":[{"type":"produce_choice","resources":["glass","papyrus"],"qty":1},{"type":"extra_turn"},{"type":"vp","value":2}]},{"id":"pyramids","name":"Pirâmides","cost":{"resources":{"stone":3,"papyrus":1}},"effects":[{"type":"vp","value":9}]},{"id":"sphinx","name":"Esfinge","cost":{"resources":{"stone":1,"clay":1,"glass":2}},"effects":[{"type":"extra_turn"},{"type":"vp","value":6}]},{"id":"statue_of_zeus","name":"Estátua de Zeus","cost":{"resources":{"stone":1,"wood":1,"clay":1,"papyrus":2}},"effects":[{"type":"destroy_opponent_card","color":"brown"},{"type":"shields","value":1},{"type":"vp","value":3}]},{"id":"temple_of_artemis","name":"Templo de Ártemis","cost":{"resources":{"wood":1,"stone":1,"glass":1,"papyrus":1}},"effects":[{"type":"coins","value":12},{"type":"extra_turn"}]}];
     const PROGRESS_TOKENS = [{"id":"agriculture","name":"Agricultura","effects":[{"type":"coins","value":6},{"type":"vp","value":4}]},{"id":"architecture","name":"Arquitetura","effects":[{"type":"wonder_resource_discount","qty":2}]},{"id":"economy","name":"Economia","effects":[{"type":"receive_opponent_trade_coins"}]},{"id":"law","name":"Lei","effects":[{"type":"science","symbol":"scales"}]},{"id":"masonry","name":"Alvenaria","effects":[{"type":"blue_resource_discount","qty":2}]},{"id":"mathematics","name":"Matemática","effects":[{"type":"vp_per","scope":"self","target":"progress_token","value":3}]},{"id":"philosophy","name":"Filosofia","effects":[{"type":"vp","value":7}]},{"id":"strategy","name":"Estratégia","effects":[{"type":"bonus_shield_on_red","value":1}]},{"id":"theology","name":"Teologia","effects":[{"type":"extra_turn_on_all_wonders"}]},{"id":"urbanism","name":"Urbanismo","effects":[{"type":"coins","value":6},{"type":"coins_on_chain","value":4}]}];
     const cardMap = Object.fromEntries(CARDS.map(c => [c.id, c]));
@@ -304,10 +340,46 @@
       collectEffects(ps).forEach(e => { if (e.type === "science" && e.symbol) c[e.symbol] = (c[e.symbol] || 0) + 1; });
       return c;
     }
-    function scoreOf(ps) {
+    function militaryVp(military, pid) {
+      const m = military || 0;
+      const dist = pid === "p1" ? m : -m;
+      if (dist >= 6) return 10;
+      if (dist >= 3) return 5;
+      if (dist >= 1) return 2;
+      return 0;
+    }
+    function scoreOf(ps, military, pid) {
       let s = Math.floor((ps.coins || 0) / 3);
       collectEffects(ps).forEach(e => { if (e.type === "vp") s += (e.value || 0); });
+      if (pid) s += militaryVp(military, pid);
       return s;
+    }
+    function scoreBreakdown(ps, military, pid) {
+      const items = [];
+      const milPts = pid ? militaryVp(military, pid) : 0;
+      if (milPts > 0) items.push({ label: `Trilha Militar (${military > 0 ? "+" : ""}${military})`, value: milPts });
+      const coinPts = Math.floor((ps.coins || 0) / 3);
+      if (coinPts > 0) items.push({ label: `Moedas (${ps.coins})`, value: coinPts });
+      (ps.cards || []).forEach(id => {
+        const c = cardMap[id];
+        if (!c?.effects) return;
+        const vp = c.effects.reduce((acc, e) => acc + (e.type === "vp" ? (e.value || 0) : 0), 0);
+        if (vp > 0) items.push({ label: c.name, value: vp });
+      });
+      (ps.wonders || []).forEach(w => {
+        if (!w.built) return;
+        const wd = wonderMap[w.wonderId];
+        if (!wd?.effects) return;
+        const vp = wd.effects.reduce((acc, e) => acc + (e.type === "vp" ? (e.value || 0) : 0), 0);
+        if (vp > 0) items.push({ label: `Maravilha: ${wd.name}`, value: vp });
+      });
+      (ps.progressTokens || []).forEach(id => {
+        const t = tokenMap[id];
+        if (!t?.effects) return;
+        const vp = t.effects.reduce((acc, e) => acc + (e.type === "vp" ? (e.value || 0) : 0), 0);
+        if (vp > 0) items.push({ label: `Ficha: ${t.name}`, value: vp });
+      });
+      return items;
     }
 
     function applyAction(state, type, payload) {
@@ -334,11 +406,72 @@
         (effs || []).forEach(e => {
           if (e.type === "coins") p.coins += (e.value || 0);
           else if (e.type === "opponent_lose_coins") o.coins = Math.max(0, o.coins - (e.value || 0));
-          else if (e.type === "shields") next.military = Math.max(-9, Math.min(9, next.military + (e.value || 0) * (pid === "p1" ? 1 : -1)));
+          else if (e.type === "shields") {
+            next.militaryTokens = next.militaryTokens || { p1: { "2": true, "5": true }, p2: { "2": true, "5": true } };
+            next.militaryTokens.p1 = next.militaryTokens.p1 || { "2": true, "5": true };
+            next.militaryTokens.p2 = next.militaryTokens.p2 || { "2": true, "5": true };
+            next.military = Math.max(-9, Math.min(9, next.military + (e.value || 0) * (pid === "p1" ? 1 : -1)));
+            if (pid === "p1") {
+              if (next.military >= 3 && next.militaryTokens.p2["2"]) {
+                o.coins = Math.max(0, o.coins - 2);
+                next.militaryTokens.p2["2"] = false;
+              }
+              if (next.military >= 6 && next.militaryTokens.p2["5"]) {
+                o.coins = Math.max(0, o.coins - 5);
+                next.militaryTokens.p2["5"] = false;
+              }
+            } else {
+              if (next.military <= -3 && next.militaryTokens.p1["2"]) {
+                o.coins = Math.max(0, o.coins - 2);
+                next.militaryTokens.p1["2"] = false;
+              }
+              if (next.military <= -6 && next.militaryTokens.p1["5"]) {
+                o.coins = Math.max(0, o.coins - 5);
+                next.militaryTokens.p1["5"] = false;
+              }
+            }
+          }
           else if (e.type === "trade_discount") { p.tradeDiscounts = p.tradeDiscounts || {}; (e.resources || []).forEach(r => p.tradeDiscounts[r] = true); }
           else if (e.type === "extra_turn") extra = true;
           else if (e.type === "science" && sciCounts(p)[e.symbol] === 2 && next.progressTokens.length > 0) next.phase = "pick_progress";
+          else if (e.type === "destroy_opponent_card") {
+            const targets = (o.cards || []).filter(id => cardMap[id]?.color === e.color);
+            if (targets.length === 1) {
+              const idx = o.cards.indexOf(targets[0]);
+              if (idx !== -1) {
+                o.cards.splice(idx, 1);
+                next.discardedCards = next.discardedCards || [];
+                next.discardedCards.push(targets[0]);
+              }
+            } else if (targets.length > 1) {
+              next.phase = "destroy_card";
+              next.destroyColor = e.color;
+            }
+          }
+          else if (e.type === "build_from_discard") {
+            if ((next.discardedCards || []).length > 0) {
+              next.phase = "build_from_discard";
+            }
+          }
+          else if (e.type === "pick_progress_from_discard") {
+            const used = new Set([
+              ...(next.progressTokens || []),
+              ...(next.players.p1.progressTokens || []),
+              ...(next.players.p2.progressTokens || [])
+            ]);
+            const pool = shuffle(PROGRESS_TOKENS.map(t => t.id).filter(id => !used.has(id))).slice(0, 3);
+            if (pool.length === 1) {
+              p.progressTokens.push(pool[0]);
+              extra = applyEff(tokenMap[pool[0]]?.effects) || extra;
+            } else if (pool.length > 1) {
+              next.phase = "pick_progress_discard";
+              next.progressDiscardChoices = pool;
+            }
+          }
         });
+        if (next.phase === "destroy_card") next.destroyExtraTurn = extra;
+        if (next.phase === "build_from_discard") next.buildDiscardExtraTurn = extra;
+        if (next.phase === "pick_progress_discard") next.progressDiscardExtraTurn = extra;
         return extra;
       }
       function finishTurn(extra) {
@@ -349,12 +482,19 @@
         if (!left) {
           if (next.era < 3) {
             next.era += 1;
-            const ids = shuffle(CARDS.filter(c => c.era === next.era).map(c => c.id)).slice(0, 20);
+            let ids;
+            if (next.era === 3) {
+              const e3Normal = shuffle(CARDS.filter(c => c.era === 3 && c.color !== "purple").map(c => c.id)).slice(0, 17);
+              const e3Guilds = shuffle(CARDS.filter(c => c.era === 3 && c.color === "purple").map(c => c.id)).slice(0, 3);
+              ids = shuffle(e3Normal.concat(e3Guilds));
+            } else {
+              ids = shuffle(CARDS.filter(c => c.era === next.era).map(c => c.id)).slice(0, 20);
+            }
             next.pyramid = buildPyramid(next.era, ids);
             next.activePlayer = next.military < 0 ? "p1" : "p2";
             return;
           }
-          const s1 = scoreOf(next.players.p1), s2 = scoreOf(next.players.p2);
+          const s1 = scoreOf(next.players.p1, next.military, "p1"), s2 = scoreOf(next.players.p2, next.military, "p2");
           next.phase = "game_over";
           next.winner = s1 > s2 ? { playerId:"p1", reason:"civil ("+s1+"x"+s2+")" } : s2 > s1 ? { playerId:"p2", reason:"civil ("+s2+"x"+s1+")" } : { playerId:"tie", reason:"empate" };
           return;
@@ -371,6 +511,48 @@
         next.phase = "draft";
         const extra = applyEff(tokenMap[payload.tokenId]?.effects);
         finishTurn(extra);
+        return next;
+      }
+      if (type === "DESTROY_OPPONENT_CARD") {
+        const cardId = payload.cardId;
+        const idx = (o.cards || []).indexOf(cardId);
+        if (idx === -1 || cardMap[cardId]?.color !== next.destroyColor) return null;
+        o.cards.splice(idx, 1);
+        next.discardedCards = next.discardedCards || [];
+        next.discardedCards.push(cardId);
+        const extra = !!next.destroyExtraTurn;
+        delete next.destroyColor;
+        delete next.destroyExtraTurn;
+        next.phase = "draft";
+        finishTurn(extra);
+        return next;
+      }
+      if (type === "BUILD_FROM_DISCARD") {
+        const cardId = payload.cardId;
+        const idx = (next.discardedCards || []).indexOf(cardId);
+        if (idx === -1) return null;
+        const card = cardMap[cardId];
+        if (!card) return null;
+        next.discardedCards.splice(idx, 1);
+        p.cards.push(cardId);
+        const prevExtra = !!next.buildDiscardExtraTurn;
+        delete next.buildDiscardExtraTurn;
+        next.phase = "draft";
+        const extra = applyEff(card.effects) || prevExtra;
+        if (next.phase === "draft") finishTurn(extra);
+        return next;
+      }
+      if (type === "CHOOSE_PROGRESS_DISCARD") {
+        const tokenId = payload.tokenId;
+        const idx = (next.progressDiscardChoices || []).indexOf(tokenId);
+        if (idx === -1) return null;
+        const prevExtra = !!next.progressDiscardExtraTurn;
+        delete next.progressDiscardChoices;
+        delete next.progressDiscardExtraTurn;
+        p.progressTokens.push(tokenId);
+        next.phase = "draft";
+        const extra = applyEff(tokenMap[tokenId]?.effects) || prevExtra;
+        if (next.phase === "draft") finishTurn(extra);
         return next;
       }
 
@@ -411,7 +593,7 @@
         w.builtWithCardId = card.id;
         reveal(slot.id);
         const extra = applyEff(def.effects);
-        finishTurn(extra);
+        if (next.phase !== "destroy_card" && next.phase !== "build_from_discard" && next.phase !== "pick_progress_discard") finishTurn(extra);
         return next;
       }
       return null;
@@ -563,7 +745,36 @@
           : (e.scope === "self" ? "que você tiver" : "dos dois jogadores");
         return `Ganha ${val} ${val === 1 ? "PV" : "PV"} por cada ${target} ${scope}.`;
       }
+      if (e.type === "extra_turn") {
+        return `Permite jogar mais um turno imediatamente.`;
+      }
+      if (e.type === "opponent_lose_coins") {
+        return `O oponente perde ${val} ${val === 1 ? "moeda" : "moedas"} para o banco.`;
+      }
+      if (e.type === "destroy_opponent_card") {
+        const colorName = e.color === "brown" ? "marrom" : (e.color === "grey" ? "cinza" : e.color);
+        return `Destrói uma carta ${colorName} do oponente.`;
+      }
+      if (e.type === "pick_progress_from_discard") {
+        return `Permite escolher ${e.count || 1} ficha de progresso descartada.`;
+      }
+      if (e.type === "build_from_discard") {
+        return `Permite construir gratuitamente ${e.count || 1} carta do descarte.`;
+      }
       return e.type;
+    }
+
+    function openWonderHelpModal(wonder) {
+      if (!wonder) return;
+      document.getElementById("cardHelpTitle").textContent = wonder.name;
+      document.getElementById("cardHelpMeta").textContent = "Maravilha";
+      const body = document.getElementById("cardHelpBody");
+      const costText = formatCostBase(wonder.cost);
+      const descList = (wonder.effects || []).map(e => `<li>${describeEffect(e)}</li>`).join("");
+      body.innerHTML =
+        `<div><strong>Custo base:</strong> ${costText}</div>` +
+        `<div><strong>Efeitos:</strong><ul style="margin:6px 0 0 18px;display:flex;flex-direction:column;gap:4px;">${descList || "<li>Sem efeito.</li>"}</ul></div>`;
+      document.getElementById("cardHelpModal").classList.remove("hidden");
     }
 
     function openCardHelpModal(card) {
@@ -628,7 +839,8 @@
         const costTxt = formatCostBase(d.cost);
         const bg = w.built ? "var(--gold);color:#111" : "var(--surface2)";
         return `<div class="chip" style="width:100%;display:flex;flex-direction:column;gap:4px;padding:6px 8px;background:${bg}">` +
-          `<div class="wonder-img-wrap">` +
+          `<div class="wonder-img-wrap" onclick="event.stopPropagation();openWonderHelpModal(wonderMap['${d.id}'])">` +
+            `<button type="button" class="tile-help-btn" title="Ver efeito da maravilha">?</button>` +
             `<img src="cards/${d.id}.jpg" alt="${d.name}" style="width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;" onerror="this.style.display='none';" />` +
             `<div class="wonder-name-badge">${w.built ? "✓ " : ""}${d.name}</div>` +
           `</div>` +
@@ -661,7 +873,7 @@
         `<h3>${playerNames[pid] || pid.toUpperCase()}</h3>` +
         `<div class="stats">` +
         `<div class="stat"><span>Moedas</span><strong>${ps.coins}</strong></div>` +
-        `<div class="stat"><span>Pontos</span><strong>${scoreOf(ps)}</strong></div>` +
+        `<div class="stat"><span>Pontos</span><strong>${scoreOf(ps, currentState.military, pid)}</strong></div>` +
         `<div class="stat"><span>Cartas</span><strong>${(ps.cards || []).length}</strong></div>` +
         `<div class="stat"><span>Fichas</span><strong>${(ps.progressTokens || []).length}</strong></div>` +
         `</div>` +
@@ -696,10 +908,30 @@
         document.getElementById("turnMsg").textContent = "Vez de " + activeName;
       }
 
-      document.getElementById("milLabel").textContent = "Militar: " + (currentState.military > 0 ? "+" : "") + currentState.military;
+      const milVal = currentState.military || 0;
+      const milTokens = currentState.militaryTokens || { p1: { "2": true, "5": true }, p2: { "2": true, "5": true } };
+      const p1MilVp = militaryVp(milVal, "p1");
+      const p2MilVp = militaryVp(milVal, "p2");
+      const milVpText = p1MilVp > 0 ? ` · P1 +${p1MilVp} PV` : p2MilVp > 0 ? ` · P2 +${p2MilVp} PV` : "";
+      document.getElementById("milLabel").textContent = "Militar: " + (milVal > 0 ? "+" : "") + milVal + milVpText;
       let milHtml = "";
       for (let i = -9; i <= 9; i++) {
-        milHtml += `<div class="mil-c${i===0?" center":""}${i===currentState.military?" mark":""}"></div>`;
+        let title = `Posição ${i}`;
+        const abs = Math.abs(i);
+        if (abs >= 6 && abs <= 8) title += ` (+10 PV)`;
+        else if (abs >= 3 && abs <= 5) title += ` (+5 PV)`;
+        else if (abs >= 1 && abs <= 2) title += ` (+2 PV)`;
+        if (i === -3) title += ` | P1 perde 2 moedas (${milTokens.p1?.["2"] ? "ativo" : "usado"})`;
+        if (i === -6) title += ` | P1 perde 5 moedas (${milTokens.p1?.["5"] ? "ativo" : "usado"})`;
+        if (i === 3) title += ` | P2 perde 2 moedas (${milTokens.p2?.["2"] ? "ativo" : "usado"})`;
+        if (i === 6) title += ` | P2 perde 5 moedas (${milTokens.p2?.["5"] ? "ativo" : "usado"})`;
+        let badge = "";
+        if (i === -3) badge = milTokens.p1?.["2"] ? "-2" : "";
+        else if (i === -6) badge = milTokens.p1?.["5"] ? "-5" : "";
+        else if (i === 3) badge = milTokens.p2?.["2"] ? "-2" : "";
+        else if (i === 6) badge = milTokens.p2?.["5"] ? "-5" : "";
+        const style = badge ? ` style="font-size:0.55rem;display:flex;align-items:center;justify-content:center;color:#f0c24b;font-weight:700;"` : "";
+        milHtml += `<div class="mil-c${i===0?" center":""}${i===milVal?" mark":""}" title="${title}"${style}>${badge}</div>`;
       }
       document.getElementById("milTrack").innerHTML = milHtml;
 
@@ -749,6 +981,97 @@
       } else {
         pBar.classList.add("hidden");
         pModal.classList.add("hidden");
+      }
+
+      const dModal = document.getElementById("destroyCardModal");
+      if (currentState.phase === "destroy_card" && canAct) {
+        const dGrid = document.getElementById("destroyCardModalGrid");
+        const activeName = playerNames[currentState.activePlayer] || currentState.activePlayer.toUpperCase();
+        const oppId = currentState.activePlayer === "p1" ? "p2" : "p1";
+        const colorLabel = TARGET_LABEL[currentState.destroyColor] || currentState.destroyColor;
+        document.getElementById("destroyCardModalTitle").textContent = `Escolha uma ${colorLabel} do oponente para destruir`;
+        document.getElementById("destroyCardModalMeta").textContent = `Vez de ${activeName} escolher.`;
+        dGrid.innerHTML = "";
+        const targets = ((currentState.players[oppId]?.cards) || []).filter(id => cardMap[id]?.color === currentState.destroyColor);
+        targets.forEach(cid => {
+          const c = cardMap[cid];
+          const eff = c ? formatEffects(c.effects) : "";
+          const cardEl = document.createElement("div");
+          cardEl.className = "wonder-pick-card";
+          cardEl.innerHTML =
+            `<strong>${c ? c.name : cid}</strong>` +
+            `<div style="font-size:0.82rem;color:var(--muted);">${eff || "Sem efeito."}</div>`;
+          const pickBtn = document.createElement("button");
+          pickBtn.className = "btn btn-primary";
+          pickBtn.textContent = "Destruir";
+          pickBtn.onclick = () => {
+            dModal.classList.add("hidden");
+            dispatch("DESTROY_OPPONENT_CARD", { cardId: cid });
+          };
+          cardEl.appendChild(pickBtn);
+          dGrid.appendChild(cardEl);
+        });
+        dModal.classList.remove("hidden");
+      } else {
+        dModal.classList.add("hidden");
+      }
+
+      const bdModal = document.getElementById("buildDiscardModal");
+      if (currentState.phase === "build_from_discard" && canAct) {
+        const bdGrid = document.getElementById("buildDiscardModalGrid");
+        const activeName = playerNames[currentState.activePlayer] || currentState.activePlayer.toUpperCase();
+        document.getElementById("buildDiscardModalMeta").textContent = `Vez de ${activeName} escolher uma carta descartada.`;
+        bdGrid.innerHTML = "";
+        (currentState.discardedCards || []).forEach(cid => {
+          const c = cardMap[cid];
+          const eff = c ? formatEffects(c.effects) : "";
+          const cardEl = document.createElement("div");
+          cardEl.className = "wonder-pick-card";
+          cardEl.innerHTML =
+            `<strong>${c ? c.name : cid}</strong>` +
+            `<div style="font-size:0.82rem;color:var(--muted);">${eff || "Sem efeito."}</div>`;
+          const pickBtn = document.createElement("button");
+          pickBtn.className = "btn btn-primary";
+          pickBtn.textContent = "Construir";
+          pickBtn.onclick = () => {
+            bdModal.classList.add("hidden");
+            dispatch("BUILD_FROM_DISCARD", { cardId: cid });
+          };
+          cardEl.appendChild(pickBtn);
+          bdGrid.appendChild(cardEl);
+        });
+        bdModal.classList.remove("hidden");
+      } else {
+        bdModal.classList.add("hidden");
+      }
+
+      const pdModal = document.getElementById("progressDiscardModal");
+      if (currentState.phase === "pick_progress_discard" && canAct) {
+        const pdGrid = document.getElementById("progressDiscardModalGrid");
+        const activeName = playerNames[currentState.activePlayer] || currentState.activePlayer.toUpperCase();
+        document.getElementById("progressDiscardModalMeta").textContent = `Vez de ${activeName} escolher uma ficha.`;
+        pdGrid.innerHTML = "";
+        (currentState.progressDiscardChoices || []).forEach(tid => {
+          const t = tokenMap[tid];
+          const eff = t ? formatEffects(t.effects) : "";
+          const cardEl = document.createElement("div");
+          cardEl.className = "wonder-pick-card";
+          cardEl.innerHTML =
+            `<strong>${t ? t.name : tid}</strong>` +
+            `<div style="font-size:0.82rem;color:var(--muted);">${eff || "Sem efeito."}</div>`;
+          const pickBtn = document.createElement("button");
+          pickBtn.className = "btn btn-primary";
+          pickBtn.textContent = "Escolher";
+          pickBtn.onclick = () => {
+            pdModal.classList.add("hidden");
+            dispatch("CHOOSE_PROGRESS_DISCARD", { tokenId: tid });
+          };
+          cardEl.appendChild(pickBtn);
+          pdGrid.appendChild(cardEl);
+        });
+        pdModal.classList.remove("hidden");
+      } else {
+        pdModal.classList.add("hidden");
       }
 
       renderPanel("p1Panel", "p1", currentState.players.p1, currentState.activePlayer === "p1");
@@ -848,11 +1171,18 @@
         const ps = currentState.players[pid];
         const isWinner = currentState.winner?.playerId === pid;
         const builtW = (ps.wonders || []).filter(w => w.built).length;
+        const breakdown = scoreBreakdown(ps, currentState.military, pid);
+        const logHtml = breakdown.length
+          ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:2px;font-size:0.74rem;color:var(--muted);max-height:140px;overflow-y:auto;">` +
+            breakdown.map(it => `<div style="display:flex;justify-content:space-between;gap:8px;"><span>${it.label}</span><strong style="color:var(--text);">+${it.value}</strong></div>`).join("") +
+            `</div>`
+          : `<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:0.74rem;color:var(--muted);">Nenhum ponto registrado</div>`;
         return `<div class="wonder-pick-card" style="text-align:left;${isWinner ? "border-color:var(--gold);" : ""}">` +
           `<strong>${isWinner ? "🏆 " : ""}${playerNames[pid] || pid.toUpperCase()}</strong>` +
-          `<div style="font-size:0.85rem;">Pontos: <strong>${scoreOf(ps)}</strong></div>` +
+          `<div style="font-size:0.85rem;">Pontos: <strong>${scoreOf(ps, currentState.military, pid)}</strong></div>` +
           `<div style="font-size:0.78rem;color:var(--muted);">Moedas: ${ps.coins} · Cartas: ${(ps.cards || []).length}</div>` +
           `<div style="font-size:0.78rem;color:var(--muted);">Maravilhas: ${builtW} · Fichas: ${(ps.progressTokens || []).length}</div>` +
+          logHtml +
           `</div>`;
       }).join("");
       modal.classList.remove("hidden");
@@ -885,7 +1215,8 @@
         const card = document.createElement("div");
         card.className = "wonder-pick-card";
         card.innerHTML =
-          `<div class="wonder-img-wrap">` +
+          `<div class="wonder-img-wrap" onclick="event.stopPropagation();openWonderHelpModal(wonderMap['${d.id}'])">` +
+            `<button type="button" class="tile-help-btn" title="Ver efeito da maravilha">?</button>` +
             `<img src="cards/${d.id}.jpg" alt="${d.name}" style="width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block;" onerror="this.style.display='none';" />` +
             `<div class="wonder-name-badge">${d.name}</div>` +
           `</div>` +
@@ -919,7 +1250,7 @@
       const modal = document.getElementById("wonderBuiltPop");
       const img = document.getElementById("wonderBuiltImg");
       img.style.display = "block";
-      img.src = `wonders/${wonder.id}.jpg`;
+      img.src = `cards/${wonder.id}.jpg`;
       img.alt = wonder.name;
       document.getElementById("wonderBuiltTitle").textContent = wonder.name;
       const effText = formatEffects(wonder.effects);
