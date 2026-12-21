@@ -26,10 +26,16 @@
     .chips { display:flex; flex-wrap:wrap; gap:5px; }
     .chip { font-size:0.72rem; padding:3px 7px; border-radius:5px; color:#fff; font-weight:600; }
     .board { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:14px; }
-    .mil { width:100%; max-width:620px; display:grid; grid-template-columns:repeat(19,1fr); gap:2px; }
-    .mil-c { height:14px; border-radius:3px; background:var(--surface2); border:1px solid var(--border); }
-    .mil-c.center { background:#3d4766; }
-    .mil-c.mark { background:#e05d5d; border-color:#fff; transform:scale(1.15); }
+    .mil-board { position:relative; width:100%; max-width:680px; aspect-ratio:3798/1024; background:url("military_track/military_track_merged.png") center/100% 100% no-repeat; user-select:none; }
+    .mil-progress-slots { position:absolute; top:1.5%; left:24.6%; width:50.8%; height:35.0%; display:grid; grid-template-columns:repeat(5,1fr); align-items:center; justify-items:center; }
+    .mil-progress-slots .progress-token-wrap { width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+    .mil-progress-slots .progress-token-img { width:78%; height:78%; max-width:64px; max-height:64px; object-fit:contain; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.65)); }
+    .mil-progress-slots .token-help-btn { top:2px; right:4px; }
+    .mil { position:absolute; top:42.0%; left:4.6%; width:90.8%; height:32.0%; display:grid; grid-template-columns:repeat(19,1fr); align-items:center; }
+    .mil-c { position:relative; height:100%; display:flex; align-items:center; justify-content:center; border-radius:50%; }
+    .mil-c.center::before { content:""; position:absolute; inset:14% 18%; border:1.5px dashed rgba(255,255,255,0.45); border-radius:50%; pointer-events:none; }
+    .mil-c.mark::after { content:""; width:105%; aspect-ratio:1; background:url("icons/shield.png") center/contain no-repeat; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.85)) drop-shadow(0 0 6px rgba(240,194,75,0.75)); z-index:2; }
+    .mil-badge { position:absolute; bottom:-58%; left:50%; transform:translateX(-50%); font-size:0.62rem; line-height:1; padding:2px 4px; border-radius:4px; background:rgba(21,24,33,0.88); border:1px solid #f0c24b; color:#f0c24b; font-weight:700; white-space:nowrap; pointer-events:none; z-index:3; }
     .pyramid { display:flex; flex-direction:column; gap:8px; align-items:center; width:100%; overflow-x:auto; }
     .prow { display:flex; gap:8px; justify-content:center; }
     .tile { width:118px; min-height:74px; border-radius:9px; border:2px solid rgba(255,255,255,0.22); padding:5px; font-size:0.72rem; color:#fff; display:flex; flex-direction:column; justify-content:space-between; gap:3px; overflow:hidden; }
@@ -38,6 +44,12 @@
     .tile-name-badge { position:absolute; bottom:5px; left:4px; right:4px; background:rgba(242,246,251,0.95); color:#1a2030; font-weight:800; font-size:0.66rem; text-align:center; padding:2px 4px; border-radius:5px; box-shadow:0 2px 6px rgba(0,0,0,0.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:0.01em; }
     .tile-help-btn { position:absolute; top:4px; right:4px; width:18px; height:18px; border-radius:999px; border:1px solid rgba(255,255,255,0.45); background:rgba(15,19,29,0.82); color:#fff; font-size:0.68rem; font-weight:800; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; z-index:2; }
     .tile-help-btn:hover { background:var(--gold); color:#151821; border-color:var(--gold); }
+    .token-help-btn { display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; margin-left:4px; border-radius:999px; border:1px solid rgba(255,255,255,0.45); background:rgba(15,19,29,0.75); color:#fff; font-size:0.62rem; font-weight:800; line-height:1; cursor:pointer; padding:0; vertical-align:middle; }
+    .token-help-btn:hover { background:var(--gold); color:#151821; border-color:var(--gold); }
+    .progress-token-wrap { position:relative; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+    .progress-token-img { width:52px; height:52px; border-radius:50%; object-fit:contain; display:block; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.45)); transition:transform 0.15s ease; }
+    .progress-token-wrap:hover .progress-token-img { transform:scale(1.08); }
+    .progress-token-wrap .token-help-btn { position:absolute; top:-2px; right:-4px; margin-left:0; width:16px; height:16px; font-size:0.62rem; background:rgba(15,19,29,0.88); }
     .tile-img-wrap { cursor:pointer; }
     .wonder-img-wrap { position:relative; width:100%; border-radius:5px; overflow:hidden; background:#0f131d; cursor:pointer; }
     .wonder-name-badge { position:absolute; bottom:5px; left:50%; transform:translateX(-53%); width:68%; background:rgba(242,246,251,0.95); color:#1a2030; font-weight:800; font-size:0.64rem; text-align:center; padding:2px 6px; border-radius:5px; box-shadow:0 2px 6px rgba(0,0,0,0.35); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -106,13 +118,15 @@
     <div id="gameArea" class="layout hidden">
       <aside id="p1Panel" class="panel"></aside>
       <section class="board">
-        <div style="width:100%; max-width:620px;">
+        <div style="width:100%; max-width:680px;">
           <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); margin-bottom:4px;">
             <span>P2 (-9)</span><span id="milLabel">Militar: 0</span><span>P1 (+9)</span>
           </div>
-          <div id="milTrack" class="mil"></div>
+          <div class="mil-board">
+            <div id="tokenList" class="mil-progress-slots"></div>
+            <div id="milTrack" class="mil"></div>
+          </div>
         </div>
-        <div id="tokenList" class="chips"></div>
         <div id="pyramid" class="pyramid"></div>
       </section>
       <aside id="p2Panel" class="panel"></aside>
@@ -234,6 +248,36 @@
     const cardMap = Object.fromEntries(CARDS.map(c => [c.id, c]));
     const wonderMap = Object.fromEntries(WONDERS.map(w => [w.id, w]));
     const tokenMap = Object.fromEntries(PROGRESS_TOKENS.map(t => [t.id, t]));
+    const TOKEN_IMG_MAP = {
+      agriculture: "tokens/agricultura.png",
+      architecture: "tokens/arquitetura.png",
+      economy: "tokens/economia.png",
+      law: "tokens/lei.png",
+      masonry: "tokens/alvenaria.png",
+      mathematics: "tokens/matematica.png",
+      philosophy: "tokens/filosofia.png",
+      strategy: "tokens/estrategia.png",
+      theology: "tokens/teologia.png",
+      urbanism: "tokens/urbanismo.png"
+    };
+    const SCIENCE_IMG_MAP = {
+      globe: "science_tokens/globo.png",
+      scales: "science_tokens/balanca.png",
+      sundial: "science_tokens/relogio_sol.png",
+      mortar: "science_tokens/almofariz.png",
+      triangle: "science_tokens/prumo.png",
+      plumb: "science_tokens/prumo.png",
+      compass: "science_tokens/prumo.png",
+      quill: "science_tokens/pena.png",
+      wheel: "science_tokens/roda.png"
+    };
+    function scienceIconHtml(symbol, size = 18) {
+      const img = SCIENCE_IMG_MAP[symbol];
+      if (img) {
+        return `<img src="${img}" alt="${symbol}" title="${symbol}" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;" />`;
+      }
+      return `${ICON.science}${symbol}`;
+    }
 
     function getOpp(pid) { return pid === "p1" ? "p2" : "p1"; }
     function shuffle(arr) {
@@ -635,21 +679,22 @@
     }
 
     const SVG_WRAP = (inner, label) => `<svg viewBox="0 0 16 16" width="13" height="13" aria-label="${label}" style="vertical-align:-2px;display:inline-block;">${inner}</svg>`;
+    const IMG_ICON = (src, label) => `<img src="${src}" alt="${label}" title="${label}" width="15" height="15" style="object-fit:contain;vertical-align:-3px;display:inline-block;">`;
     const ICON = {
-      wood: SVG_WRAP('<rect x="2" y="5" width="12" height="6" rx="2" fill="#8b5a2b"/><circle cx="3.5" cy="8" r="2.2" fill="#c9975c"/><line x1="6" y1="6.5" x2="12" y2="6.5" stroke="#5a3616" stroke-width="1"/>', "Madeira"),
-      clay: SVG_WRAP('<rect x="1.5" y="4" width="6" height="4" rx="0.8" fill="#c85a32"/><rect x="8.5" y="4" width="6" height="4" rx="0.8" fill="#d96b43"/><rect x="4" y="9" width="8" height="4" rx="0.8" fill="#b34a24"/>', "Argila"),
-      stone: SVG_WRAP('<polygon points="2,11 4,5 9,3 14,6 13,12 6,13" fill="#9aa4b2" stroke="#5e6875" stroke-width="1"/><polygon points="4,5 9,3 11,7 6,8" fill="#cfd6df" opacity="0.6"/>', "Pedra"),
-      glass: SVG_WRAP('<path d="M6 2h4v2l3 8a2 2 0 0 1-1.9 2.6H4.9A2 2 0 0 1 3 12l3-8V2z" fill="#5cc8ff" stroke="#1f7ea8" stroke-width="1"/><path d="M5.2 9.5h5.6l1 2.8H4.2z" fill="#b8ecff" opacity="0.8"/>', "Vidro"),
-      papyrus: SVG_WRAP('<rect x="3" y="2" width="10" height="12" rx="1.5" fill="#e8cfa0" stroke="#9e7f47" stroke-width="1"/><line x1="5" y1="5.5" x2="11" y2="5.5" stroke="#9e7f47" stroke-width="1"/><line x1="5" y1="8" x2="11" y2="8" stroke="#9e7f47" stroke-width="1"/><line x1="5" y1="10.5" x2="9" y2="10.5" stroke="#9e7f47" stroke-width="1"/>', "Papiro"),
+      wood: IMG_ICON("icons/wood.png", "Madeira"),
+      clay: IMG_ICON("icons/clay.png", "Argila"),
+      stone: IMG_ICON("icons/stone.png", "Pedra"),
+      glass: IMG_ICON("icons/glass.png", "Vidro"),
+      papyrus: IMG_ICON("icons/papyrus.png", "Papiro"),
       coin: SVG_WRAP('<circle cx="8" cy="8" r="6.5" fill="#f0c24b" stroke="#9e7412" stroke-width="1.2"/><text x="8" y="11" text-anchor="middle" font-size="8" font-weight="800" fill="#5c3e00">$</text>', "Moeda"),
-      vp: SVG_WRAP('<path d="M2 13h12M3 13V7l5-4 5 4v6" fill="none" stroke="#8fd19e" stroke-width="1.6" stroke-linecap="round"/><rect x="6.5" y="8.5" width="3" height="4.5" fill="#8fd19e"/>', "PV"),
-      shield: SVG_WRAP('<path d="M8 1.8l5.5 2v4.3c0 3.3-2.3 5.5-5.5 6.4-3.2-.9-5.5-3.1-5.5-6.4V3.8L8 1.8z" fill="#e05d5d" stroke="#fff" stroke-width="0.9"/>', "Escudo"),
+      vp: IMG_ICON("icons/vp.png", "PV"),
+      shield: IMG_ICON("icons/shield.png", "Escudo"),
       science: SVG_WRAP('<circle cx="8" cy="8" r="5.5" fill="none" stroke="#6ee7b7" stroke-width="1.5"/><circle cx="8" cy="8" r="2" fill="#6ee7b7"/><line x1="8" y1="1.5" x2="8" y2="4.5" stroke="#6ee7b7" stroke-width="1.2"/>', "Ciência")
     };
     const RES_ICON = { wood: ICON.wood, clay: ICON.clay, stone: ICON.stone, glass: ICON.glass, papyrus: ICON.papyrus };
     const RES_NAME = { wood: "Madeira", clay: "Argila", stone: "Pedra", glass: "Vidro", papyrus: "Papiro" };
 
-    function formatEffects(effects) {
+    function formatEffects(effects, useScienceSvg = false) {
       if (!effects || !effects.length) return "";
       return effects.map(e => {
         if (e.type === "produce") return `${RES_ICON[e.resource] || e.resource}${e.qty || 1}`;
@@ -657,7 +702,7 @@
         if (e.type === "vp") return `${ICON.vp}${e.value}`;
         if (e.type === "shields") return `${ICON.shield}${e.value}`;
         if (e.type === "coins") return `${ICON.coin}${e.value}`;
-        if (e.type === "science") return `${ICON.science}${e.symbol}`;
+        if (e.type === "science") return useScienceSvg ? `${ICON.science}${e.symbol}` : scienceIconHtml(e.symbol, 18);
         if (e.type === "trade_discount") return `1${ICON.coin}:${(e.resources || []).map(r => RES_ICON[r] || r).join("")}`;
         if (e.type === "extra_turn") return "+Turno";
         if (e.type === "opponent_lose_coins") return `-${e.value}${ICON.coin} op.`;
@@ -761,7 +806,36 @@
       if (e.type === "build_from_discard") {
         return `Permite construir gratuitamente ${e.count || 1} carta do descarte.`;
       }
+      if (e.type === "wonder_resource_discount") {
+        return `Suas futuras maravilhas custam ${qty} ${qty === 1 ? "recurso" : "recursos"} a menos.`;
+      }
+      if (e.type === "blue_resource_discount") {
+        return `Suas futuras cartas azuis custam ${qty} ${qty === 1 ? "recurso" : "recursos"} a menos.`;
+      }
+      if (e.type === "receive_opponent_trade_coins") {
+        return `Sempre que o oponente comprar recursos no comércio, você recebe as moedas pagas ao banco.`;
+      }
+      if (e.type === "bonus_shield_on_red") {
+        return `Suas futuras cartas vermelhas concedem +${val} ${val === 1 ? "escudo militar" : "escudos militares"} extra.`;
+      }
+      if (e.type === "extra_turn_on_all_wonders") {
+        return `Todas as suas futuras maravilhas concedem um turno extra.`;
+      }
+      if (e.type === "coins_on_chain") {
+        return `Ganha ${val} ${val === 1 ? "moeda" : "moedas"} sempre que construir uma carta gratuitamente por corrente.`;
+      }
       return e.type;
+    }
+
+    function openTokenHelpModal(token) {
+      if (!token) return;
+      document.getElementById("cardHelpTitle").textContent = token.name;
+      document.getElementById("cardHelpMeta").textContent = "Ficha de Progresso";
+      const body = document.getElementById("cardHelpBody");
+      const descList = (token.effects || []).map(e => `<li>${describeEffect(e)}</li>`).join("");
+      body.innerHTML =
+        `<div><strong>Efeitos:</strong><ul style="margin:6px 0 0 18px;display:flex;flex-direction:column;gap:4px;">${descList || "<li>Sem efeito.</li>"}</ul></div>`;
+      document.getElementById("cardHelpModal").classList.remove("hidden");
     }
 
     function openWonderHelpModal(wonder) {
@@ -829,7 +903,7 @@
       const cardsHtml = (ps.cards || []).map(cid => {
         const c = cardMap[cid];
         if (!c) return "";
-        const eff = formatEffects(c.effects);
+        const eff = formatEffects(c.effects, true);
         return `<span class="chip color-${c.color}" title="${c.name}: ${eff}">${c.name}${eff ? " · " + eff : ""}</span>`;
       }).join("");
       const wondersHtml = (ps.wonders || []).map(w => {
@@ -858,14 +932,18 @@
       const sci = sciCounts(ps);
       const sciKeys = Object.keys(sci);
       const sciHtml = sciKeys.length
-        ? sciKeys.map(sym => `<span class="chip" style="background:#1e4d37">${ICON.science} ${sym}${sci[sym] > 1 ? " ×" + sci[sym] : ""}</span>`).join("")
+        ? sciKeys.map(sym => `<span class="chip" style="background:#1e4d37" title="${sym}">${scienceIconHtml(sym, 22)}${sci[sym] > 1 ? " ×" + sci[sym] : ""}</span>`).join("")
         : `<span style="font-size:0.75rem;color:var(--muted);">Nenhum símbolo</span>`;
 
       const ownedTokensHtml = (ps.progressTokens || []).length
         ? (ps.progressTokens || []).map(tid => {
             const t = tokenMap[tid];
+            const img = TOKEN_IMG_MAP[tid];
+            if (img) {
+              return `<span class="progress-token-wrap" title="${t ? t.name : tid}" onclick="openTokenHelpModal(tokenMap['${tid}'])"><img class="progress-token-img" src="${img}" alt="${t ? t.name : tid}" style="width:44px;height:44px;" /><button type="button" class="token-help-btn" title="Ver efeito da ficha" onclick="event.stopPropagation();openTokenHelpModal(tokenMap['${tid}'])">?</button></span>`;
+            }
             const eff = t ? formatEffects(t.effects) : "";
-            return `<span class="chip" style="background:#2f3c5a">${t ? t.name : tid}${eff ? " · " + eff : ""}</span>`;
+            return `<span class="chip" style="background:#2f3c5a;cursor:pointer;" onclick="openTokenHelpModal(tokenMap['${tid}'])">${t ? t.name : tid}${eff ? " · " + eff : ""}<button type="button" class="token-help-btn" title="Ver efeito da ficha" onclick="event.stopPropagation();openTokenHelpModal(tokenMap['${tid}'])">?</button></span>`;
           }).join("")
         : "";
 
@@ -930,16 +1008,20 @@
         else if (i === -6) badge = milTokens.p1?.["5"] ? "-5" : "";
         else if (i === 3) badge = milTokens.p2?.["2"] ? "-2" : "";
         else if (i === 6) badge = milTokens.p2?.["5"] ? "-5" : "";
-        const style = badge ? ` style="font-size:0.55rem;display:flex;align-items:center;justify-content:center;color:#f0c24b;font-weight:700;"` : "";
-        milHtml += `<div class="mil-c${i===0?" center":""}${i===milVal?" mark":""}" title="${title}"${style}>${badge}</div>`;
+        const badgeHtml = badge ? `<span class="mil-badge">${badge}</span>` : "";
+        milHtml += `<div class="mil-c${i===0?" center":""}${i===milVal?" mark":""}" title="${title}">${badgeHtml}</div>`;
       }
       document.getElementById("milTrack").innerHTML = milHtml;
 
       document.getElementById("tokenList").innerHTML = (currentState.progressTokens || [])
         .map(id => {
           const t = tokenMap[id];
+          const img = TOKEN_IMG_MAP[id];
+          if (img) {
+            return `<span class="progress-token-wrap" title="${t ? t.name : id}" onclick="openTokenHelpModal(tokenMap['${id}'])"><img class="progress-token-img" src="${img}" alt="${t ? t.name : id}" /><button type="button" class="token-help-btn" title="Ver efeito da ficha" onclick="event.stopPropagation();openTokenHelpModal(tokenMap['${id}'])">?</button></span>`;
+          }
           const eff = t ? formatEffects(t.effects) : "";
-          return `<span class="badge" title="${t ? t.name : id}">${t ? t.name : id}${eff ? " · " + eff : ""}</span>`;
+          return `<span class="badge" style="cursor:pointer;" title="${t ? t.name : id}" onclick="openTokenHelpModal(tokenMap['${id}'])">${t ? t.name : id}${eff ? " · " + eff : ""}<button type="button" class="token-help-btn" title="Ver efeito da ficha" onclick="event.stopPropagation();openTokenHelpModal(tokenMap['${id}'])">?</button></span>`;
         }).join("");
 
       const canAct = currentState.phase !== "game_over" && (role === currentState.activePlayer || role === "tv");
@@ -964,8 +1046,13 @@
 
           const cardEl = document.createElement("div");
           cardEl.className = "wonder-pick-card";
+          const tImg = TOKEN_IMG_MAP[tid];
           cardEl.innerHTML =
-            `<strong>${t ? t.name : tid}</strong>` +
+            (tImg ? `<div style="display:flex;justify-content:center;padding:4px 0;"><span class="progress-token-wrap" onclick="openTokenHelpModal(tokenMap['${tid}'])"><img class="progress-token-img" src="${tImg}" alt="${t ? t.name : tid}" style="width:76px;height:76px;" /><button type="button" class="token-help-btn" title="Ver efeito da ficha" onclick="event.stopPropagation();openTokenHelpModal(tokenMap['${tid}'])">?</button></span></div>` : "") +
+            `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">` +
+              `<strong>${t ? t.name : tid}</strong>` +
+              `<button type="button" class="token-help-btn" style="margin-left:0;" title="Ver efeito da ficha" onclick="event.stopPropagation();openTokenHelpModal(tokenMap['${tid}'])">?</button>` +
+            `</div>` +
             `<div style="font-size:0.82rem;color:var(--muted);">${eff || "Sem efeito."}</div>`;
           const pickBtn = document.createElement("button");
           pickBtn.className = "btn btn-primary";
@@ -1056,8 +1143,13 @@
           const eff = t ? formatEffects(t.effects) : "";
           const cardEl = document.createElement("div");
           cardEl.className = "wonder-pick-card";
+          const tImg = TOKEN_IMG_MAP[tid];
           cardEl.innerHTML =
-            `<strong>${t ? t.name : tid}</strong>` +
+            (tImg ? `<div style="display:flex;justify-content:center;padding:4px 0;"><span class="progress-token-wrap" onclick="openTokenHelpModal(tokenMap['${tid}'])"><img class="progress-token-img" src="${tImg}" alt="${t ? t.name : tid}" style="width:76px;height:76px;" /><button type="button" class="token-help-btn" title="Ver efeito da ficha" onclick="event.stopPropagation();openTokenHelpModal(tokenMap['${tid}'])">?</button></span></div>` : "") +
+            `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">` +
+              `<strong>${t ? t.name : tid}</strong>` +
+              `<button type="button" class="token-help-btn" style="margin-left:0;" title="Ver efeito da ficha" onclick="event.stopPropagation();openTokenHelpModal(tokenMap['${tid}'])">?</button>` +
+            `</div>` +
             `<div style="font-size:0.82rem;color:var(--muted);">${eff || "Sem efeito."}</div>`;
           const pickBtn = document.createElement("button");
           pickBtn.className = "btn btn-primary";
