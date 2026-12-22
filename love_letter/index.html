@@ -613,6 +613,7 @@
         <h3 id="endTitle">Fim da Rodada</h3>
       </div>
       <div id="endReason" style="font-size:0.88rem; color:var(--muted);"></div>
+      <div id="endLastAction" class="ref-row hidden" style="border-color:var(--gold); background:var(--gold-dim);"></div>
       <div id="endReveals" style="display:flex; flex-direction:column; gap:6px;"></div>
       <div id="endScores" style="display:flex; flex-direction:column; gap:6px;"></div>
       <button id="nextRoundBtn" class="btn btn-primary hidden">Próxima Rodada</button>
@@ -692,6 +693,7 @@
     let prevRoundNum = null;
     let pendingDrawAnim = false;
     let hideDrawnCard = false;
+    let pendingEndModal = false;
     let playedOverlayActive = false;
     let playedOverlayTimer = null;
     let playedOverlayHideTimer = null;
@@ -769,6 +771,7 @@
       prevRoundNum = null;
       pendingDrawAnim = false;
       hideDrawnCard = false;
+      pendingEndModal = false;
       localStorage.setItem("ll_room", roomId);
       roomRef = db.ref(`${DB_ROOT}/rooms/${roomId}`);
       roomRef.on("value", snap => {
@@ -792,6 +795,10 @@
           if (pendingDrawAnim && !playedOverlayActive) {
             pendingDrawAnim = false;
             requestAnimationFrame(() => animateDrawFromDeck());
+          }
+          if (pendingEndModal && !playedOverlayActive) {
+            pendingEndModal = false;
+            showEndModal();
           }
           checkPrivateAlert();
         }
@@ -1009,10 +1016,11 @@
         });
       }
 
-      // End Modal
+      // End Modal (wait for center played-card overlay if active)
       if (roomData.status === "round_over" || roomData.status === "game_over") {
-        showEndModal();
+        pendingEndModal = true;
       } else {
+        pendingEndModal = false;
         document.getElementById("endModal").classList.add("hidden");
       }
     }
@@ -1091,6 +1099,12 @@
           if (pendingDrawAnim) {
             pendingDrawAnim = false;
             requestAnimationFrame(() => animateDrawFromDeck());
+          }
+          if (pendingEndModal) {
+            pendingEndModal = false;
+            if (roomData && (roomData.status === "round_over" || roomData.status === "game_over")) {
+              showEndModal();
+            }
           }
         }, 350);
       }, 2200);
@@ -1353,15 +1367,17 @@
     function finishRound(st, winnerIds, reason) {
       st.tokens = st.tokens || {};
       const revealedHands = {};
+      const discardSums = {};
       st.turnOrder.forEach(id => {
         if (!st.eliminated[id] && st.hands[id] && st.hands[id].length) {
           revealedHands[id] = st.hands[id][0];
+          discardSums[id] = (st.discards[id] || []).reduce((a, b) => a + b, 0);
         }
       });
       winnerIds.forEach(id => {
         st.tokens[id] = (st.tokens[id] || 0) + 1;
       });
-      st.roundWinner = { ids: winnerIds, reason, revealedHands };
+      st.roundWinner = { ids: winnerIds, reason, revealedHands, discardSums };
       const names = winnerIds.map(id => roomData.players[id]?.name || id).join(" e ");
       st.logs.push({ text: `🏆 ${names} venceu a rodada ${st.round}!`, ts: Date.now() });
 
@@ -1380,15 +1396,35 @@
         : `🏆 ${winnerNames} venceu a Rodada ${st.round}!`;
       document.getElementById("endReason").textContent = rw.reason || "";
 
+      const lastActionEl = document.getElementById("endLastAction");
+      const lp = st.lastPlayed;
+      if (lp && lp.cardVal && CARDS[lp.cardVal]) {
+        const lc = CARDS[lp.cardVal];
+        lastActionEl.classList.remove("hidden");
+        lastActionEl.innerHTML =
+          `<img class="ref-thumb" src="${lc.img}" alt="${lc.name}" />` +
+          `<div style="flex:1;">` +
+            `<div style="font-size:0.74rem; color:var(--gold); font-weight:800;">Última jogada — ${lc.name} (${lc.val})</div>` +
+            `<div style="font-size:0.82rem; color:var(--text); line-height:1.3;">${escapeHtml(lp.summary || "")}</div>` +
+          `</div>`;
+      } else {
+        lastActionEl.classList.add("hidden");
+      }
+
       const reveals = Object.entries(rw.revealedHands || {});
+      const dSums = rw.discardSums || {};
       document.getElementById("endReveals").innerHTML = reveals.length
         ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Cartas reveladas:</div>` +
           reveals.map(([id, v]) => {
             const name = roomData.players[id]?.name || id;
             const c = CARDS[v];
+            const sumText = (dSums[id] !== undefined) ? ` <span style="color:var(--muted);font-size:0.74rem;">· descarte: ${dSums[id]}</span>` : "";
             return `<div class="score-row ${rw.ids.includes(id) ? "winner" : ""}">` +
-              `<span>${escapeHtml(name)}</span>` +
-              `<span>${c ? `${c.emoji} ${c.val} · ${c.name}` : "-"}</span>` +
+              `<div style="display:flex; align-items:center; gap:8px;">` +
+                (c ? `<img class="ref-thumb" src="${c.img}" alt="${c.name}" />` : "") +
+                `<div><strong>${escapeHtml(name)}</strong><div style="font-size:0.78rem;">${c ? `${c.val} · ${c.name}` : "-"}${sumText}</div></div>` +
+              `</div>` +
+              (rw.ids.includes(id) ? `<span class="badge badge-gold">Venceu</span>` : "") +
             `</div>`;
           }).join("")
         : "";
