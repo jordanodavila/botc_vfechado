@@ -36,7 +36,11 @@
     .mil-c.center::before { content:""; position:absolute; inset:14% 18%; border:1.5px dashed rgba(255,255,255,0.45); border-radius:50%; pointer-events:none; }
     .mil-c.mark::after { content:""; width:105%; aspect-ratio:1; background:url("icons/shield.png") center/contain no-repeat; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.85)) drop-shadow(0 0 6px rgba(240,194,75,0.75)); z-index:2; }
     .mil-badge { position:absolute; bottom:-58%; left:50%; transform:translateX(-50%); font-size:0.62rem; line-height:1; padding:2px 4px; border-radius:4px; background:rgba(21,24,33,0.88); border:1px solid #f0c24b; color:#f0c24b; font-weight:700; white-space:nowrap; pointer-events:none; z-index:3; }
-    .pyramid { display:flex; flex-direction:column; gap:8px; align-items:center; width:100%; overflow-x:auto; }
+    .pyramid-controls { display:flex; justify-content:flex-end; width:100%; }
+    .pyramid-controls .btn { padding:5px 10px; font-size:0.78rem; }
+    .pyramid-viewport { width:100%; overflow-x:auto; display:flex; justify-content:center; }
+    .pyramid { display:flex; flex-direction:column; gap:8px; align-items:center; width:max-content; min-width:100%; transform-origin:top center; }
+    .pyramid-viewport.fit-mode { overflow-x:hidden; }
     .prow { display:flex; gap:8px; justify-content:center; }
     .tile { width:118px; min-height:74px; border-radius:9px; border:2px solid rgba(255,255,255,0.22); padding:5px; font-size:0.72rem; color:#fff; display:flex; flex-direction:column; justify-content:space-between; gap:3px; overflow:hidden; }
     .tile-img-wrap { position:relative; width:100%; border-radius:6px; overflow:hidden; background:#0f131d; }
@@ -127,7 +131,12 @@
             <div id="milTrack" class="mil"></div>
           </div>
         </div>
-        <div id="pyramid" class="pyramid"></div>
+        <div class="pyramid-controls">
+          <button id="pyramidZoomBtn" type="button" class="btn">Ajustar à tela</button>
+        </div>
+        <div id="pyramidViewport" class="pyramid-viewport">
+          <div id="pyramid" class="pyramid"></div>
+        </div>
       </section>
       <aside id="p2Panel" class="panel"></aside>
     </div>
@@ -1250,7 +1259,43 @@
         });
         pyrEl.appendChild(rowEl);
       });
+      applyPyramidZoom();
     }
+
+    let pyramidFitMode = false;
+    function applyPyramidZoom() {
+      const viewport = document.getElementById("pyramidViewport");
+      const pyr = document.getElementById("pyramid");
+      const btn = document.getElementById("pyramidZoomBtn");
+      if (!viewport || !pyr || !btn) return;
+
+      btn.textContent = pyramidFitMode ? "Tamanho normal" : "Ajustar à tela";
+      viewport.classList.toggle("fit-mode", pyramidFitMode);
+
+      pyr.style.transform = "";
+      viewport.style.height = "";
+
+      if (!pyramidFitMode) return;
+
+      const availableWidth = viewport.clientWidth;
+      const contentWidth = pyr.scrollWidth;
+      const contentHeight = pyr.scrollHeight;
+      if (!availableWidth || !contentWidth) return;
+
+      const scale = Math.min(1, availableWidth / contentWidth);
+      if (scale < 1) {
+        pyr.style.transform = `scale(${scale})`;
+        viewport.style.height = Math.ceil(contentHeight * scale) + "px";
+      }
+    }
+
+    document.getElementById("pyramidZoomBtn").addEventListener("click", () => {
+      pyramidFitMode = !pyramidFitMode;
+      applyPyramidZoom();
+    });
+    window.addEventListener("resize", () => {
+      if (pyramidFitMode) applyPyramidZoom();
+    });
 
     function showVictoryModal(winnerName, reason) {
       const modal = document.getElementById("victoryModal");
