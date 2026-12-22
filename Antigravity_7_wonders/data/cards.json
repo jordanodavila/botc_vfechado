@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "resources": ["wood", "clay", "stone", "glass", "papyrus"],
-  "scienceSymbols": ["wheel", "quill", "mortar", "sundial", "globe", "scales"],
+  "scienceSymbols": ["wheel", "quill", "mortar", "sundial", "globe", "plumb", "scales"],
   "cards": [
     {
       "id": "lumber_yard",
@@ -480,7 +480,7 @@
       "chainFrom": null,
       "chainTo": null,
       "effects": [
-        { "type": "science", "symbol": "sundial" },
+        { "type": "science", "symbol": "plumb" },
         { "type": "vp", "value": 3 }
       ]
     },
@@ -493,7 +493,7 @@
       "chainFrom": null,
       "chainTo": null,
       "effects": [
-        { "type": "science", "symbol": "sundial" },
+        { "type": "science", "symbol": "plumb" },
         { "type": "vp", "value": 3 }
       ]
     },
