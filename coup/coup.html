@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Coup — Mobile</title>
+  <style>
+    :root {
+      --bg: #12151f;
+      --surface: #1b2030;
+      --surface2: #242b40;
+      --border: #303952;
+      --text: #eef1f7;
+      --muted: #9aa4bd;
+      --gold: #e5b84b;
+      --gold-dim: rgba(229, 184, 75, 0.16);
+      --danger: #d9534f;
+      --danger-dim: rgba(217, 83, 79, 0.18);
+      --ok: #3ca374;
+      --ok-dim: rgba(60, 163, 116, 0.18);
+      --shield: #4e8df5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { display: flex; justify-content: center; overflow-x: hidden; }
+    .app { width: 100%; max-width: 520px; min-height: 100dvh; display: flex; flex-direction: column; padding: 10px 10px 14px; gap: 8px; }
+
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn-primary { background: var(--gold); border-color: var(--gold); color: #151821; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-shield { background: var(--shield); border-color: var(--shield); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f131d;
+      color: var(--text);
+      font: inherit;
+      font-size: 1rem;
+    }
+    input:focus, select:focus { outline: 2px solid var(--gold); border-color: transparent; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-gold { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .badge-ok { background: var(--ok-dim); border-color: var(--ok); color: #7ee2b8; }
+    .badge-dead { background: var(--danger-dim); border-color: var(--danger); color: #ff8f8b; }
+    .badge-shield { background: rgba(78, 141, 245, 0.18); border-color: var(--shield); color: #8cb6ff; }
+    .hidden { display: none !important; }
+
+    /* Lobby */
+    .lobby-wrap { display: flex; flex-direction: column; gap: 12px; margin: auto 0; padding: 6px 0; }
+    .lobby-hero {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      height: 170px;
+      background: #0f131d;
+      display: flex;
+      gap: 0;
+    }
+    .lobby-hero-grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      opacity: 0.45;
+    }
+    .lobby-hero-grid img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+    .lobby-hero-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      background: linear-gradient(to top, rgba(18,21,31,0.97) 25%, rgba(18,21,31,0.25));
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+    .lobby-hero-overlay h1 { font-size: 1.9rem; color: var(--gold); letter-spacing: 0.04em; }
+    .lobby-hero-overlay p { font-size: 0.85rem; color: var(--muted); }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+    .player-list { display: flex; flex-direction: column; gap: 6px; }
+    .player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: var(--surface2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .err-msg { color: #ff8f8b; font-size: 0.84rem; min-height: 1.1em; }
+    .qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
+    .qr-box { background: #fff; padding: 10px; border-radius: 12px; display: inline-flex; }
+    .qr-box img { width: 165px; height: 165px; display: block; }
+    .mode-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mode-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-btn.active { border-color: var(--gold); background: var(--gold-dim); color: var(--gold); }
+
+    /* Game Layout */
+    #gameScreen { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 10px; }
+    .turn-banner {
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .turn-banner.my-turn { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .turn-banner.alert { background: var(--danger-dim); border-color: var(--danger); color: #ffb3b0; }
+    .log-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      max-height: 92px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .log-box .latest { color: var(--text); font-weight: 600; }
+
+    /* Opponents */
+    .opponents { display: flex; flex-direction: column; gap: 6px; }
+    .opp-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .opp-card.active { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(229,184,75,0.25); }
+    .opp-card.eliminated { opacity: 0.5; }
+    .opp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .opp-name { font-weight: 800; font-size: 0.94rem; display: flex; align-items: center; gap: 6px; }
+    .inf-row { display: flex; gap: 6px; align-items: center; }
+    .inf-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+    }
+    .inf-pill.hidden-card { background: #161b29; border-color: rgba(229,184,75,0.35); color: var(--gold); }
+    .inf-pill.dead-card { background: var(--danger-dim); border-color: var(--danger); color: #ffb3b0; text-decoration: line-through; }
+    .inf-pill img { width: 18px; height: 24px; object-fit: cover; border-radius: 3px; }
+
+    /* Action Panel / Response Panel */
+    .action-panel {
+      background: var(--surface);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .action-panel.neutral { border-color: var(--border); }
+    .action-title { font-size: 0.86rem; font-weight: 800; color: var(--gold); text-align: center; }
+    .action-sub { font-size: 0.78rem; color: var(--muted); text-align: center; line-height: 1.3; }
+    .action-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .act-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 8px 30px 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+    .act-btn:active:not(:disabled) { transform: scale(0.98); }
+    .act-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .act-btn strong { font-size: 0.82rem; color: var(--text); }
+    .act-btn span { font-size: 0.69rem; color: var(--muted); line-height: 1.2; }
+    .act-btn.must { border-color: var(--danger); background: var(--danger-dim); }
+    .act-btn.role-btn { border-color: rgba(229,184,75,0.45); }
+
+    /* Hand Area */
+    .hand-area { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+    .my-status { display: flex; align-items: center; justify-content: space-between; padding: 0 4px; font-size: 0.82rem; font-weight: 700; }
+    .hand-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .coup-card {
+      position: relative;
+      border-radius: 14px;
+      border: 2px solid var(--gold);
+      overflow: hidden;
+      background: #0f131d;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .coup-card.dead { border-color: var(--danger); opacity: 0.55; filter: grayscale(0.75); }
+    .coup-card img { width: 100%; aspect-ratio: 298 / 407; object-fit: cover; display: block; }
+    .coup-card-foot {
+      padding: 6px;
+      background: rgba(15,19,29,0.94);
+      border-top: 1px solid rgba(255,255,255,0.12);
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .coup-card.dead .coup-card-foot { color: #ff8f8b; }
+    .card-help-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,0.55);
+      background: rgba(15,19,29,0.86);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      z-index: 3;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    }
+    .card-help-btn:hover, .card-help-btn:active { background: var(--gold); color: #151821; border-color: var(--gold); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .modal-head h3 { font-size: 1.1rem; color: var(--gold); }
+    .pick-list { display: flex; flex-direction: column; gap: 8px; }
+    .pick-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .pick-card-btn {
+      position: relative;
+      padding: 0;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #0f131d;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      color: var(--text);
+      font: inherit;
+    }
+    .pick-card-btn.selected { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(229,184,75,0.35); }
+    .pick-card-btn img { width: 100%; aspect-ratio: 298 / 407; object-fit: cover; display: block; }
+    .pick-card-btn span { padding: 6px; font-size: 0.78rem; font-weight: 800; text-align: center; background: rgba(15,19,29,0.94); }
+    .ref-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--surface2);
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .score-row.winner { border-color: var(--gold); background: var(--gold-dim); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LOBBY SCREEN -->
+    <div id="lobbyScreen" class="lobby-wrap">
+      <div class="lobby-hero">
+        <div class="lobby-hero-grid">
+          <img src="cards/duque.png" alt="Duque" />
+          <img src="cards/assassino.png" alt="Assassino" />
+          <img src="cards/condessa.png" alt="Condessa" />
+        </div>
+        <div class="lobby-hero-overlay">
+          <h1>COUP</h1>
+          <p>2 a 6 jogadores · Blefe, contestação e estratégia</p>
+        </div>
+      </div>
+
+      <div id="lobbyForm" class="card-box" style="display:flex; flex-direction:column; gap:10px;">
+        <div>
+          <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Seu nome</label>
+          <input id="nameInput" maxlength="16" placeholder="Ex: João" />
+        </div>
+        <div>
+          <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Código da sala (para entrar)</label>
+          <input id="roomInput" maxlength="6" placeholder="Ex: A7K2" style="text-transform:uppercase;" />
+        </div>
+        <div class="row">
+          <button id="joinBtn" class="btn">Entrar na Sala</button>
+          <button id="createBtn" class="btn btn-primary">Criar Sala</button>
+        </div>
+        <div id="lobbyErr" class="err-msg"></div>
+      </div>
+
+      <div id="lobbyRoom" class="card-box hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <div style="font-size:0.74rem; color:var(--muted);">Código da sala</div>
+            <div id="lobbyRoomCode" style="font-size:1.5rem; font-weight:900; color:var(--gold); letter-spacing:0.12em;">----</div>
+          </div>
+          <button id="leaveBtn" class="btn btn-sm">Sair</button>
+        </div>
+        <div>
+          <div style="font-size:0.76rem; color:var(--muted); margin-bottom:5px;">Modo de jogo:</div>
+          <div id="modeToggle" class="mode-toggle">
+            <button id="modeClassicBtn" class="mode-btn active" type="button">Clássico (Embaixador)</button>
+            <button id="modeInqBtn" class="mode-btn" type="button">Com Inquisidor</button>
+          </div>
+        </div>
+        <div class="qr-wrap">
+          <div style="font-size:0.78rem; color:var(--muted);">QR Code para entrar na sala:</div>
+          <div class="qr-box"><img id="qrImg" alt="QR Code da sala" /></div>
+        </div>
+        <div style="font-size:0.8rem; color:var(--muted);">Jogadores (<span id="lobbyCount">0</span>/6):</div>
+        <div id="lobbyPlayers" class="player-list"></div>
+        <button id="startBtn" class="btn btn-primary hidden">Iniciar Partida</button>
+        <div id="lobbyWaitMsg" style="font-size:0.82rem; color:var(--muted); text-align:center;"></div>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen" class="hidden">
+      <div class="card-box top-bar">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <strong id="roomLabel" style="color:var(--gold); letter-spacing:0.08em;">----</strong>
+          <span id="modeBadge" class="badge">Clássico</span>
+          <span id="deckBadge" class="badge">Corte: 0</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button id="helpBtn" class="btn btn-sm">? Regras</button>
+          <button id="exitGameBtn" class="btn btn-sm">Sair</button>
+        </div>
+      </div>
+
+      <div id="turnBanner" class="turn-banner">Aguardando...</div>
+      <div id="logBox" class="log-box"></div>
+      <div id="opponentsArea" class="opponents"></div>
+
+      <!-- Dynamic Action / Response Area -->
+      <div id="actionArea"></div>
+
+      <!-- My Hand -->
+      <div class="hand-area">
+        <div class="my-status">
+          <span id="myNameLabel">Você</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span id="myCoinsBadge" class="badge badge-gold">🪙 2</span>
+            <span id="myAliveBadge" class="badge badge-ok">2 influências</span>
+          </div>
+        </div>
+        <div id="myHand" class="hand-cards"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TARGET MODAL -->
+  <div id="targetModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="targetTitle">Escolha um alvo</h3>
+        <button id="closeTargetModal" class="btn btn-sm">Cancelar</button>
+      </div>
+      <div id="targetSub" style="font-size:0.84rem; color:var(--muted);"></div>
+      <div id="targetList" class="pick-list"></div>
+    </div>
+  </div>
+
+  <!-- LOSE INFLUENCE MODAL -->
+  <div id="loseModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Escolha uma influência para perder</h3>
+      </div>
+      <div id="loseSub" style="font-size:0.84rem; color:var(--muted);"></div>
+      <div id="loseCards" class="pick-cards"></div>
+    </div>
+  </div>
+
+  <!-- EXCHANGE MODAL (Embaixador / Inquisidor) -->
+  <div id="exchangeModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="exchangeTitle">Trocar cartas</h3>
+      </div>
+      <div id="exchangeSub" style="font-size:0.84rem; color:var(--muted);"></div>
+      <div id="exchangeCards" class="pick-cards"></div>
+      <button id="confirmExchangeBtn" class="btn btn-primary" disabled>Confirmar Troca</button>
+    </div>
+  </div>
+
+  <!-- INVESTIGATE MODAL (Inquisidor) -->
+  <div id="investigateModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Investigar carta</h3>
+      </div>
+      <div id="investigateSub" style="font-size:0.84rem; color:var(--muted);"></div>
+      <div id="investigateCardWrap" style="max-width:190px; margin:0 auto;"></div>
+      <div class="row">
+        <button id="invKeepBtn" class="btn">Devolver ao dono</button>
+        <button id="invSwapBtn" class="btn btn-primary">Forçar troca</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLE HELP MODAL -->
+  <div id="roleHelpModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:340px;">
+      <div class="modal-head">
+        <h3 id="roleHelpTitle">Carta</h3>
+        <button id="closeRoleHelpModal" class="btn btn-sm">Fechar</button>
+      </div>
+      <div id="roleHelpBody" style="display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- HELP / RULES MODAL -->
+  <div id="helpModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Resumo de Turno</h3>
+        <button id="closeHelpModal" class="btn btn-sm">Fechar</button>
+      </div>
+      <img class="ref-img" src="cards/resumo_de_turno_acoes.png" alt="Resumo de ações" />
+      <img id="helpRolesImg" class="ref-img" src="cards/resumo_de_turno_sem_inquisidor.png" alt="Resumo de personagens" />
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div id="endModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Fim de Partida</h3>
+      </div>
+      <div id="endWinner" style="font-size:1rem; font-weight:800; color:var(--gold); text-align:center;"></div>
+      <div id="endScores" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <button id="restartBtn" class="btn btn-primary hidden">Nova Partida</button>
+      <div id="endWaitMsg" style="font-size:0.82rem; color:var(--muted); text-align:center;"></div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.1.1/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxCSYH31D5NjuvtTOpqs4XLUaee2fZ_iU",
+      authDomain: "werewolf-877af.firebaseapp.com",
+      projectId: "werewolf-877af",
+      storageBucket: "werewolf-877af.firebasestorage.app",
+      messagingSenderId: "177329283782",
+      databaseURL: "https://werewolf-877af-default-rtdb.firebaseio.com",
+      appId: "1:177329283782:web:30a6c6cf8732df0f802dc7"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const DB_ROOT = "coup";
+
+    const ROLES = {
+      duque:      { id: "duque",      name: "Duque",      img: "cards/duque.png",      action: "Taxas: Receba 3 moedas.", block: "Bloqueia Ajuda Externa." },
+      capitao:    { id: "capitao",    name: "Capitão",    img: "cards/capitao.png",    action: "Extorquir: Pegue 2 moedas de outro jogador.", block: "Bloqueia extorsão (Capitão)." },
+      assassino:  { id: "assassino",  name: "Assassino",  img: "cards/assassino.png",  action: "Assassinar: Pague 3 moedas e elimine 1 influência de um jogador.", block: "Nenhum bloqueio." },
+      condessa:   { id: "condessa",   name: "Condessa",   img: "cards/condessa.png",   action: "Nenhuma ação própria.", block: "Bloqueia o Assassino." },
+      embaixador: { id: "embaixador", name: "Embaixador", img: "cards/embaixador.png", action: "Trocar: Compre 2 cartas da Corte e devolva 2.", block: "Bloqueia extorsão (Capitão)." },
+      inquisidor: { id: "inquisidor", name: "Inquisidor", img: "cards/inquisidor.png", action: "Trocar 1 carta da Corte OU Investigar 1 carta de outro jogador (e decidir se ele troca).", block: "Bloqueia extorsão (Capitão)." }
+    };
+
+    function openActionHelp(actionId) {
+      const info = {
+        income:      { name: "Renda",           cost: "Grátis",    desc: "Receba 1 moeda.",                         claim: "Nenhuma",                   block: "Não pode ser bloqueada nem contestada." },
+        foreign_aid: { name: "Ajuda Externa",   cost: "Grátis",    desc: "Receba 2 moedas.",                        claim: "Nenhuma",                   block: "Pode ser bloqueada pelo Duque." },
+        coup:        { name: "Golpe de Estado", cost: "7 moedas",  desc: "Escolha um jogador para perder 1 influência. Obrigatório com 10+ moedas.", claim: "Nenhuma", block: "Não pode ser bloqueado nem contestado." },
+        tax:         { name: "Taxas",           cost: "Grátis",    desc: "Receba 3 moedas.",                        claim: "Duque (contestável)",       block: "Não pode ser bloqueada." },
+        steal:       { name: "Extorquir",       cost: "Grátis",    desc: "Pegue 2 moedas de outro jogador.",        claim: "Capitão (contestável)",     block: "Bloqueável por Capitão, Embaixador ou Inquisidor." },
+        assassinate: { name: "Assassinar",      cost: "3 moedas",  desc: "Escolha um jogador para perder 1 influência.", claim: "Assassino (contestável)", block: "Pode ser bloqueado pela Condessa." },
+        exchange:    { name: "Trocar",          cost: "Grátis",    desc: "Compre 2 cartas (Embaixador) ou 1 carta (Inquisidor) da Corte e devolva o mesmo número.", claim: "Embaixador / Inquisidor (contestável)", block: "Não pode ser bloqueada." },
+        investigate: { name: "Investigar",      cost: "Grátis",    desc: "Veja 1 carta secreta de outro jogador e decida se ele deve devolvê-la ou trocá-la.", claim: "Inquisidor (contestável)", block: "Não pode ser bloqueada." }
+      }[actionId];
+      if (!info) return;
+      document.getElementById("roleHelpTitle").textContent = info.name;
+      document.getElementById("roleHelpBody").innerHTML = `
+        <div style="width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:left; font-size:0.86rem; display:flex; flex-direction:column; gap:7px;">
+          <div><strong style="color:var(--gold);">Custo:</strong> ${info.cost}</div>
+          <div><strong style="color:var(--text);">Efeito:</strong> ${info.desc}</div>
+          <div><strong style="color:var(--gold);">Alega:</strong> ${info.claim}</div>
+          <div><strong style="color:#8cb6ff;">Bloqueio:</strong> ${info.block}</div>
+        </div>
+      `;
+      document.getElementById("roleHelpModal").classList.remove("hidden");
+    }
+
+    function openRoleHelp(roleId) {
+      const r = ROLES[roleId];
+      if (!r) return;
+      document.getElementById("roleHelpTitle").textContent = r.name;
+      document.getElementById("roleHelpBody").innerHTML = `
+        <img src="${r.img}" alt="${r.name}" style="width:170px; max-width:100%; border-radius:12px; border:2px solid var(--gold); box-shadow:0 6px 18px rgba(0,0,0,0.5);" />
+        <div style="width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:left; font-size:0.84rem; display:flex; flex-direction:column; gap:6px;">
+          <div><strong style="color:var(--gold);">Ação:</strong> ${r.action}</div>
+          <div><strong style="color:#8cb6ff;">Bloqueio:</strong> ${r.block}</div>
+        </div>
+      `;
+      document.getElementById("roleHelpModal").classList.remove("hidden");
+    }
+
+    const ACTIONS = {
+      income:      { id: "income",      name: "Renda",          claim: null,         cost: 0, target: false, contestable: false, blockRoles: [] },
+      foreign_aid: { id: "foreign_aid", name: "Ajuda Externa",  claim: null,         cost: 0, target: false, contestable: false, blockRoles: ["duque"] },
+      coup:        { id: "coup",        name: "Golpe de Estado",claim: null,         cost: 7, target: true,  contestable: false, blockRoles: [] },
+      tax:         { id: "tax",         name: "Taxas",          claim: "duque",      cost: 0, target: false, contestable: true,  blockRoles: [] },
+      assassinate: { id: "assassinate", name: "Assassinar",     claim: "assassino",  cost: 3, target: true,  contestable: true,  blockRoles: ["condessa"] },
+      steal:       { id: "steal",       name: "Extorquir",      claim: "capitao",    cost: 0, target: true,  contestable: true,  blockRoles: ["capitao", "embaixador", "inquisidor"] },
+      exchange:    { id: "exchange",    name: "Trocar",         claim: "embaixador", cost: 0, target: false, contestable: true,  blockRoles: [] },
+      investigate: { id: "investigate", name: "Investigar",     claim: "inquisidor", cost: 0, target: true,  contestable: true,  blockRoles: [] }
+    };
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildDeck(useInquisidor) {
+      const roles = ["duque", "capitao", "assassino", "condessa", useInquisidor ? "inquisidor" : "embaixador"];
+      const d = [];
+      roles.forEach(r => { for (let i = 0; i < 3; i++) d.push(r); });
+      return shuffle(d);
+    }
+
+    function genRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function genPlayerId() {
+      return "p_" + Math.random().toString(36).slice(2, 9);
+    }
+
+    let roomId = localStorage.getItem("coup_room") || "";
+    let myId = localStorage.getItem("coup_playerId") || "";
+    let myName = localStorage.getItem("coup_name") || "";
+    let roomRef = null;
+    let roomData = null;
+    let exchangeSelected = [];
+
+    const urlRoom = new URLSearchParams(location.search).get("room");
+    if (myName) document.getElementById("nameInput").value = myName;
+    if (urlRoom) {
+      document.getElementById("roomInput").value = urlRoom.trim().toUpperCase();
+    } else if (roomId) {
+      document.getElementById("roomInput").value = roomId;
+    }
+
+    function setErr(msg) {
+      document.getElementById("lobbyErr").textContent = msg || "";
+    }
+
+    function pName(id) {
+      return (roomData && roomData.players && roomData.players[id] && roomData.players[id].name) || "Jogador";
+    }
+
+    function getPlayersSorted() {
+      if (!roomData || !roomData.players) return [];
+      return Object.entries(roomData.players)
+        .map(([id, p]) => ({ id, ...p }))
+        .sort((a, b) => (a.seat || 0) - (b.seat || 0));
+    }
+
+    function aliveCount(st, id) {
+      const cards = (st.hands && st.hands[id]) || [];
+      return cards.filter(c => !c.revealed).length;
+    }
+
+    function getAliveIds(st) {
+      return (st.turnOrder || []).filter(id => aliveCount(st, id) > 0);
+    }
+
+    function addLog(st, text) {
+      const logs = (st.logs || []).slice(-18);
+      logs.push({ text, ts: Date.now() });
+      st.logs = logs;
+    }
+
+    function blockRolesForAction(st, actionId) {
+      const def = ACTIONS[actionId];
+      if (!def) return [];
+      if (actionId === "steal") {
+        return ["capitao", st.useInquisidor ? "inquisidor" : "embaixador"];
+      }
+      return def.blockRoles || [];
+    }
+
+    function initGameState(playersObj, useInquisidor) {
+      const ids = Object.keys(playersObj).sort((a, b) => (playersObj[a].seat || 0) - (playersObj[b].seat || 0));
+      const deck = buildDeck(useInquisidor);
+      const hands = {};
+      const coins = {};
+      ids.forEach(id => {
+        hands[id] = [
+          { role: deck.pop(), revealed: false },
+          { role: deck.pop(), revealed: false }
+        ];
+        coins[id] = 2;
+      });
+      return {
+        useInquisidor: !!useInquisidor,
+        deck,
+        turnOrder: ids,
+        activeIndex: 0,
+        phase: "action_pick",
+        hands,
+        coins,
+        pending: null,
+        responses: {},
+        loseQueue: [],
+        exchangePool: null,
+        investigateInfo: null,
+        winnerId: null,
+        logs: [{ text: `Partida iniciada (${useInquisidor ? "Com Inquisidor" : "Clássico"})! Vez de ${playersObj[ids[0]].name}.`, ts: Date.now() }]
+      };
+    }
+
+    function normalizeState(st) {
+      if (!st) return st;
+      st.responses = st.responses || {};
+      st.loseQueue = st.loseQueue || [];
+      st.deck = st.deck || [];
+      st.logs = st.logs || [];
+      st.turnOrder = st.turnOrder || [];
+      st.hands = st.hands || {};
+      st.coins = st.coins || {};
+      return st;
+    }
+
+    function cloneState(st) {
+      return normalizeState(JSON.parse(JSON.stringify(st)));
+    }
+
+    function saveState(st, statusOverride) {
+      const patch = { state: st };
+      if (statusOverride) patch.status = statusOverride;
+      return db.ref(`${DB_ROOT}/rooms/${roomId}`).update(patch);
+    }
+
+    function advanceTurn(st) {
+      const alive = getAliveIds(st);
+      if (alive.length <= 1) {
+        st.phase = "game_over";
+        st.winnerId = alive[0] || null;
+        st.pending = null;
+        st.responses = {};
+        if (st.winnerId) addLog(st, `🏆 ${pName(st.winnerId)} venceu a partida!`);
+        return saveState(st, "game_over");
+      }
+      let idx = st.activeIndex;
+      for (let i = 0; i < st.turnOrder.length; i++) {
+        idx = (idx + 1) % st.turnOrder.length;
+        if (aliveCount(st, st.turnOrder[idx]) > 0) break;
+      }
+      st.activeIndex = idx;
+      st.phase = "action_pick";
+      st.pending = null;
+      st.responses = {};
+      st.exchangePool = null;
+      st.investigateInfo = null;
+      addLog(st, `Vez de ${pName(st.turnOrder[idx])}.`);
+      return saveState(st);
+    }
+
+    function startResolveOrNext(st) {
+      const p = st.pending;
+      if (!p) return advanceTurn(st);
+
+      if (p.actionId === "income") {
+        st.coins[p.actorId] += 1;
+        addLog(st, `${pName(p.actorId)} usou Renda (+1 moeda).`);
+        return advanceTurn(st);
+      }
+      if (p.actionId === "foreign_aid") {
+        st.coins[p.actorId] += 2;
+        addLog(st, `${pName(p.actorId)} recebeu Ajuda Externa (+2 moedas).`);
+        return advanceTurn(st);
+      }
+      if (p.actionId === "tax") {
+        st.coins[p.actorId] += 3;
+        addLog(st, `${pName(p.actorId)} cobrou Taxas como Duque (+3 moedas).`);
+        return advanceTurn(st);
+      }
+      if (p.actionId === "steal") {
+        const take = Math.min(2, st.coins[p.targetId] || 0);
+        st.coins[p.targetId] -= take;
+        st.coins[p.actorId] += take;
+        addLog(st, `${pName(p.actorId)} extorquiu ${take} moeda(s) de ${pName(p.targetId)}.`);
+        return advanceTurn(st);
+      }
+      if (p.actionId === "assassinate") {
+        if (aliveCount(st, p.targetId) === 0) {
+          return advanceTurn(st);
+        }
+        st.phase = "lose_influence";
+        st.loseQueue = [{ playerId: p.targetId, reason: `Assassinato por ${pName(p.actorId)}` }];
+        p.afterLose = "next_turn";
+        addLog(st, `${pName(p.targetId)} deve perder 1 influência (Assassinar).`);
+        return saveState(st);
+      }
+      if (p.actionId === "coup") {
+        if (aliveCount(st, p.targetId) === 0) {
+          return advanceTurn(st);
+        }
+        st.phase = "lose_influence";
+        st.loseQueue = [{ playerId: p.targetId, reason: `Golpe de Estado por ${pName(p.actorId)}` }];
+        p.afterLose = "next_turn";
+        return saveState(st);
+      }
+      if (p.actionId === "exchange") {
+        const actorCards = st.hands[p.actorId].filter(c => !c.revealed).map(c => c.role);
+        const drawCount = st.useInquisidor ? 1 : 2;
+        const drawn = [];
+        for (let i = 0; i < drawCount && st.deck.length > 0; i++) drawn.push(st.deck.pop());
+        st.exchangePool = {
+          playerId: p.actorId,
+          keepCount: actorCards.length,
+          cards: actorCards.concat(drawn)
+        };
+        st.phase = "exchange_pick";
+        addLog(st, `${pName(p.actorId)} está trocando carta(s) com o baralho.`);
+        return saveState(st);
+      }
+      if (p.actionId === "investigate") {
+        const targetAlive = [];
+        st.hands[p.targetId].forEach((c, idx) => {
+          if (!c.revealed) targetAlive.push({ idx, role: c.role });
+        });
+        if (targetAlive.length === 0) return advanceTurn(st);
+        const chosen = targetAlive[Math.floor(Math.random() * targetAlive.length)];
+        st.investigateInfo = {
+          playerId: p.actorId,
+          targetId: p.targetId,
+          cardIndex: chosen.idx,
+          role: chosen.role
+        };
+        st.phase = "investigate_decision";
+        addLog(st, `${pName(p.actorId)} está investigando uma carta de ${pName(p.targetId)}.`);
+        return saveState(st);
+      }
+      return advanceTurn(st);
+    }
+
+    function continueAfterLose(st) {
+      if (st.loseQueue && st.loseQueue.length > 0) {
+        st.phase = "lose_influence";
+        return saveState(st);
+      }
+      const alive = getAliveIds(st);
+      if (alive.length <= 1) return advanceTurn(st);
+
+      const p = st.pending;
+      if (!p) return advanceTurn(st);
+      const after = p.afterLose || "next_turn";
+      p.afterLose = "next_turn";
+
+      if (after === "block_or_resolve") {
+        const blocks = blockRolesForAction(st, p.actionId);
+        if (p.targetId && aliveCount(st, p.targetId) === 0) return advanceTurn(st);
+        if (blocks.length > 0) {
+          st.phase = "block_pick";
+          st.responses = {};
+          return saveState(st);
+        }
+        return startResolveOrNext(st);
+      }
+      if (after === "resolve_action") {
+        if (aliveCount(st, p.actorId) === 0) return advanceTurn(st);
+        return startResolveOrNext(st);
+      }
+      return advanceTurn(st);
+    }
+
+    function playerHasRoleAndReplace(st, playerId, role) {
+      const cards = st.hands[playerId] || [];
+      const idx = cards.findIndex(c => !c.revealed && c.role === role);
+      if (idx === -1) return false;
+      st.deck.push(cards[idx].role);
+      shuffle(st.deck);
+      cards[idx].role = st.deck.pop();
+      return true;
+    }
+
+    // --- Actions ---
+    function declareAction(actionId, targetId) {
+      if (!roomData || !roomData.state) return;
+      const st = cloneState(roomData.state);
+      if (st.phase !== "action_pick" || st.turnOrder[st.activeIndex] !== myId) return;
+
+      const def = ACTIONS[actionId];
+      if (!def) return;
+      const myCoins = st.coins[myId] || 0;
+      if (myCoins >= 10 && actionId !== "coup") return;
+      if (myCoins < def.cost) return;
+
+      if (def.cost > 0) st.coins[myId] -= def.cost;
+      const claim = actionId === "exchange" ? (st.useInquisidor ? "inquisidor" : "embaixador") : def.claim;
+      st.pending = {
+        actionId,
+        actorId: myId,
+        targetId: targetId || null,
+        claim,
+        blockerId: null,
+        blockRole: null,
+        afterLose: "next_turn"
+      };
+      st.responses = {};
+
+      if (actionId === "income") {
+        return startResolveOrNext(st);
+      }
+      if (actionId === "coup") {
+        addLog(st, `${pName(myId)} deu um Golpe de Estado em ${pName(targetId)} (-7 moedas).`);
+        return startResolveOrNext(st);
+      }
+
+      const targetTxt = targetId ? ` em ${pName(targetId)}` : "";
+      const claimTxt = claim ? ` (alega ${ROLES[claim].name})` : "";
+      addLog(st, `${pName(myId)} declarou ${def.name}${targetTxt}${claimTxt}.`);
+
+      if (def.contestable) {
+        st.phase = "challenge_action";
+        return saveState(st);
+      }
+      const blocks = blockRolesForAction(st, actionId);
+      if (blocks.length > 0) {
+        st.phase = "block_pick";
+        return saveState(st);
+      }
+      return startResolveOrNext(st);
+    }
+
+    function passChallengeAction() {
+      const st = cloneState(roomData.state);
+      if (st.phase !== "challenge_action") return;
+      st.responses[myId] = "pass";
+      const others = getAliveIds(st).filter(id => id !== st.pending.actorId);
+      const allPassed = others.every(id => st.responses[id] === "pass");
+      if (allPassed) {
+        const blocks = blockRolesForAction(st, st.pending.actionId);
+        if (blocks.length > 0) {
+          st.phase = "block_pick";
+          st.responses = {};
+          return saveState(st);
+        }
+        return startResolveOrNext(st);
+      }
+      return saveState(st);
+    }
+
+    function challengeAction() {
+      const st = cloneState(roomData.state);
+      if (st.phase !== "challenge_action") return;
+      const p = st.pending;
+      const hasIt = playerHasRoleAndReplace(st, p.actorId, p.claim);
+      if (hasIt) {
+        addLog(st, `❌ ${pName(myId)} contestou ${pName(p.actorId)}, mas era verdade (${ROLES[p.claim].name})! ${pName(p.actorId)} trocou a carta.`);
+        st.loseQueue = [{ playerId: myId, reason: `Perdeu contestação contra ${pName(p.actorId)}` }];
+        p.afterLose = "block_or_resolve";
+      } else {
+        addLog(st, `✅ ${pName(myId)} contestou ${pName(p.actorId)} e pegou o blefe!`);
+        st.loseQueue = [{ playerId: p.actorId, reason: `Pego no blefe por ${pName(myId)}` }];
+        p.afterLose = "next_turn";
+      }
+      st.phase = "lose_influence";
+      st.responses = {};
+      return saveState(st);
+    }
+
+    function eligibleBlockers(st) {
+      const p = st.pending;
+      if (!p) return [];
+      if (p.actionId === "foreign_aid") {
+        return getAliveIds(st).filter(id => id !== p.actorId);
+      }
+      if (p.targetId && aliveCount(st, p.targetId) > 0) {
+        return [p.targetId];
+      }
+      return [];
+    }
+
+    function passBlock() {
+      const st = cloneState(roomData.state);
+      if (st.phase !== "block_pick") return;
+      st.responses[myId] = "pass";
+      const elig = eligibleBlockers(st);
+      if (elig.every(id => st.responses[id] === "pass")) {
+        return startResolveOrNext(st);
+      }
+      return saveState(st);
+    }
+
+    function declareBlock(role) {
+      const st = cloneState(roomData.state);
+      if (st.phase !== "block_pick") return;
+      const p = st.pending;
+      p.blockerId = myId;
+      p.blockRole = role;
+      st.responses = {};
+      st.phase = "challenge_block";
+      addLog(st, `🛡️ ${pName(myId)} bloqueou ${ACTIONS[p.actionId].name} alegando ${ROLES[role].name}.`);
+      return saveState(st);
+    }
+
+    function passChallengeBlock() {
+      const st = cloneState(roomData.state);
+      if (st.phase !== "challenge_block") return;
+      st.responses[myId] = "pass";
+      const others = getAliveIds(st).filter(id => id !== st.pending.blockerId);
+      if (others.every(id => st.responses[id] === "pass")) {
+        addLog(st, `Bloqueio de ${pName(st.pending.blockerId)} foi aceito.`);
+        return advanceTurn(st);
+      }
+      return saveState(st);
+    }
+
+    function challengeBlock() {
+      const st = cloneState(roomData.state);
+      if (st.phase !== "challenge_block") return;
+      const p = st.pending;
+      const hasIt = playerHasRoleAndReplace(st, p.blockerId, p.blockRole);
+      if (hasIt) {
+        addLog(st, `❌ ${pName(myId)} contestou o bloqueio de ${pName(p.blockerId)}, mas era verdade (${ROLES[p.blockRole].name})!`);
+        st.loseQueue = [{ playerId: myId, reason: `Perdeu contestação contra o bloqueio de ${pName(p.blockerId)}` }];
+        p.afterLose = "next_turn";
+      } else {
+        addLog(st, `✅ ${pName(myId)} pegou ${pName(p.blockerId)} blefando no bloqueio!`);
+        st.loseQueue = [{ playerId: p.blockerId, reason: `Blefe no bloqueio descoberto por ${pName(myId)}` }];
+        p.afterLose = "resolve_action";
+      }
+      st.phase = "lose_influence";
+      st.responses = {};
+      return saveState(st);
+    }
+
+    function loseInfluence(cardIndex) {
+      const st = cloneState(roomData.state);
+      if (st.phase !== "lose_influence") return;
+      const head = st.loseQueue[0];
+      if (!head || head.playerId !== myId) return;
+      const card = st.hands[myId][cardIndex];
+      if (!card || card.revealed) return;
+      card.revealed = true;
+      st.loseQueue.shift();
+      addLog(st, `💀 ${pName(myId)} perdeu a influência: ${ROLES[card.role].name}.`);
+      return continueAfterLose(st);
+    }
+
+    function confirmExchange() {
+      const st = cloneState(roomData.state);
+      if (st.phase !== "exchange_pick" || !st.exchangePool || st.exchangePool.playerId !== myId) return;
+      const pool = st.exchangePool;
+      if (exchangeSelected.length !== pool.keepCount) return;
+      const kept = exchangeSelected.map(i => pool.cards[i]);
+      const returned = pool.cards.filter((_, i) => !exchangeSelected.includes(i));
+      st.deck = shuffle(st.deck.concat(returned));
+      const revealed = st.hands[myId].filter(c => c.revealed);
+      st.hands[myId] = revealed.concat(kept.map(r => ({ role: r, revealed: false })));
+      exchangeSelected = [];
+      addLog(st, `${pName(myId)} concluiu a troca de carta(s).`);
+      return advanceTurn(st);
+    }
+
+    function resolveInvestigate(forceSwap) {
+      const st = cloneState(roomData.state);
+      if (st.phase !== "investigate_decision" || !st.investigateInfo || st.investigateInfo.playerId !== myId) return;
+      const info = st.investigateInfo;
+      if (forceSwap) {
+        const card = st.hands[info.targetId][info.cardIndex];
+        st.deck.push(card.role);
+        shuffle(st.deck);
+        card.role = st.deck.pop();
+        addLog(st, `${pName(myId)} forçou ${pName(info.targetId)} a trocar a carta investigada.`);
+      } else {
+        addLog(st, `${pName(myId)} devolveu a carta investigada de ${pName(info.targetId)}.`);
+      }
+      return advanceTurn(st);
+    }
+
+    // --- UI Rendering ---
+    function showLobbyForm() {
+      document.getElementById("lobbyScreen").classList.remove("hidden");
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("lobbyForm").classList.remove("hidden");
+      document.getElementById("lobbyRoom").classList.add("hidden");
+      closeAllModals();
+    }
+
+    function closeAllModals() {
+      ["targetModal", "loseModal", "exchangeModal", "investigateModal", "endModal"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+    }
+
+    function renderLobby() {
+      document.getElementById("lobbyScreen").classList.remove("hidden");
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("lobbyForm").classList.add("hidden");
+      document.getElementById("lobbyRoom").classList.remove("hidden");
+      closeAllModals();
+
+      document.getElementById("lobbyRoomCode").textContent = roomId;
+      const joinUrl = `${location.origin}${location.pathname}?room=${encodeURIComponent(roomId)}`;
+      document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(joinUrl)}`;
+
+      const isHost = roomData.hostId === myId;
+      const useInq = !!roomData.useInquisidor;
+      document.getElementById("modeClassicBtn").classList.toggle("active", !useInq);
+      document.getElementById("modeInqBtn").classList.toggle("active", useInq);
+      document.getElementById("modeClassicBtn").disabled = !isHost;
+      document.getElementById("modeInqBtn").disabled = !isHost;
+
+      const list = getPlayersSorted();
+      document.getElementById("lobbyCount").textContent = list.length;
+      const pEl = document.getElementById("lobbyPlayers");
+      pEl.innerHTML = "";
+      list.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "player-item";
+        div.innerHTML = `<span>${p.name}${p.id === myId ? " (você)" : ""}</span>${p.id === roomData.hostId ? '<span class="badge badge-gold">Host</span>' : ""}`;
+        pEl.appendChild(div);
+      });
+
+      const startBtn = document.getElementById("startBtn");
+      const waitMsg = document.getElementById("lobbyWaitMsg");
+      if (isHost) {
+        startBtn.classList.remove("hidden");
+        startBtn.disabled = list.length < 2;
+        waitMsg.textContent = list.length < 2 ? "Aguardando pelo menos 2 jogadores." : "";
+      } else {
+        startBtn.classList.add("hidden");
+        waitMsg.textContent = "Aguardando o anfitrião iniciar a partida...";
+      }
+    }
+
+    function openTargetModal(actionId) {
+      const st = roomData.state;
+      const targets = getAliveIds(st).filter(id => id !== myId);
+      const modal = document.getElementById("targetModal");
+      document.getElementById("targetTitle").textContent = `${ACTIONS[actionId].name} — Escolha o alvo`;
+      document.getElementById("targetSub").textContent = "";
+      const list = document.getElementById("targetList");
+      list.innerHTML = "";
+      targets.forEach(tid => {
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.style.display = "flex";
+        btn.style.justifyContent = "space-between";
+        btn.innerHTML = `<span>${pName(tid)}</span><span class="badge badge-gold">🪙 ${st.coins[tid] || 0}</span>`;
+        btn.onclick = () => {
+          modal.classList.add("hidden");
+          declareAction(actionId, tid);
+        };
+        list.appendChild(btn);
+      });
+      modal.classList.remove("hidden");
+    }
+
+    function renderActionArea(st) {
+      const area = document.getElementById("actionArea");
+      area.innerHTML = "";
+      const activeId = st.turnOrder[st.activeIndex];
+      const isMyTurn = activeId === myId;
+      const myAlive = aliveCount(st, myId) > 0;
+      const myCoins = st.coins[myId] || 0;
+      const mustCoup = myCoins >= 10;
+
+      if (st.phase === "action_pick") {
+        if (!isMyTurn) {
+          area.innerHTML = `<div class="action-panel neutral"><div class="action-sub">Aguardando <strong>${pName(activeId)}</strong> escolher uma ação...</div></div>`;
+          return;
+        }
+        const panel = document.createElement("div");
+        panel.className = "action-panel";
+        panel.innerHTML = `<div class="action-title">${mustCoup ? "⚠️ 10+ moedas: Golpe de Estado obrigatório!" : "Escolha sua ação"}</div>`;
+        const grid = document.createElement("div");
+        grid.className = "action-grid";
+
+        const items = [
+          { id: "income",      title: "Renda (+1)",        sub: "Não pode ser bloqueada" },
+          { id: "foreign_aid", title: "Ajuda Externa (+2)",sub: "Bloqueável por Duque" },
+          { id: "coup",        title: "Golpe de Estado (-7)", sub: "Alvo perde 1 influência", must: mustCoup },
+          { id: "tax",         title: "Taxas (+3)",        sub: "Alega Duque", role: true },
+          { id: "steal",       title: "Extorquir (+2)",    sub: "Alega Capitão", role: true },
+          { id: "assassinate", title: "Assassinar (-3)",   sub: "Alega Assassino", role: true },
+          { id: "exchange",    title: st.useInquisidor ? "Trocar (1)" : "Trocar (2)", sub: st.useInquisidor ? "Alega Inquisidor" : "Alega Embaixador", role: true }
+        ];
+        if (st.useInquisidor) {
+          items.push({ id: "investigate", title: "Investigar", sub: "Alega Inquisidor", role: true });
+        }
+
+        items.forEach(it => {
+          const def = ACTIONS[it.id];
+          const btn = document.createElement("button");
+          btn.className = `act-btn${it.must ? " must" : ""}${it.role ? " role-btn" : ""}`;
+          btn.disabled = (mustCoup && it.id !== "coup") || myCoins < def.cost;
+          btn.innerHTML = `<span class="card-help-btn" style="width:20px; height:20px; font-size:0.7rem; top:6px; right:6px;" title="Ajuda: ${it.title}" onclick="event.stopPropagation(); openActionHelp('${it.id}')">?</span><strong>${it.title}</strong><span>${it.sub}</span>`;
+          btn.onclick = () => {
+            if (def.target) openTargetModal(it.id);
+            else declareAction(it.id, null);
+          };
+          grid.appendChild(btn);
+        });
+        panel.appendChild(grid);
+        area.appendChild(panel);
+        return;
+      }
+
+      if (st.phase === "challenge_action") {
+        const p = st.pending;
+        const canResp = myAlive && myId !== p.actorId && st.responses[myId] !== "pass";
+        const panel = document.createElement("div");
+        panel.className = "action-panel";
+        panel.innerHTML = `
+          <div class="action-title">${pName(p.actorId)} alega ${ROLES[p.claim].name}</div>
+          <div class="action-sub">${ACTIONS[p.actionId].name}${p.targetId ? ` em ${pName(p.targetId)}` : ""}. Deseja contestar?</div>
+        `;
+        if (canResp) {
+          const row = document.createElement("div");
+          row.className = "row";
+          const passBtn = document.createElement("button");
+          passBtn.className = "btn btn-ok";
+          passBtn.textContent = "Permitir";
+          passBtn.onclick = passChallengeAction;
+          const chalBtn = document.createElement("button");
+          chalBtn.className = "btn btn-danger";
+          chalBtn.textContent = "Contestar!";
+          chalBtn.onclick = challengeAction;
+          row.append(passBtn, chalBtn);
+          panel.appendChild(row);
+        } else {
+          panel.innerHTML += `<div class="action-sub">Aguardando respostas dos outros jogadores...</div>`;
+        }
+        area.appendChild(panel);
+        return;
+      }
+
+      if (st.phase === "block_pick") {
+        const p = st.pending;
+        const elig = eligibleBlockers(st);
+        const canResp = myAlive && elig.includes(myId) && st.responses[myId] !== "pass";
+        const panel = document.createElement("div");
+        panel.className = "action-panel";
+        panel.innerHTML = `
+          <div class="action-title">Bloquear ${ACTIONS[p.actionId].name}?</div>
+          <div class="action-sub">Ação de ${pName(p.actorId)}${p.targetId ? ` contra ${pName(p.targetId)}` : ""}.</div>
+        `;
+        if (canResp) {
+          const blocks = blockRolesForAction(st, p.actionId);
+          const row = document.createElement("div");
+          row.className = "pick-list";
+          const passBtn = document.createElement("button");
+          passBtn.className = "btn btn-ok";
+          passBtn.textContent = "Não bloquear (Permitir)";
+          passBtn.onclick = passBlock;
+          row.appendChild(passBtn);
+          blocks.forEach(r => {
+            const b = document.createElement("button");
+            b.className = "btn btn-shield";
+            b.textContent = `Bloquear como ${ROLES[r].name}`;
+            b.onclick = () => declareBlock(r);
+            row.appendChild(b);
+          });
+          panel.appendChild(row);
+        } else {
+          panel.innerHTML += `<div class="action-sub">Aguardando decisão de bloqueio...</div>`;
+        }
+        area.appendChild(panel);
+        return;
+      }
+
+      if (st.phase === "challenge_block") {
+        const p = st.pending;
+        const canResp = myAlive && myId !== p.blockerId && st.responses[myId] !== "pass";
+        const panel = document.createElement("div");
+        panel.className = "action-panel";
+        panel.innerHTML = `
+          <div class="action-title">${pName(p.blockerId)} bloqueou alegando ${ROLES[p.blockRole].name}</div>
+          <div class="action-sub">Deseja contestar o bloqueio?</div>
+        `;
+        if (canResp) {
+          const row = document.createElement("div");
+          row.className = "row";
+          const passBtn = document.createElement("button");
+          passBtn.className = "btn btn-ok";
+          passBtn.textContent = "Aceitar Bloqueio";
+          passBtn.onclick = passChallengeBlock;
+          const chalBtn = document.createElement("button");
+          chalBtn.className = "btn btn-danger";
+          chalBtn.textContent = "Contestar Bloqueio!";
+          chalBtn.onclick = challengeBlock;
+          row.append(passBtn, chalBtn);
+          panel.appendChild(row);
+        } else {
+          panel.innerHTML += `<div class="action-sub">Aguardando respostas...</div>`;
+        }
+        area.appendChild(panel);
+        return;
+      }
+
+      if (st.phase === "lose_influence") {
+        const head = st.loseQueue[0];
+        area.innerHTML = `<div class="action-panel neutral"><div class="action-sub">Aguardando <strong>${head ? pName(head.playerId) : "jogador"}</strong> escolher uma influência para perder...</div></div>`;
+        return;
+      }
+
+      if (st.phase === "exchange_pick") {
+        area.innerHTML = `<div class="action-panel neutral"><div class="action-sub">Aguardando <strong>${pName(st.exchangePool.playerId)}</strong> trocar carta(s)...</div></div>`;
+        return;
+      }
+
+      if (st.phase === "investigate_decision") {
+        area.innerHTML = `<div class="action-panel neutral"><div class="action-sub">Aguardando <strong>${pName(st.investigateInfo.playerId)}</strong> decidir sobre a carta investigada...</div></div>`;
+      }
+    }
+
+    function renderGame() {
+      const st = roomData.state;
+      if (!st) return;
+
+      document.getElementById("lobbyScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+
+      document.getElementById("roomLabel").textContent = roomId;
+      document.getElementById("modeBadge").textContent = st.useInquisidor ? "Inquisidor" : "Clássico";
+      document.getElementById("deckBadge").textContent = `Corte: ${(st.deck || []).length}`;
+      document.getElementById("helpRolesImg").src = st.useInquisidor
+        ? "cards/resumo_de_turno_com_inquisidor.png"
+        : "cards/resumo_de_turno_sem_inquisidor.png";
+
+      const activeId = st.turnOrder[st.activeIndex];
+      const banner = document.getElementById("turnBanner");
+      banner.className = "turn-banner";
+      if (st.phase === "game_over") {
+        banner.textContent = `🏆 Vencedor: ${pName(st.winnerId)}`;
+        banner.classList.add("my-turn");
+      } else if (st.phase === "action_pick" && activeId === myId) {
+        banner.textContent = "Sua vez! Escolha uma ação.";
+        banner.classList.add("my-turn");
+      } else {
+        banner.textContent = `Turno de ${pName(activeId)}`;
+      }
+
+      // Logs
+      const logBox = document.getElementById("logBox");
+      const logs = st.logs || [];
+      logBox.innerHTML = logs.slice(-8).map((l, i, arr) =>
+        `<div class="${i === arr.length - 1 ? "latest" : ""}">${l.text}</div>`
+      ).join("");
+      logBox.scrollTop = logBox.scrollHeight;
+
+      // Opponents
+      const oppArea = document.getElementById("opponentsArea");
+      oppArea.innerHTML = "";
+      st.turnOrder.forEach(id => {
+        if (id === myId) return;
+        const alive = aliveCount(st, id);
+        const card = document.createElement("div");
+        card.className = `opp-card${id === activeId ? " active" : ""}${alive === 0 ? " eliminated" : ""}`;
+        const pills = (st.hands[id] || []).map(c => {
+          if (c.revealed) {
+            return `<span class="inf-pill dead-card"><img src="${ROLES[c.role].img}" alt="${ROLES[c.role].name}" />${ROLES[c.role].name}</span>`;
+          }
+          return `<span class="inf-pill hidden-card">🂠 Oculta</span>`;
+        }).join("");
+        card.innerHTML = `
+          <div class="opp-head">
+            <span class="opp-name">${pName(id)}${alive === 0 ? ' <span class="badge badge-dead">Eliminado</span>' : ""}</span>
+            <span class="badge badge-gold">🪙 ${st.coins[id] || 0}</span>
+          </div>
+          <div class="inf-row">${pills}</div>
+        `;
+        oppArea.appendChild(card);
+      });
+
+      renderActionArea(st);
+
+      // My Hand
+      document.getElementById("myNameLabel").textContent = `${pName(myId)} (você)`;
+      document.getElementById("myCoinsBadge").textContent = `🪙 ${st.coins[myId] || 0}`;
+      const myAlive = aliveCount(st, myId);
+      const aliveBadge = document.getElementById("myAliveBadge");
+      aliveBadge.textContent = myAlive === 0 ? "Eliminado" : `${myAlive} influência${myAlive > 1 ? "s" : ""}`;
+      aliveBadge.className = `badge ${myAlive === 0 ? "badge-dead" : "badge-ok"}`;
+
+      const handEl = document.getElementById("myHand");
+      handEl.innerHTML = "";
+      (st.hands[myId] || []).forEach(c => {
+        const div = document.createElement("div");
+        div.className = `coup-card${c.revealed ? " dead" : ""}`;
+        div.innerHTML = `
+          <button type="button" class="card-help-btn" title="O que faz ${ROLES[c.role].name}" onclick="event.stopPropagation(); openRoleHelp('${c.role}')">?</button>
+          <img src="${ROLES[c.role].img}" alt="${ROLES[c.role].name}" />
+          <div class="coup-card-foot">${ROLES[c.role].name}${c.revealed ? " (perdida)" : ""}</div>
+        `;
+        handEl.appendChild(div);
+      });
+
+      // Modals synced to state
+      const loseModal = document.getElementById("loseModal");
+      if (st.phase === "lose_influence" && st.loseQueue && st.loseQueue[0] && st.loseQueue[0].playerId === myId) {
+        document.getElementById("loseSub").textContent = st.loseQueue[0].reason || "";
+        const wrap = document.getElementById("loseCards");
+        wrap.innerHTML = "";
+        (st.hands[myId] || []).forEach((c, idx) => {
+          if (c.revealed) return;
+          const btn = document.createElement("button");
+          btn.className = "pick-card-btn";
+          btn.innerHTML = `<span class="card-help-btn" title="O que faz ${ROLES[c.role].name}" onclick="event.stopPropagation(); openRoleHelp('${c.role}')">?</span><img src="${ROLES[c.role].img}" alt="${ROLES[c.role].name}" /><span>${ROLES[c.role].name}</span>`;
+          btn.onclick = () => loseInfluence(idx);
+          wrap.appendChild(btn);
+        });
+        loseModal.classList.remove("hidden");
+      } else {
+        loseModal.classList.add("hidden");
+      }
+
+      const exModal = document.getElementById("exchangeModal");
+      if (st.phase === "exchange_pick" && st.exchangePool && st.exchangePool.playerId === myId) {
+        const pool = st.exchangePool;
+        exchangeSelected = exchangeSelected.filter(i => i < pool.cards.length);
+        document.getElementById("exchangeSub").textContent = `Escolha exatamente ${pool.keepCount} carta(s) para manter na mão.`;
+        const wrap = document.getElementById("exchangeCards");
+        wrap.innerHTML = "";
+        pool.cards.forEach((role, idx) => {
+          const btn = document.createElement("button");
+          btn.className = `pick-card-btn${exchangeSelected.includes(idx) ? " selected" : ""}`;
+          btn.innerHTML = `<span class="card-help-btn" title="O que faz ${ROLES[role].name}" onclick="event.stopPropagation(); openRoleHelp('${role}')">?</span><img src="${ROLES[role].img}" alt="${ROLES[role].name}" /><span>${ROLES[role].name}</span>`;
+          btn.onclick = () => {
+            if (exchangeSelected.includes(idx)) {
+              exchangeSelected = exchangeSelected.filter(i => i !== idx);
+            } else if (exchangeSelected.length < pool.keepCount) {
+              exchangeSelected.push(idx);
+            }
+            renderGame();
+          };
+          wrap.appendChild(btn);
+        });
+        const confirmBtn = document.getElementById("confirmExchangeBtn");
+        confirmBtn.disabled = exchangeSelected.length !== pool.keepCount;
+        exModal.classList.remove("hidden");
+      } else {
+        exModal.classList.add("hidden");
+      }
+
+      const invModal = document.getElementById("investigateModal");
+      if (st.phase === "investigate_decision" && st.investigateInfo && st.investigateInfo.playerId === myId) {
+        const info = st.investigateInfo;
+        document.getElementById("investigateSub").textContent = `Você viu esta carta de ${pName(info.targetId)}:`;
+        document.getElementById("investigateCardWrap").innerHTML = `
+          <div class="coup-card"><img src="${ROLES[info.role].img}" alt="${ROLES[info.role].name}" /><div class="coup-card-foot">${ROLES[info.role].name}</div></div>
+        `;
+        invModal.classList.remove("hidden");
+      } else {
+        invModal.classList.add("hidden");
+      }
+
+      const endModal = document.getElementById("endModal");
+      if (st.phase === "game_over") {
+        document.getElementById("endWinner").textContent = `🏆 ${pName(st.winnerId)} venceu!`;
+        const sc = document.getElementById("endScores");
+        sc.innerHTML = "";
+        st.turnOrder.forEach(id => {
+          const row = document.createElement("div");
+          row.className = `score-row${id === st.winnerId ? " winner" : ""}`;
+          row.innerHTML = `<span>${pName(id)}</span><span>🪙 ${st.coins[id] || 0} · ${aliveCount(st, id)} inf.</span>`;
+          sc.appendChild(row);
+        });
+        const isHost = roomData.hostId === myId;
+        document.getElementById("restartBtn").classList.toggle("hidden", !isHost);
+        document.getElementById("endWaitMsg").textContent = isHost ? "" : "Aguardando o anfitrião iniciar nova partida...";
+        endModal.classList.remove("hidden");
+      } else {
+        endModal.classList.add("hidden");
+      }
+    }
+
+    function connectRoom(code) {
+      code = code.trim().toUpperCase();
+      if (!code) return;
+      if (roomRef) roomRef.off();
+      roomId = code;
+      localStorage.setItem("coup_room", roomId);
+      roomRef = db.ref(`${DB_ROOT}/rooms/${roomId}`);
+      roomRef.on("value", snap => {
+        const val = snap.val();
+        if (!val) {
+          roomData = null;
+          showLobbyForm();
+          setErr("Sala não encontrada.");
+          return;
+        }
+        roomData = val;
+        if (roomData.state) normalizeState(roomData.state);
+        if (!myId || !val.players || !val.players[myId]) {
+          showLobbyForm();
+          return;
+        }
+        if (val.status === "lobby") renderLobby();
+        else renderGame();
+      });
+    }
+
+    function leaveRoom() {
+      if (roomRef) roomRef.off();
+      roomRef = null;
+      roomData = null;
+      roomId = "";
+      localStorage.removeItem("coup_room");
+      showLobbyForm();
+    }
+
+    document.getElementById("createBtn").addEventListener("click", async () => {
+      const name = document.getElementById("nameInput").value.trim();
+      if (!name) { setErr("Digite seu nome."); return; }
+      setErr("");
+      myName = name;
+      myId = myId || genPlayerId();
+      const code = genRoomCode();
+      localStorage.setItem("coup_name", myName);
+      localStorage.setItem("coup_playerId", myId);
+      await db.ref(`${DB_ROOT}/rooms/${code}`).set({
+        hostId: myId,
+        status: "lobby",
+        useInquisidor: false,
+        createdAt: Date.now(),
+        players: {
+          [myId]: { name: myName, seat: 0, joinedAt: Date.now() }
+        }
+      });
+      connectRoom(code);
+    });
+
+    document.getElementById("joinBtn").addEventListener("click", async () => {
+      const name = document.getElementById("nameInput").value.trim();
+      const code = document.getElementById("roomInput").value.trim().toUpperCase();
+      if (!name) { setErr("Digite seu nome."); return; }
+      if (!code) { setErr("Digite o código da sala."); return; }
+      setErr("");
+      const snap = await db.ref(`${DB_ROOT}/rooms/${code}`).once("value");
+      const val = snap.val();
+      if (!val) { setErr("Sala não encontrada."); return; }
+      myName = name;
+      myId = myId || genPlayerId();
+      localStorage.setItem("coup_name", myName);
+      localStorage.setItem("coup_playerId", myId);
+      const players = val.players || {};
+      if (!players[myId]) {
+        if (val.status !== "lobby") { setErr("A partida já começou."); return; }
+        if (Object.keys(players).length >= 6) { setErr("Sala cheia (máx. 6 jogadores)."); return; }
+        const seat = Object.keys(players).length;
+        await db.ref(`${DB_ROOT}/rooms/${code}/players/${myId}`).set({
+          name: myName, seat, joinedAt: Date.now()
+        });
+      }
+      connectRoom(code);
+    });
+
+    document.getElementById("modeClassicBtn").addEventListener("click", () => {
+      if (roomData && roomData.hostId === myId) {
+        db.ref(`${DB_ROOT}/rooms/${roomId}`).update({ useInquisidor: false });
+      }
+    });
+    document.getElementById("modeInqBtn").addEventListener("click", () => {
+      if (roomData && roomData.hostId === myId) {
+        db.ref(`${DB_ROOT}/rooms/${roomId}`).update({ useInquisidor: true });
+      }
+    });
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      if (!roomData || roomData.hostId !== myId) return;
+      if (getPlayersSorted().length < 2) return;
+      const state = initGameState(roomData.players, !!roomData.useInquisidor);
+      db.ref(`${DB_ROOT}/rooms/${roomId}`).update({ status: "playing", state });
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      if (!roomData || roomData.hostId !== myId) return;
+      const state = initGameState(roomData.players, !!roomData.useInquisidor);
+      db.ref(`${DB_ROOT}/rooms/${roomId}`).update({ status: "playing", state });
+    });
+
+    document.getElementById("confirmExchangeBtn").addEventListener("click", confirmExchange);
+    document.getElementById("invKeepBtn").addEventListener("click", () => resolveInvestigate(false));
+    document.getElementById("invSwapBtn").addEventListener("click", () => resolveInvestigate(true));
+    document.getElementById("leaveBtn").addEventListener("click", leaveRoom);
+    document.getElementById("exitGameBtn").addEventListener("click", leaveRoom);
+    document.getElementById("closeTargetModal").addEventListener("click", () => document.getElementById("targetModal").classList.add("hidden"));
+    document.getElementById("helpBtn").addEventListener("click", () => document.getElementById("helpModal").classList.remove("hidden"));
+    document.getElementById("closeHelpModal").addEventListener("click", () => document.getElementById("helpModal").classList.add("hidden"));
+    document.getElementById("closeRoleHelpModal").addEventListener("click", () => document.getElementById("roleHelpModal").classList.add("hidden"));
+
+    if (roomId && myId) {
+      connectRoom(roomId);
+    }
+  </script>
+</body>
+</html>
