@@ -109,6 +109,9 @@
       font-weight: 600;
     }
     .err-msg { color: #ff8f8b; font-size: 0.84rem; min-height: 1.1em; }
+    .qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
+    .qr-box { background: #fff; padding: 10px; border-radius: 12px; display: inline-flex; }
+    .qr-box img { width: 170px; height: 170px; display: block; }
 
     /* Game Layout */
     #gameScreen { flex: 1; display: flex; flex-direction: column; gap: 8px; }
@@ -504,6 +507,10 @@
           </div>
           <button id="leaveBtn" class="btn btn-sm">Sair</button>
         </div>
+        <div class="qr-wrap">
+          <div style="font-size:0.78rem; color:var(--muted);">QR Code para entrar na sala:</div>
+          <div class="qr-box"><img id="qrImg" alt="QR Code da sala" /></div>
+        </div>
         <div style="font-size:0.8rem; color:var(--muted);">Jogadores (<span id="lobbyCount">0</span>/4):</div>
         <div id="lobbyPlayers" class="player-list"></div>
         <button id="startBtn" class="btn btn-primary hidden">Iniciar Partida</button>
@@ -699,8 +706,13 @@
     let playedOverlayHideTimer = null;
     let pendingAction = null;
 
+    const urlRoom = new URLSearchParams(location.search).get("room");
     if (myName) document.getElementById("nameInput").value = myName;
-    if (roomId) document.getElementById("roomInput").value = roomId;
+    if (urlRoom) {
+      document.getElementById("roomInput").value = urlRoom.trim().toUpperCase();
+    } else if (roomId) {
+      document.getElementById("roomInput").value = roomId;
+    }
 
     function setErr(msg) {
       document.getElementById("lobbyErr").textContent = msg || "";
@@ -821,6 +833,9 @@
       document.getElementById("endModal").classList.add("hidden");
 
       document.getElementById("lobbyRoomCode").textContent = roomId;
+      const baseUrl = location.href.split("?")[0].split("#")[0];
+      const joinUrl = baseUrl + "?room=" + encodeURIComponent(roomId);
+      document.getElementById("qrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(joinUrl);
       const list = getPlayersSorted();
       document.getElementById("lobbyCount").textContent = list.length;
       document.getElementById("lobbyPlayers").innerHTML = list.map(p =>
